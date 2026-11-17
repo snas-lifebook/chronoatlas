@@ -1,0 +1,137 @@
+{
+ "teaching": true,
+ "source": "포인트 15·16·17 인물 토큰(2026-11-17, 2팀 「로마 식당」 발표 순서). 정본 place:셀리누스 좌표가 시칠리아라 킬리키아 셀리누스는 별도 id와 at으로 세운다. 구간은 양끝 포함.",
+ "principals": {
+  "ids": [
+   "person:네르바",
+   "person:트라야누스",
+   "person:하드리아누스",
+   "person:안토니누스피우스",
+   "person:마르쿠스아우렐리우스",
+   "person:콤모두스",
+   "person:데키우스"
+  ]
+ },
+ "people": [
+  {
+   "id": "person:네르바",
+   "place": "place:로마",
+   "from_year": 96,
+   "to_year": 97,
+   "override": true,
+   "note": "96 즉위, 97 트라야누스 입양"
+  },
+  {
+   "id": "person:트라야누스",
+   "place": "place:쾰른",
+   "from_year": 97,
+   "to_year": 97,
+   "override": true,
+   "note": "97 입양 소식을 라인강 쪽에서 받음"
+  },
+  {
+   "id": "person:트라야누스",
+   "place": "place:셀리누스킬리키아",
+   "from_year": 117,
+   "to_year": 117,
+   "override": true,
+   "note": "117 귀국길에 킬리키아 셀리누스에서 죽음",
+   "at": [
+    32.3,
+    36.27
+   ]
+  },
+  {
+   "id": "person:플로티나",
+   "place": "place:셀리누스킬리키아",
+   "from_year": 117,
+   "to_year": 117,
+   "override": true,
+   "note": "117 하드리아누스 입양을 알림",
+   "at": [
+    32.6,
+    36.5
+   ]
+  },
+  {
+   "id": "person:하드리아누스",
+   "place": "place:안티오키아",
+   "from_year": 117,
+   "to_year": 117,
+   "override": true,
+   "note": "117 시리아 총독으로 안티오키아에서 즉위 소식"
+  },
+  {
+   "id": "person:하드리아누스",
+   "place": "place:로마",
+   "from_year": 136,
+   "to_year": 138,
+   "override": true,
+   "note": "138 후계 지명 후 죽음"
+  },
+  {
+   "id": "person:안토니누스피우스",
+   "place": "place:로마",
+   "from_year": 138,
+   "to_year": 161,
+   "override": true,
+   "note": "138 양자, 138~161 재위"
+  },
+  {
+   "id": "person:마르쿠스아우렐리우스",
+   "place": "place:로마",
+   "from_year": 138,
+   "to_year": 169,
+   "override": true,
+   "note": "138 안토니누스의 양자"
+  },
+  {
+   "id": "person:마르쿠스아우렐리우스",
+   "place": "place:빈도보나",
+   "from_year": 170,
+   "to_year": 180,
+   "override": true,
+   "note": "다뉴브 전선. 180 진중에서 죽음",
+   "at": [
+    16.37,
+    48.21
+   ]
+  },
+  {
+   "id": "person:콤모두스",
+   "place": "place:로마",
+   "from_year": 181,
+   "to_year": 192,
+   "override": true,
+   "note": "192.12.31 암살"
+  },
+  {
+   "id": "person:필리푸스",
+   "place": "place:로마",
+   "from_year": 244,
+   "to_year": 249,
+   "override": true,
+   "note": "244~249 재위"
+  },
+  {
+   "id": "person:데키우스",
+   "place": "place:아브리투스",
+   "from_year": 250,
+   "to_year": 251,
+   "override": true,
+   "note": "251 아브리투스 전사",
+   "at": [
+    26.55,
+    43.52
+   ]
+  },
+  {
+   "id": "person:갈루스",
+   "place": "place:로마",
+   "from_year": 252,
+   "to_year": 252,
+   "override": true,
+   "note": "251 즉위, 고트족과 조공 강화 후 로마로"
+  }
+ ]
+}

@@ -1788,6 +1788,136 @@
   "core": true
  },
  {
+  "id": "p1517-adoption-97",
+  "title": "네르바의 입양 · AD 97",
+  "year": 97,
+  "center": [
+   9.5,
+   46.5
+  ],
+  "zoom": 4.6,
+  "pitch": 0,
+  "bearing": 0,
+  "view": "2d",
+  "skin": "campaign",
+  "layers": [
+   "territory",
+   "settlements",
+   "people",
+   "relief",
+   "rivers",
+   "labels",
+   "story_battles"
+  ],
+  "group": "포인트 15·16·17 · 네르바에서 데키우스까지",
+  "note": "늙은 네르바가 친위대의 압박 속에 게르마니아의 장군 트라야누스를 양자로 들인다. 핏줄이 아니라 능력으로 후계자를 고르는 양자 승계가 여기서 시작된다.",
+  "core": true
+ },
+ {
+  "id": "p1517-maximum-117",
+  "title": "최대 판도 · AD 117",
+  "year": 117,
+  "center": [
+   33,
+   38
+  ],
+  "zoom": 3.8,
+  "pitch": 0,
+  "bearing": 0,
+  "view": "2d",
+  "skin": "campaign",
+  "layers": [
+   "territory",
+   "settlements",
+   "people",
+   "relief",
+   "rivers",
+   "labels",
+   "story_battles"
+  ],
+  "group": "포인트 15·16·17 · 네르바에서 데키우스까지",
+  "note": "트라야누스가 메소포타미아를 지나 페르시아만까지 이른다. 돌아오는 길에 킬리키아의 셀리누스에서 죽고, 시리아에 있던 하드리아누스가 뒤를 잇는다.",
+  "core": true
+ },
+ {
+  "id": "p1517-heirs-138",
+  "title": "두 대를 미리 정하다 · AD 138",
+  "year": 138,
+  "center": [
+   4,
+   48.5
+  ],
+  "zoom": 4.2,
+  "pitch": 0,
+  "bearing": 0,
+  "view": "2d",
+  "skin": "campaign",
+  "layers": [
+   "territory",
+   "settlements",
+   "people",
+   "relief",
+   "rivers",
+   "labels",
+   "story_battles"
+  ],
+  "group": "포인트 15·16·17 · 네르바에서 데키우스까지",
+  "note": "하드리아누스는 넓히지 않고 지켰다. 브리타니아에 방벽을 쌓았고, 죽기 전 안토니누스를 양자로 삼으면서 그에게 마르쿠스 아우렐리우스를 다시 양자로 들이게 했다.",
+  "core": true
+ },
+ {
+  "id": "p1517-commodus-192",
+  "title": "콤모두스의 끝 · AD 192",
+  "year": 192,
+  "center": [
+   14,
+   45.5
+  ],
+  "zoom": 4.6,
+  "pitch": 0,
+  "bearing": 0,
+  "view": "2d",
+  "skin": "campaign",
+  "layers": [
+   "territory",
+   "settlements",
+   "people",
+   "relief",
+   "rivers",
+   "labels",
+   "story_battles"
+  ],
+  "group": "포인트 15·16·17 · 네르바에서 데키우스까지",
+  "note": "180년 마르쿠스 아우렐리우스가 다뉴브 전선에서 죽고 친아들 콤모두스가 잇는다. 양자 승계가 끊긴 자리다. 192년 마지막 날 콤모두스는 측근들 손에 죽는다.",
+  "core": true
+ },
+ {
+  "id": "p1517-abritus-251",
+  "title": "아브리투스 · AD 251",
+  "year": 251,
+  "center": [
+   25.5,
+   43.2
+  ],
+  "zoom": 5.6,
+  "pitch": 0,
+  "bearing": 0,
+  "view": "2d",
+  "skin": "campaign",
+  "layers": [
+   "territory",
+   "settlements",
+   "people",
+   "relief",
+   "rivers",
+   "labels",
+   "story_battles"
+  ],
+  "group": "포인트 15·16·17 · 네르바에서 데키우스까지",
+  "note": "고트족이 다뉴브를 넘어 필리포폴리스를 함락한다. 데키우스는 이듬해 아브리투스 늪지에서 아들과 함께 전사한 첫 황제가 된다. 뒤를 이은 갈루스는 고트족에게 해마다 돈을 주고 물러나게 한다.",
+  "core": true
+ },
+ {
   "id": "p1820-crisis-253",
   "title": "3세기의 위기 · AD 253",
   "year": 253,
