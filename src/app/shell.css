@@ -527,7 +527,7 @@ html .shell.is-slide .shell-present-hud { max-width: 560px; gap: 4px; padding: 1
   background: color-mix(in srgb, #EDEADF 92%, transparent); border: 1px solid #4A4538; color: #2B2721; }
 html .shell.is-slide .shell-present-hud > :not(.ph-t):not(.ph-y) { display: none; }
 html .shell.is-slide .shell-present-hud .ph-t { font-size: 44px; line-height: 1.15; font-weight: 700; color: #2B2721; }
-html .shell.is-slide .shell-present-hud .ph-y { font-size: 34px; font-weight: 600; color: #6B6353; background: none; padding: 0; border: 0; clip-path: none; font-family: inherit; letter-spacing: 0; }
+html[data-skin] .shell.is-slide .shell-present-hud .ph-y { font-size: 34px; font-weight: 600; color: #6B6353; background: none; padding: 0; margin: 0; border: 0; box-shadow: none; clip-path: none; font-family: inherit; letter-spacing: 0; }
 .shell.is-slide.no-nav .shell-scene-nav { display: none; }
 .shell.is-slide .shell-scene-nav { font-size: 24px; }
 .shell.is-slide .shell-scene-nav button { min-width: 56px; height: 56px; font-size: 24px; }
