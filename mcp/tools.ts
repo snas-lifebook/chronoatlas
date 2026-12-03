@@ -1,9 +1,10 @@
-// MCP 툴 4개의 순수 구현(F10, TASKS 3.4). 서버(server.ts)와 테스트가 같이 쓴다. 브라우저 패널과 **같은 graph.json**을 읽는다(CONSTITUTION 10-1).
+// MCP 툴 6개의 순수 구현(F10, TASKS 3.4). 서버(server.ts)와 테스트가 같이 쓴다. 브라우저 패널과 **같은 graph.json**을 읽는다(CONSTITUTION 10-1).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { indexGraph, neighborsOf, shortestPath, groupOf, GROUP_LABEL, REL_LABEL, type Graph } from '../src/graph/data.ts';
 import { buildIndex, search } from '../src/search.ts';
 import { stateAt } from '../src/time.ts';
+import { buildCatalog, sceneUrl } from '../scripts/catalog.ts';
 import { ENTITY_TYPES, REL_GROUPS, SRC } from '../schema/ontology.ts';
 
 export function openDataset(root: string, ds = 'rome') {
@@ -37,4 +38,8 @@ export const tools = {
     if (!steps) return { found: false, max_hops };
     return { found: true, hops: steps.length, path: [a, ...steps.map(s => s.to)].map(id => brief(d.graph, id)), steps: steps.map(s => ({ ...s, rel_label: REL_LABEL[s.rel] ?? s.rel, group: groupOf(s.rel) })) };
   },
+  // 장면은 manifest.scenes(adapt 때 굳는 사본)가 아니라 data/scenes/rome.json을 직접 읽는다.
+  list_scenes: (root: string, group?: string) =>
+    buildCatalog(root).filter(s => !group || s.group?.includes(group)).map(({ id, group, title, year, to, center, zoom, note, look_for, url, shot }) => ({ id, group, title, year, to, center, zoom, note, look_for, url, shot })),
+  scene_url: (root: string, id: string, o: { y?: number; c?: [number, number]; z?: number; hud?: string; slide?: boolean } = {}) => sceneUrl(root, id, o),
 };
