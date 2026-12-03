@@ -119,13 +119,6 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
     if (centeredOnce.current || !graph || !s.sel || s.scene) return; centeredOnce.current = true;
     const ll = graph.nodes.get(s.sel)?.lonlat; if (ll) engRef.current?.map.easeTo({ center: ll, zoom: Math.max(engRef.current!.map.getZoom(), 5.5), duration: 900, padding: { right: 380 } });
   }, [graph]);
-  // 슬라이드 모드: 지도 글자 1.6배(뒷자리에서 읽히게). 껐다 켜면 원래 크기로 돌아온다
-  useEffect(() => {
-    const map = engRef.current?.map; if (!s.slide || !map) return;
-    let off: (() => void) | undefined, dead = false;
-    import('./slide').then(m => { if (!dead) off = m.keepSlideScale(map, 1.6); });
-    return () => { dead = true; off?.(); };
-  }, [s.slide]);
   useEffect(() => {
     const eng = engRef.current; if (!eng) return;
     if (!s.sel || !graph || /^(landmark|territory):/.test(s.sel)) { eng.setEgo(null, '', []); return; }
@@ -159,6 +152,13 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
 
   useEffect(() => { engRef.current = createEngine(mapRef.current!, d, store, root, ds, isDark(readTheme()), boards, scenes); engRef.current.onData(() => setDataTick(t => t + 1));
     engRef.current.map.on('idle', () => setDrawTick(t => t + 1)); (window as any).__ca = { map: engRef.current.map, store, clientsAt, boards, micro: () => engRef.current?.micro() ?? null, battle: () => engRef.current?.battle() ?? null }; /* 검수 스크립트(P13·P14)용 훅 */ return () => engRef.current?.map.remove(); }, []);
+  // 슬라이드 모드: 지도 글자 1.6배(뒷자리에서 읽히게). 껐다 켜면 원래 크기로 돌아온다
+  useEffect(() => {
+    const map = engRef.current?.map; if (!s.slide || !map) return;
+    let off: (() => void) | undefined, dead = false;
+    import('./slide').then(m => { if (!dead) off = m.keepSlideScale(map, 1.6); });
+    return () => { dead = true; off?.(); };
+  }, [s.slide]);
   const firstTheme = useRef(true);
   useEffect(() => {
     document.documentElement.dataset.theme = isDark(theme) ? 'dark' : 'light';
@@ -342,8 +342,8 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
   // 포인트 20 도식. 사두정치 패널은 연도 293~306(또는 ?panel=tetrarchy|strip), 재위 띠는 p1820 장면에서 발표 모드일 때.
   const tetData = PACK_EXTRA['p1820-tetrarchy'] as TetData | undefined, reignData = PACK_EXTRA['p1820-reigns'] as ReignData | undefined;
   const tetYear = Math.max(293, Math.min(306, s.year));
-  const showTet = s.present && !!tetData && s.panel !== 'off' && (s.panel === 'tetrarchy' || s.panel === 'strip' || (s.year >= 293 && s.year <= 306));
-  const showStrip = s.present && !!reignData && s.panel !== 'off' && !!s.scene?.startsWith('p1820-');
+  const showTet = s.present && !!tetData && s.panel !== 'off' && (s.panel === 'tetrarchy' || s.panel === 'strip' || (s.year >= 293 && s.year <= 306 && curScene?.panel !== 'none'));
+  const showStrip = s.present && !!reignData && s.panel !== 'off' && s.strip && !!s.scene?.startsWith('p1820-');
   // 판 없이 지도 위에 얹는 글자(연도·제목·각주·「그 해」)의 색은 **스킨**에서 온다.
   // OS 테마를 따라가면 밝은 스킨 위에 흰 글씨가 얹혀 1.2:1이 된다 — style.ts chromeTone.
   return (

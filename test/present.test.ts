@@ -87,6 +87,8 @@ describe('present URL', () => {
     expect(parseState('?hud=x').hud).toBeNull();
     expect(parseState(serializeState(s))).toEqual(s);
     expect(parseState('').slide).toBe(false);
+    expect(parseState('?strip=0').strip).toBe(false);
+    expect(serializeState({ ...DEFAULTS, strip: false })).toBe('?strip=0');
   });
 });
 

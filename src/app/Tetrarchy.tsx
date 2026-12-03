@@ -21,41 +21,43 @@ function Diagram({ v, col, sel, onSelect }: Inner) {
   const seat = (side: 'west' | 'east', rank: 'augustus' | 'caesar') => v.seats.find(s => s.side === side && s.rank === rank);
   const hit = (node?: string | null) => node ? { role: 'button' as const, tabIndex: 0, style: { cursor: 'pointer' }, onClick: () => onSelect(node), onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter') onSelect(node); } } : {};
   return (
-    <svg className="p20-tet" viewBox="0 0 1000 560" role="img" aria-label={`사두정치 도식 · ${v.gen.label}`}>
-      <text x="500" y="22" textAnchor="middle" className="t-gen" fill={col.ink2}>{v.gen.label}</text>
+    <svg className="p20-tet" viewBox="0 0 1000 620" role="img" aria-label={`사두정치 도식 · ${v.gen.label}`}>
+      <text x="500" y="30" textAnchor="middle" className="t-gen" fill={col.ink2}>{v.gen.label}</text>
+      <text x="500" y="612" textAnchor="middle" className="t-arrow" fill={col.ink}>↑ 부제 → 정제 (다음 순서)</text>
       {(['west', 'east'] as const).map(side => {
         const cx = CX[side], color = col[side];
         const aug = seat(side, 'augustus'), cae = seat(side, 'caesar');
         const dead = aug?.state === 'dead';
         return (
           <g key={side}>
-            <circle cx={cx} cy={290} r={246} fill={color} fillOpacity={0.08} stroke={color} strokeWidth={2} />
-            <text x={cx} y={62} textAnchor="middle" className="t-side" fill={color}>{side === 'west' ? '서방' : '동방'}</text>
+            <circle cx={cx} cy={322} r={248} fill={color} fillOpacity={0.08} stroke={color} strokeWidth={2} />
+            <text x={cx} y={106} textAnchor="middle" className="t-side" fill={color}>{side === 'west' ? '서방' : '동방'}</text>
             {/* 정제 */}
             {aug && <g {...hit(aug.node)} className={sel && sel === aug.node ? 'is-sel' : undefined}>
-              <circle cx={cx} cy={150} r={64} fill={dead ? col.ink2 : color} fillOpacity={dead ? 0.45 : 1} />
-              <text x={cx} y={161} textAnchor="middle" className="t-rank" fill="#fff">정제</text>
-              <text x={cx} y={262} textAnchor="middle" className="t-name" fill={dead ? col.ink2 : col.ink}>{aug.name}</text>
-              <text x={cx} y={298} textAnchor="middle" className="t-cap" fill={col.ink2}>{dead ? '요크에서 사망' : aug.capital ?? ''}</text>
+              <circle cx={cx} cy={196} r={62} fill={dead ? col.ink2 : color} fillOpacity={dead ? 0.45 : 1} />
+              <text x={cx} y={209} textAnchor="middle" className="t-rank" fill="#fff">정제</text>
+              <text x={cx} y={306} textAnchor="middle" className="t-name" fill={dead ? col.ink2 : col.ink}>{aug.name}</text>
+              <text x={cx} y={342} textAnchor="middle" className="t-cap" fill={col.ink2}>{dead ? '요크에서 사망' : aug.capital ?? ''}</text>
             </g>}
             {/* 부제 → 정제 */}
-            <path d={`M${cx} 346 L${cx} 316`} stroke={col.ink} strokeWidth={3} fill="none" markerEnd="url(#p20-arrow)" />
-            <text x={cx + 18} y={338} className="t-arrow" fill={col.ink}>부제 → 정제</text>
+            <path d={`M${cx} 392 L${cx} 362`} stroke={col.ink} strokeWidth={3} fill="none" markerEnd="url(#p20-arrow)" />
             {/* 부제 */}
             {cae && <g {...hit(cae.node)} className={sel && sel === cae.node ? 'is-sel' : undefined}>
-              <circle cx={cx} cy={392} r={42} fill={color} fillOpacity={0.2} stroke={color} strokeWidth={3} />
-              <text x={cx} y={402} textAnchor="middle" className="t-rank is-cae" fill={col.ink}>부제</text>
-              <text x={cx} y={470} textAnchor="middle" className="t-name" fill={col.ink}>{cae.name}</text>
-              <text x={cx} y={505} textAnchor="middle" className="t-cap" fill={col.ink2}>{cae.capital ?? ''}</text>
+              <circle cx={cx} cy={436} r={40} fill={color} fillOpacity={0.2} stroke={color} strokeWidth={3} />
+              <text x={cx} y={447} textAnchor="middle" className="t-rank is-cae" fill={col.ink}>부제</text>
+              <text x={cx} y={512} textAnchor="middle" className="t-name" fill={col.ink}>{cae.name}</text>
+              <text x={cx} y={548} textAnchor="middle" className="t-cap" fill={col.ink2}>{cae.capital ?? ''}</text>
             </g>}
             {/* 퇴위·빠진 사람: 정제 옆(빠진 아들)·부제 줄 오른쪽(퇴위) */}
             {v.ghosts.filter(g => g.side === side).map(g => {
-              const x = cx + (g.slot === 'left' ? -170 : 170), y = g.row === 'aug' ? 150 : 392;
+              const x = cx + (g.slot === 'left' ? -150 : 150), y = g.row === 'aug' ? 196 : 436, ret = g.kind === 'retired';
               return <g key={g.name}>
-                <circle cx={x} cy={y} r={30} fill={g.kind === 'retired' ? col.ink2 : 'none'} fillOpacity={0.35}
+                <circle cx={x} cy={y} r={28} fill={ret ? col.ink2 : 'none'} fillOpacity={0.35}
                         stroke={col.ink2} strokeWidth={2.5} strokeDasharray={g.kind === 'excluded' ? '5 5' : undefined} />
-                <text x={x} y={y + 9} textAnchor="middle" className="t-x" fill={col.ink2}>{g.kind === 'excluded' ? '✕' : '퇴위'}</text>
-                <text x={x} y={y + 62} textAnchor="middle" className="t-ghost" fill={col.ink2}>{g.name}</text>
+                <text x={x} y={y + 9} textAnchor="middle" className="t-x" fill={col.ink2}>{ret ? '퇴위' : '✕'}</text>
+                {/* 퇴위는 이름을 원 위에(부제 이름과 안 겹치게), 빠진 아들은 원 아래에 */}
+                {ret ? <text x={cx + 232} y={y - 40} textAnchor="end" className="t-ghost" fill={col.ink2}>{g.name}</text>
+                     : <text x={x} y={y + 58} textAnchor="middle" className="t-ghost" fill={col.ink2}>{g.name}</text>}
               </g>;
             })}
           </g>
@@ -63,9 +65,9 @@ function Diagram({ v, col, sel, onSelect }: Inner) {
       })}
       {/* 306 요크: 새 질서 색으로 올라선 콘스탄티누스. 아버지 자리 왼쪽에서 */}
       {v.newcomer && <g {...hit(v.newcomer.node)} className={sel === v.newcomer.node ? 'is-sel' : undefined}>
-        <circle cx={CX.west - 170} cy={150} r={44} fill={col.new} />
-        <text x={CX.west - 170} y={160} textAnchor="middle" className="t-rank is-cae" fill="#fff">추대</text>
-        <text x={CX.west - 170} y={226} textAnchor="middle" className="t-ghost is-new" fill={col.new}>{v.newcomer.name}</text>
+        <circle cx={CX.west - 150} cy={196} r={44} fill={col.new} />
+        <text x={CX.west - 150} y={206} textAnchor="middle" className="t-rank is-cae" fill="#fff">추대</text>
+        <text x={CX.west - 150} y={272} textAnchor="middle" className="t-ghost is-new" fill={col.new}>{v.newcomer.name}</text>
       </g>}
       <defs><marker id="p20-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill={col.ink} /></marker></defs>
     </svg>
