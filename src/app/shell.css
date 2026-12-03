@@ -589,3 +589,12 @@ button.p20-chip { cursor: pointer; }
 .p20-reign .pr-mark.is-now span { color: #2B2721; }
 .p20-reign .pr-now { position: absolute; top: 0; bottom: 0; width: 0; border-left: 3px solid #2B2721; z-index: 2; pointer-events: none; }
 .p20-reign .pr-now span { position: absolute; bottom: 0; left: 6px; font-weight: 700; background: #2B2721; color: #EDEADF; padding: 1px 6px; border-radius: 4px; }
+
+/* 슬라이드 압축 띠(≤160px) */
+.p20-reign.is-compact .pr-mark span { font-size: 15px; top: 2px; }
+.p20-reign.is-compact .pr-lane::before { display: none; }
+.p20-reign.is-compact .pr-lane-k { font-size: 17px; }
+.p20-reign .pr-cb { position: absolute; box-sizing: border-box; padding: 0 3px; margin: 0; font: 700 14px/14px var(--font-family-body); white-space: nowrap; overflow: hidden; text-align: left; border-radius: 3px; cursor: default; }
+.p20-reign .pr-cb:not(:disabled) { cursor: pointer; }
+.p20-reign .pr-cb.is-sel, .p20-reign .pr-cb:not(:disabled):hover { outline: 2px solid #2B2721; z-index: 1; }
+.p20-reign.is-compact .pr-now span { bottom: auto; top: 0; }

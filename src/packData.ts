@@ -229,6 +229,9 @@ type TeachingCast = import('./people').TeachingCast;
 // ── 묶음 사선·강 강조 (R59, p911) ────────────────────────────────────────────
 export type HatchRow = { name: string; actor: string; from: number; to: number; source?: string };
 /** 그 해에 칠할 사선(모든 묶음의 `-hatch` 세트). 같은 이름에 둘이면 **늦게 시작한 행**이 이긴다, 기증(BC 34)이 삼두 분할(BC 42) 위에 얹힌다. 반열림 [from, to). */
+/** 장면이 정하는 사선 색 덮어쓰기(배우 이름 → 색). 포인트 20 장면은 사람 색 대신 편(서방·동방·새 질서) 색을 쓴다. */
+let HATCH_OVERRIDE: Record<string, string> | null = null;
+export const setHatchOverride = (m: Record<string, string> | null) => { HATCH_OVERRIDE = m; };
 export function packHatchAt(year: number): { rows: HatchRow[]; colors: Record<string, string> } {
   const rows = new Map<string, HatchRow>(); const colors: Record<string, string> = {};
   for (const [k, v] of Object.entries(PACK_EXTRA)) {
@@ -241,7 +244,7 @@ export function packHatchAt(year: number): { rows: HatchRow[]; colors: Record<st
       if (!prev || r.from > prev.from) rows.set(r.name, r);
     }
   }
-  return { rows: [...rows.values()], colors };
+  return { rows: [...rows.values()], colors: HATCH_OVERRIDE ? { ...colors, ...HATCH_OVERRIDE } : colors };
 }
 /** 장면이 지목한 강 강조 이름(`-rivers`, rivers.geojson의 name 문자열). `scenes`가 있으면 그 장면에서만. */
 export function packRiversFor(scene: string | null): string[] {

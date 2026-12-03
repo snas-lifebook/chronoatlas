@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { tetrarchyAt, layoutLane, type TetData, type ReignData } from '../src/p20panels';
+import { tetrarchyAt, layoutLane, sideHatchColors, type TetData, type ReignData } from '../src/p20panels';
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '../data/overlays');
 const tet = JSON.parse(readFileSync(join(dir, 'p1820-tetrarchy.json'), 'utf8')) as TetData;
@@ -45,5 +45,14 @@ describe('재위 띠 배치', () => {
   });
   it('연도는 253~324 안', () => {
     for (const r of reign.rows) expect(r.from >= 253 && r.to <= 324 && r.from < r.to, r.name).toBe(true);
+  });
+});
+
+describe('사선 편 색', () => {
+  it('서방·동방 자리는 편 색, 콘스탄티누스는 새 색, 나머지는 먹 옅게', () => {
+    const c = sideHatchColors(tet)!;
+    expect(c['막시미아누스']).toBe('#2A6CB0'); expect(c['세베루스']).toBe('#2A6CB0'); expect(c['콘스탄티우스']).toBe('#2A6CB0');
+    expect(c['디오클레티아누스']).toBe('#B5541C'); expect(c['막시미누스']).toBe('#B5541C'); expect(c['갈레리우스']).toBe('#B5541C');
+    expect(c['콘스탄티누스']).toBe('#1F8A70'); expect(c['막센티우스']).toBe('#6B6353'); expect(c['리키니우스']).toBe('#6B6353');
   });
 });

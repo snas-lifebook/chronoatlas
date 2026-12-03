@@ -43,6 +43,15 @@ export function tetrarchyAt(data: TetData | undefined, year: number): TetView | 
   return { gen: isYork && york ? { ...g2, ...york, seats: g2.seats } : g2, kind: isYork ? 'york' : 'g2', seats, ghosts, newcomer };
 }
 
+/** 사선 색: 사람이 아니라 편(자리)으로. 서방·동방 자리의 사람은 그 편 색, 콘스탄티누스는 새 질서 색, 자리에 못 오른 쪽(막센티우스·리키니우스·알렉투스)은 먹 옅게. */
+export function sideHatchColors(data: TetData | undefined): Record<string, string> | null {
+  if (!data) return null;
+  const c = { west: '#2A6CB0', east: '#B5541C', new: '#1F8A70', ink2: '#6B6353', ...data.colors };
+  const out: Record<string, string> = { 콘스탄티누스: c.new, 막센티우스: c.ink2, 리키니우스: c.ink2, 알렉투스: c.ink2 };
+  for (const g of data.generations) for (const s of g.seats ?? []) out[s.name] = c[s.side];
+  return out;
+}
+
 // ── 재위 띠 ────────────────────────────────────────────────────────────────
 export interface ReignRow { name: string; latin?: string; lane: string; rank: 'augustus' | 'caesar' | 'new' | 'excluded'; from: number; to: number; node?: string | null; end?: string; note?: string }
 export interface ReignData { lanes: { id: string; label: string; from: number; to: number }[]; rows: ReignRow[]; marks: { year: number; label: string }[] }
