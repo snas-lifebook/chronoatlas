@@ -521,23 +521,14 @@ html[data-skin="satellite"] .shell-year, html[data-skin="satellite"] .shell-pres
 }
 
 /* ── 슬라이드 모드(?slide=1, 2026-12-03) ─────────────────────────────────────
-   1920×1080 슬라이드에 지도를 그대로 넣는다. 뒷자리에서 읽히게 설명창 제목 ≥40px, 본문 ≥28px.
-   지도 글자 배율은 app/slide.ts. 설명창이 너무 길어지지 않게 발표자용 긴 줄(ph-ev·ph-look)은 접는다. */
-.shell.is-slide .shell-present-hud { max-width: min(800px, 44vw); gap: 8px; padding: 18px 24px 20px; border-radius: 16px; }
-.shell.is-slide .shell-present-hud.is-slim { max-width: min(640px, 36vw); }
-.shell.is-slide .shell-present-hud .ph-k { font-size: 24px; }
-.shell.is-slide .shell-present-hud .ph-t { font-size: 44px; line-height: 1.15; font-weight: 700; }
-.shell.is-slide .shell-present-hud .ph-y { font-size: 34px; font-weight: 600; }
-.shell.is-slide .shell-present-hud .ph-n { font-size: 30px; line-height: 1.4; }
-.shell.is-slide .shell-present-hud .ph-row { grid-template-columns: 64px 1fr; }
-.shell.is-slide .shell-present-hud .ph-rk { font-size: 24px; }
-.shell.is-slide .shell-present-hud .ph-rv { font-size: 30px; gap: 4px 16px; }
-.shell.is-slide .shell-present-hud .ph-stat b { font-size: 40px; }
-.shell.is-slide .shell-present-hud .ph-stat span { font-size: 28px; }
-.shell.is-slide .shell-present-hud .ph-ev, .shell.is-slide .shell-present-hud .ph-look { display: none; }
-.shell.is-slide .shell-present-hud .chip { font-size: 26px; padding: 4px 14px; }
-.shell.is-slide .shell-present-hud .ph-ctl button { font-size: 24px; min-width: 40px; height: 40px; }
-.shell.is-slide .shell-hud-peek { font-size: 30px; padding: 8px 18px; }
+   지도가 무대다. 설명창은 제목과 연도만 양피지 카드로 왼쪽 위에 둔다(THEME). 제목 ≥40px.
+   지도 글자 배율은 app/slide.ts. 도식·띠는 주소로 부를 때만 뜬다. */
+html .shell.is-slide .shell-present-hud { max-width: 560px; gap: 4px; padding: 14px 20px 16px; border-radius: 12px; box-shadow: none; backdrop-filter: none;
+  background: color-mix(in srgb, #EDEADF 92%, transparent); border: 1px solid #4A4538; color: #2B2721; }
+html .shell.is-slide .shell-present-hud > :not(.ph-t):not(.ph-y) { display: none; }
+html .shell.is-slide .shell-present-hud .ph-t { font-size: 44px; line-height: 1.15; font-weight: 700; color: #2B2721; }
+html .shell.is-slide .shell-present-hud .ph-y { font-size: 34px; font-weight: 600; color: #6B6353; background: none; padding: 0; border: 0; clip-path: none; font-family: inherit; letter-spacing: 0; }
+.shell.is-slide.no-nav .shell-scene-nav { display: none; }
 .shell.is-slide .shell-scene-nav { font-size: 24px; }
 .shell.is-slide .shell-scene-nav button { min-width: 56px; height: 56px; font-size: 24px; }
 .shell.is-slide .shell-scene-nav .sn-pick { font-size: 24px; }
@@ -546,11 +537,11 @@ html[data-skin="satellite"] .shell-year, html[data-skin="satellite"] .shell-pres
 .shell.has-strip .shell-scene-nav { bottom: calc(var(--strip-h, 0px) + 12px); left: auto; right: 24px; transform: none; }
 
 /* ── 사두정치 도식 패널 · 출연진 띠 ─ 색은 THEME.md(서방·동방·새 질서)에서 온다 ─────── */
-.p20-panel { position: absolute; top: 20px; z-index: 4; pointer-events: none; width: min(560px, 36vw);
+.p20-panel { position: absolute; top: 20px; z-index: 4; pointer-events: none; width: min(720px, 40vw);
   padding: 8px; border-radius: 12px; background: color-mix(in srgb, #EDEADF 90%, transparent); border: 1px solid #4A4538; }
 .p20-panel.is-left { left: 24px; } .p20-panel.is-right { right: 24px; }
 .p20-panel.is-right.has-sel { right: 408px; }   /* 인스펙터(360px)가 오른쪽에 설 때 */
-.shell.is-slide .p20-panel { width: min(840px, 44vw); }
+.shell.is-slide .p20-panel { width: min(960px, 50vw); }
 .p20-tet { display: block; width: 100%; height: auto; font-family: var(--font-family-body); }
 .p20-tet g[role=button] { pointer-events: auto; outline: none; }
 .p20-tet g[role=button]:hover circle, .p20-tet g.is-sel circle { stroke: #2B2721; stroke-width: 5; }
@@ -562,7 +553,8 @@ html[data-skin="satellite"] .shell-year, html[data-skin="satellite"] .shell-pres
 .p20-tet .t-cap { font-size: 34px; font-weight: 500; }
 .p20-tet .t-arrow { font-size: 30px; font-weight: 600; }
 .p20-tet .t-x { font-size: 26px; font-weight: 700; }
-.p20-tet .t-ghost { font-size: 30px; font-weight: 600; }
+.p20-tet .t-ghost { font-size: 30px; font-weight: 700; }
+.p20-tet .t-note { font-size: 24px; font-weight: 600; }
 .p20-cast-wrap { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); z-index: 4; pointer-events: none; }
 .p20-cast { display: flex; gap: 10px; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, #EDEADF 92%, transparent); border: 1px solid #4A4538; }
 .p20-chip { flex: none; white-space: nowrap; pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; font: 700 18px/1 var(--font-family-body); padding: 8px 16px; border: 2px solid; border-radius: 999px; }

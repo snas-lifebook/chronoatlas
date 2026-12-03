@@ -13,7 +13,7 @@ export const TET_FROM = 293, TET_TO = 306;
 export interface TetView {
   gen: TetGen; kind: 'g1' | 'g2' | 'york';
   seats: (TetSeat & { state: 'active' | 'dead' })[];   // 같은 네 자리, 사람만 바뀐다
-  ghosts: { name: string; kind: 'retired' | 'excluded'; side: Side; slot: 'left' | 'right'; row: 'aug' | 'cae'; note?: string }[];
+  ghosts: { name: string; kind: 'retired' | 'excluded'; side: Side; slot: 'left' | 'right'; row: 'aug' | 'cae'; note?: string; father?: string }[];
   newcomer: { name: string; latin?: string; node: string } | null;
 }
 
@@ -37,7 +37,7 @@ export function tetrarchyAt(data: TetData | undefined, year: number): TetView | 
   for (const x of g2.excluded ?? []) {
     if (isYork && x.name === '콘스탄티누스') continue;   // 306 요크에서 새 색으로 올라선다
     const father = [...(g1.seats ?? []), ...(g2.seats ?? [])].find(s => s.name === x.father);
-    ghosts.push({ name: x.name, kind: 'excluded', side: father?.side ?? 'west', slot: x.father === '콘스탄티우스' ? 'left' : 'right', row: 'aug', note: x.why });
+    ghosts.push({ name: x.name, kind: 'excluded', side: father?.side ?? 'west', slot: x.father === '콘스탄티우스' ? 'left' : 'right', row: 'aug', note: x.why, father: x.father });
   }
   const newcomer = isYork ? { name: '콘스탄티누스', latin: 'CONSTANTINVS', node: 'person:콘스탄티누스' } : null;
   return { gen: isYork && york ? { ...g2, ...york, seats: g2.seats } : g2, kind: isYork ? 'york' : 'g2', seats, ghosts, newcomer };

@@ -351,12 +351,14 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
   // 포인트 20 도식. 사두정치 패널은 연도 293~306(또는 ?panel=tetrarchy|strip), 재위 띠는 p1820 장면에서 발표 모드일 때.
   const tetData = PACK_EXTRA['p1820-tetrarchy'] as TetData | undefined, reignData = PACK_EXTRA['p1820-reigns'] as ReignData | undefined;
   const tetYear = Math.max(293, Math.min(306, s.year));
-  const showTet = s.present && !!tetData && s.panel !== 'off' && (s.panel === 'tetrarchy' || s.panel === 'strip' || (s.year >= 293 && s.year <= 306 && curScene?.panel !== 'none'));
-  const showStrip = s.present && !!reignData && s.panel !== 'off' && s.strip && !!s.scene?.startsWith('p1820-');
+  // 슬라이드 모드는 지도가 먼저: 도식과 띠는 주소로 부를 때만(panel=tetrarchy|strip, strip=1). 일반 발표 모드는 연도·장면이 정한다.
+  const auto = !s.slide && s.year >= 293 && s.year <= 306 && curScene?.panel !== 'none';
+  const showTet = s.present && !!tetData && s.panel !== 'off' && (s.panel === 'tetrarchy' || s.panel === 'strip' || auto);
+  const showStrip = s.present && !!reignData && s.panel !== 'off' && (s.strip ?? !s.slide) && !!s.scene?.startsWith('p1820-');
   // 판 없이 지도 위에 얹는 글자(연도·제목·각주·「그 해」)의 색은 **스킨**에서 온다.
   // OS 테마를 따라가면 밝은 스킨 위에 흰 글씨가 얹혀 1.2:1이 된다 — style.ts chromeTone.
   return (
-    <main className={`shell${s.present ? ' is-present' : ''}${s.slide ? ' is-slide' : ''}${showStrip ? ' has-strip' : ''}`} style={chromeTone(s.skin) as React.CSSProperties}>
+    <main className={`shell${s.present ? ' is-present' : ''}${s.slide ? ' is-slide' : ''}${showStrip ? ' has-strip' : ''}${s.slide && hud === 'off' ? ' no-nav' : ''}`} style={chromeTone(s.skin) as React.CSSProperties}>
       <div ref={mapRef} className="shell-map" />
       {/* 미시 지도 콜아웃. 줌으로 켜진다 — 「로마로 들어가면 보여지겠지」(River). C로 토글. */}
       <Suspense fallback={null}><Callouts map={engRef.current?.map ?? null} engine={engRef.current} root={root} ds={ds} narrow={narrow} year={s.year} onResolved={setMicroCallouts} onPin={setFocusCallout} /></Suspense>
@@ -410,11 +412,12 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
         // 간략에서도 **연도와 말 이름은 남긴다** — River가 「토글로 가려도 년도나 핵심 인물
         // 정도는 뜨게 해야 한다」고 했다. 숨김에서는 되돌릴 단추 하나만 남는다.
         if (hud === 'off') {
+          if (s.slide) return null;   // 슬라이드 + hud=off: 지도만
           return <button className={`shell-hud-peek is-${hudSide}`} onClick={() => setHud('full')}
                          title="설명 보이기 (H)">{fmt(s.year)} ▸</button>;
         }
         const brief_ = sceneBrief(cur?.id ?? null);
-        return <div className={`shell-present-hud is-${hudSide}${hud === 'slim' ? ' is-slim' : ''}`}>
+        return <div className={`shell-present-hud is-${s.slide ? 'left' : hudSide}${hud === 'slim' ? ' is-slim' : ''}`}>
           <div className="ph-head">
             <div className="ph-k">{i + 1} / {list.length}</div>
             <div className="ph-ctl">
@@ -464,7 +467,7 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
 
       {/* 사두정치 도식: 설명창의 반대쪽 위. 압축형(?panel=strip)은 위 가운데 출연진 띠 */}
       {showTet && <Suspense fallback={null}>
-        <div className={s.panel === 'strip' ? 'p20-cast-wrap' : `p20-panel is-${hudSide === 'left' ? 'right' : 'left'}${s.sel ? ' has-sel' : ''}`}>
+        <div className={s.panel === 'strip' ? 'p20-cast-wrap' : `p20-panel is-${s.slide ? 'right' : hudSide === 'left' ? 'right' : 'left'}${s.sel ? ' has-sel' : ''}`}>
           <Tetrarchy data={tetData} year={tetYear} sel={s.sel} onSelect={id => store.set({ sel: id })} compact={s.panel === 'strip'} />
         </div>
       </Suspense>}

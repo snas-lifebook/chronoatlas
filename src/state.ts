@@ -22,7 +22,7 @@ export interface State {
   present: boolean;          // 발표 모드. 크롬을 숨기고 [ ] 로 장면을 넘긴다
   slide: boolean;            // 슬라이드 모드(?slide=1). 발표 모드를 포함하고, 지도 글자와 설명창을 키운다(2026-12-03)
   hud: HudMode | null;       // 발표 설명창 단계(?hud=full|slim|off). null = 화면 크기에 맡긴다
-  strip: boolean;            // 재위 띠(p1820 장면 아래). ?strip=0 으로 끈다
+  strip: boolean | null;     // 재위 띠(p1820 장면 아래). ?strip=1|0. null = 발표 모드는 켜고 슬라이드 모드는 끈다(지도가 먼저)
   panel: string | null;      // 도식 패널 강제(?panel=tetrarchy). null = 장면 연도가 정한다
   lines: boolean;            // 선(국경·성벽·도로·화살표) 보이기. 강·경로·속주·그래프는 제 토글이 있다(River 2026-09-18 「선들도 보거나 가릴 수 있어야」)
 }
@@ -57,7 +57,7 @@ export function rememberPitch3d(prev: number, pitch: number, view: View): number
   return pitch;
 }
 
-export const DEFAULTS: State = { year: -60, sel: null, layers: null, view: '3d', ds: 'rome', scene: null, center: null, zoom: null, pitch: null, bearing: null, skin: 'light', board: null, phase: 0, present: false, slide: false, hud: null, strip: true, panel: null, lines: true };
+export const DEFAULTS: State = { year: -60, sel: null, layers: null, view: '3d', ds: 'rome', scene: null, center: null, zoom: null, pitch: null, bearing: null, skin: 'light', board: null, phase: 0, present: false, slide: false, hud: null, strip: null, panel: null, lines: true };
 
 const KEYS: Record<string, keyof State> = { y: 'year', sel: 'sel', layers: 'layers', view: 'view', ds: 'ds', scene: 'scene', c: 'center', z: 'zoom', p: 'pitch', b: 'bearing', skin: 'skin', board: 'board', bt: 'phase', present: 'present', slide: 'slide', hud: 'hud', strip: 'strip', panel: 'panel', lines: 'lines' };
 
@@ -96,7 +96,7 @@ export function parseState(search: string, defaults: State = DEFAULTS): State {
     present: flag(q.get('present')) || flag(q.get('slide')),   // 슬라이드는 발표를 포함한다
     slide: flag(q.get('slide')),
     hud: (['full', 'slim', 'off'] as const).find(h => h === q.get('hud')) ?? defaults.hud,
-    strip: q.get('strip') !== '0',
+    strip: q.get('strip') === '1' ? true : q.get('strip') === '0' ? false : defaults.strip,
     panel: q.get('panel') || defaults.panel,
     lines: q.get('lines') !== '0',
   };
