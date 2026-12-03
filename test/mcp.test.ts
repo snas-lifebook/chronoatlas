@@ -15,7 +15,7 @@ describe('MCP 툴 (TASKS 3.4) — 패널과 같은 graph.json', () => {
   it('없는 id는 error', () => expect((tools.neighbors(d, 'person:없음') as any).error).toBeTruthy());
   it('list_scenes는 rome.json 그대로, 묶음 필터', () => {
     const all = tools.list_scenes(process.cwd()); const g = tools.list_scenes(process.cwd(), '18·19·20');
-    expect(all.length).toBeGreaterThan(70); expect(g.length).toBe(5); expect(g[0].url).toContain('present=1&promo=0');
+    expect(all.length).toBeGreaterThan(70); expect(g.length).toBe(8); expect(g[0].url).toContain('present=1&promo=0');
   });
   it('scene_url은 지정한 값만 덮는다', () => {
     const r: any = tools.scene_url(process.cwd(), 'p1820-dyarchy-286', { y: 290, c: [10, 46], z: 5, slide: true });

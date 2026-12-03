@@ -15,9 +15,10 @@ Data are teaching material with cited sources. Do not invent relations, dates or
 - view=2d|3d   Top-down or tilted.
 - skin=light|dark|oldmap|press|campaign|satellite   Map look (skin names are in src/map/style.ts).
 - present=1    Presentation mode: hides app chrome, shows the scene HUD, [ ] steps scenes.
-- hud=full|slim|off   HUD amount in present mode. (Coming with branch p20-ui; key H cycles it today.)
-- slide=1      Large-type slide layout, implies present. (Coming with p20-ui.)
-- panel=<id>   Open a side panel, e.g. panel=tetrarchy. (Coming with p20-ui.)
+- hud=full|slim|off   HUD amount in present mode. Key H cycles it too.
+- slide=1      Large-type slide layout, implies present.
+- panel=tetrarchy|strip|off   Tetrarchy diagram (West/East, Augustus/Caesar, 293-306) or its compact cast strip. Auto in present mode for 293-306, off by default in slide mode.
+- strip=0|1   Reign strip under P18-20 scenes: auto in present mode, off by default in slide mode (strip=1 shows it).
 - promo=0      Suppress the first-visit intro video. Always add it for screenshots; scene/present URLs already skip it.
 - lines=0      Hide borders/walls/roads/arrows.
 - layers=a,b   WARNING: replaces the scene's own layer list. A scene that shows people, routes and battles will open with them OFF if you pass layers=. Leave it out unless you mean it.
