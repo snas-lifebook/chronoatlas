@@ -1,0 +1,40 @@
+{
+  "teaching": true,
+  "source": "포인트 18·19·20 발표용 황제 재위 띠(253~324). 연도는 통설 기준 반열림 [from, to). 각 행 source에 기번 원전 줄(source/NN_*.md 기준)을 단다. 2026-12-03 River 지시 「연표나 황제 흐름을 지도 위에 띄우게」. 정본 온톨로지에 없는 인물은 node null.",
+  "lanes": [
+    {"id": "rome", "label": "로마 황제", "from": 253, "to": 286},
+    {"id": "west", "label": "서방", "from": 285, "to": 324},
+    {"id": "east", "label": "동방", "from": 284, "to": 324}
+  ],
+  "rows": [
+    {"name": "발레리아누스", "latin": "VALERIANVS", "lane": "rome", "rank": "augustus", "from": 253, "to": 260, "node": "person:발레리아누스", "end": "에데사 근처에서 샤푸르에게 사로잡힘", "source": "기번 10:444, 10:791"},
+    {"name": "갈리에누스", "latin": "GALLIENVS", "lane": "rome", "rank": "augustus", "from": 253, "to": 268, "node": "person:갈리에누스", "end": "밀라노 포위 중 부하들에게 살해", "source": "기번 10:444, 11:21"},
+    {"name": "클라우디우스 2세", "latin": "CLAVDIVS II", "lane": "rome", "rank": "augustus", "from": 268, "to": 270, "node": null, "end": "시르미움에서 역병으로 사망", "source": "기번 11:39, 11:104"},
+    {"name": "아우렐리아누스", "latin": "AVRELIANVS", "lane": "rome", "rank": "augustus", "from": 270, "to": 275, "node": "person:아우렐리아누스", "end": "비서의 계략에 속은 장교들에게 살해", "source": "기번 11:104, 11:142, 12:18"},
+    {"name": "타키투스", "latin": "TACITVS", "lane": "rome", "rank": "augustus", "from": 275, "to": 276, "node": null, "end": "티아나에서 사망", "source": "기번 12:25, 12:125"},
+    {"name": "프로부스", "latin": "PROBVS", "lane": "rome", "rank": "augustus", "from": 276, "to": 282, "node": null, "end": "병사 반란으로 살해", "source": "기번 12:146, 12:355"},
+    {"name": "카루스", "latin": "CARVS", "lane": "rome", "rank": "augustus", "from": 282, "to": 283, "node": null, "end": "페르시아 원정 중 진중에서 사망", "source": "기번 12:392, 12:443"},
+    {"name": "누메리아누스", "latin": "NVMERIANVS", "lane": "rome", "rank": "augustus", "from": 283, "to": 284, "node": null, "end": "회군 중 가마 안에서 죽은 채 발견", "source": "기번 12:596, 12:613"},
+    {"name": "카리누스", "latin": "CARINVS", "lane": "rome", "rank": "augustus", "from": 283, "to": 285, "node": null, "end": "마르구스 전투 뒤 사망", "source": "기번 12:496, 12:631"},
+    {"name": "디오클레티아누스", "latin": "DIOCLETIANVS", "lane": "east", "rank": "augustus", "from": 284, "to": 305, "node": "person:디오클레티아누스", "end": "305년 5월 1일 니코메디아에서 퇴위", "source": "기번 12:613, 13:778"},
+    {"name": "막시미아누스", "latin": "MAXIMIANVS", "lane": "west", "rank": "caesar", "from": 285, "to": 286, "node": "person:막시미아누스", "source": "기번 13:48"},
+    {"name": "막시미아누스", "latin": "MAXIMIANVS", "lane": "west", "rank": "augustus", "from": 286, "to": 305, "node": "person:막시미아누스", "end": "305년 5월 1일 밀라노에서 퇴위", "source": "기번 13:48, 13:778"},
+    {"name": "콘스탄티우스", "latin": "CONSTANTIVS", "lane": "west", "rank": "caesar", "from": 293, "to": 305, "node": "person:콘스탄티우스1세", "source": "기번 13:77"},
+    {"name": "콘스탄티우스", "latin": "CONSTANTIVS", "lane": "west", "rank": "augustus", "from": 305, "to": 306, "node": "person:콘스탄티우스1세", "end": "306 요크에서 사망", "source": "기번 14:160"},
+    {"name": "갈레리우스", "latin": "GALERIVS", "lane": "east", "rank": "caesar", "from": 293, "to": 305, "node": "person:갈레리우스", "source": "기번 13:77"},
+    {"name": "갈레리우스", "latin": "GALERIVS", "lane": "east", "rank": "augustus", "from": 305, "to": 311, "node": "person:갈레리우스", "source": "기번 14:74"},
+    {"name": "세베루스", "latin": "SEVERVS", "lane": "west", "rank": "caesar", "from": 305, "to": 306, "node": null, "source": "기번 14:74"},
+    {"name": "막시미누스", "latin": "MAXIMINVS", "lane": "east", "rank": "caesar", "from": 305, "to": 310, "node": null, "note": "갈레리우스의 조카", "source": "기번 14:74"},
+    {"name": "콘스탄티누스", "latin": "CONSTANTINVS", "lane": "west", "rank": "new", "from": 306, "to": 324, "node": "person:콘스탄티누스", "note": "306 요크에서 군대가 추대, 324 단독 황제", "source": "기번 14:160, 14:879"},
+    {"name": "막센티우스", "latin": "MAXENTIVS", "lane": "west", "rank": "excluded", "from": 306, "to": 312, "node": "person:막센티우스", "note": "305 부제 선발에서 빠진 막시미아누스의 아들, 306 로마에서 추대", "source": "기번 14:217, 14:570"},
+    {"name": "리키니우스", "latin": "LICINIVS", "lane": "east", "rank": "augustus", "from": 308, "to": 324, "node": "person:리키니우스", "end": "324 크리소폴리스에서 콘스탄티누스에게 패함", "source": "기번 14:617, 14:879"}
+  ],
+  "marks": [
+    {"year": 260, "label": "발레리아누스 생포"},
+    {"year": 284, "label": "디오클레티아누스 즉위"},
+    {"year": 293, "label": "사두정치"},
+    {"year": 305, "label": "두 정제 퇴위"},
+    {"year": 306, "label": "요크, 콘스탄티누스 추대"},
+    {"year": 324, "label": "다시 하나로"}
+  ]
+}

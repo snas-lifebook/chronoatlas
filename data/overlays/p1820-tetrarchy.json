@@ -1,0 +1,29 @@
+{
+  "teaching": true,
+  "source": "사두정치 1대(293~305)와 2대(305~306) 자리표. 자리(서·동 × 정제·부제)는 기번 13:77(1대), 14:74(2대). 수도는 이미 확정된 p1214-cast 말과 같다(니코메디아 13:778, 밀라노 13:577, 시르미움 13:811, 트리어는 p1214-hatch 행 source). 혼인 짝 이름은 원전 줄이 없어 넣지 않는다. 색은 사람이 아니라 자리에 준다(그래픽 테마 4회차): 서방 #2A6CB0, 동방 #B5541C, 새 질서 #1F8A70.",
+  "colors": {"west": "#2A6CB0", "east": "#B5541C", "new": "#1F8A70", "ink": "#2B2721", "ink2": "#6B6353", "paper": "#EDEADF"},
+  "generations": [
+    {"id": "g1", "label": "1대 사두정치", "from": 293, "to": 305, "seats": [
+      {"side": "west", "rank": "augustus", "name": "막시미아누스", "latin": "MAXIMIANVS", "capital": "밀라노", "node": "person:막시미아누스"},
+      {"side": "west", "rank": "caesar", "name": "콘스탄티우스", "latin": "CONSTANTIVS", "capital": "트리어", "node": "person:콘스탄티우스1세"},
+      {"side": "east", "rank": "augustus", "name": "디오클레티아누스", "latin": "DIOCLETIANVS", "capital": "니코메디아", "node": "person:디오클레티아누스"},
+      {"side": "east", "rank": "caesar", "name": "갈레리우스", "latin": "GALERIVS", "capital": "시르미움", "node": "person:갈레리우스"}
+    ], "links": [
+      {"from": "콘스탄티우스", "to": "막시미아누스", "label": "양자·사위", "source": "기번 13:77"},
+      {"from": "갈레리우스", "to": "디오클레티아누스", "label": "양자·사위", "source": "기번 13:77"}
+    ]},
+    {"id": "g2", "label": "2대 사두정치", "from": 305, "to": 306, "seats": [
+      {"side": "west", "rank": "augustus", "name": "콘스탄티우스", "latin": "CONSTANTIVS", "node": "person:콘스탄티우스1세"},
+      {"side": "west", "rank": "caesar", "name": "세베루스", "latin": "SEVERVS", "node": null},
+      {"side": "east", "rank": "augustus", "name": "갈레리우스", "latin": "GALERIVS", "node": "person:갈레리우스"},
+      {"side": "east", "rank": "caesar", "name": "막시미누스", "latin": "MAXIMINVS", "node": null, "note": "갈레리우스의 조카(기번 14:74)"}
+    ], "retired": [
+      {"name": "디오클레티아누스", "note": "퇴위, 스플리트"},
+      {"name": "막시미아누스", "note": "퇴위"}
+    ], "excluded": [
+      {"name": "막센티우스", "father": "막시미아누스", "why": "「악덕과 무능」(기번)", "source": "기번 14:217"},
+      {"name": "콘스탄티누스", "father": "콘스탄티우스", "why": "「위험할 만큼 뛰어나서」(기번)", "source": "기번 14:217"}
+    ]},
+    {"id": "york", "label": "306 요크", "from": 306, "to": 307, "event": "콘스탄티우스가 요크에서 죽자 군대가 아들 콘스탄티누스를 황제로 세움", "source": "기번 14:160"}
+  ]
+}

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useSyncExternalStore, useState, useMemo, useCallback, lazy, Suspense } from 'react';
 import { Card, SegmentedControl, SegmentedControlItem, Switch, Text, Badge, Button, IconButton, Tooltip, Kbd } from '@astryxdesign/core';
 import type { Dataset } from '../schema';
-import { type Store, type Scene, applyScene, bookmarkOf } from '../state';
+import { type Store, type Scene, type HudMode, applyScene, bookmarkOf } from '../state';
 import { scenePrefs, setScenePref } from '../scenePrefs';
 import { createEngine, allLayers, GROUP_COLOR, type Engine } from '../map/engine';
 import { SKINS, chromeTone, type Skin } from '../map/style';
@@ -16,7 +16,8 @@ import { loadGraph, neighborsOf, type Graph } from '../graph/data';
 import { yearBrief } from '../year';
 import { phaseOf, pickBoard, type BoardData } from '../board';
 import { peopleAtYear, peopleGeoJSON } from '../people';
-import { PACK_BATTLES, PACK_CAST, PACK_EMBLEMS, PACK_MOVEMENTS, PACK_POLITY_COLORS, clientsAt, hiddenIds, legionsAt, packHatchAt, sceneBrief, loadSceneText, loadLegions, loadPack, packsFor } from '../packData';
+import { PACK_EXTRA, PACK_BATTLES, PACK_CAST, PACK_EMBLEMS, PACK_MOVEMENTS, PACK_POLITY_COLORS, clientsAt, hiddenIds, legionsAt, packHatchAt, sceneBrief, loadSceneText, loadLegions, loadPack, packsFor } from '../packData';
+import type { TetData, ReignData } from '../p20panels';
 import { scenesInGroup, stepScene, presentGroupOf, isPresentGroup, PRESENT_GROUP, DETAIL_GROUP } from '../present';
 import { legPhase, ROUTE_PHASES } from '../routes';
 import { createBookmarks, BOOKMARK_GROUP } from '../bookmarks';
@@ -30,6 +31,9 @@ const BannerCard = lazy(() => import('./BannerCard').then(m => ({ default: m.Ban
 const GraphPanel = lazy(() => import('./GraphPanel').then(m => ({ default: m.GraphPanel })));
 // 점검 탭 같은 팀용 화면은 주소에 ?dev=1을 붙였을 때만 보인다
 const DEV = new URLSearchParams(location.search).get('dev') === '1';
+// 포인트 20 도식(2026-12-03): 사두정치 패널·재위 띠. 슬라이드/발표 때만 받는다(번들 게이트).
+const Tetrarchy = lazy(() => import('./Tetrarchy').then(m => ({ default: m.Tetrarchy })));
+const ReignStrip = lazy(() => import('./ReignStrip').then(m => ({ default: m.ReignStrip })));
 const Qc = lazy(() => import('./Qc').then(m => ({ default: m.Qc })));
 import './shell.css';
 
@@ -78,8 +82,9 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
   // slim에서도 연도와 말 이름은 남는다 — 「가려도 년도나 핵심 인물 정도는 뜨게」.
   // 좁은 화면에서는 **간략으로 시작한다.** 전체 설명창은 실측 620px이라 390px 폰에서
   // 화면을 통째로 덮어 지도가 한 픽셀도 안 보였다. H로 언제든 전체로 펼친다.
-  const [hud, setHud] = useState<'full' | 'slim' | 'off'>(
-    () => (matchMedia('(max-width: 620px)').matches ? 'slim' : 'full'));
+  // 단계는 store에 있어 ?hud=full|slim|off 로 링크된다. 값이 없으면 화면 크기가 정한다.
+  const hud: HudMode = s.hud ?? (matchMedia('(max-width: 620px)').matches ? 'slim' : 'full');
+  const setHud = (f: HudMode | ((x: HudMode) => HudMode)) => store.set({ hud: typeof f === 'function' ? f(store.get().hud ?? hud) : f });
   const [hudSide, setHudSide] = useState<'left' | 'right'>('left');
   const [playing, setPlaying] = useState(false);
   const [graph, setGraph] = useState<Graph | null>(null);
@@ -114,6 +119,13 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
     if (centeredOnce.current || !graph || !s.sel || s.scene) return; centeredOnce.current = true;
     const ll = graph.nodes.get(s.sel)?.lonlat; if (ll) engRef.current?.map.easeTo({ center: ll, zoom: Math.max(engRef.current!.map.getZoom(), 5.5), duration: 900, padding: { right: 380 } });
   }, [graph]);
+  // 슬라이드 모드: 지도 글자 1.6배(뒷자리에서 읽히게). 껐다 켜면 원래 크기로 돌아온다
+  useEffect(() => {
+    const map = engRef.current?.map; if (!s.slide || !map) return;
+    let off: (() => void) | undefined, dead = false;
+    import('./slide').then(m => { if (!dead) off = m.keepSlideScale(map, 1.6); });
+    return () => { dead = true; off?.(); };
+  }, [s.slide]);
   useEffect(() => {
     const eng = engRef.current; if (!eng) return;
     if (!s.sel || !graph || /^(landmark|territory):/.test(s.sel)) { eng.setEgo(null, '', []); return; }
@@ -327,10 +339,15 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
     return { board: b, phase, idx: Math.max(0, b.phases.findIndex(p => p.t === phase.t)) };
   }, [boards, s.board, s.phase]);
 
+  // 포인트 20 도식. 사두정치 패널은 연도 293~306(또는 ?panel=tetrarchy|strip), 재위 띠는 p1820 장면에서 발표 모드일 때.
+  const tetData = PACK_EXTRA['p1820-tetrarchy'] as TetData | undefined, reignData = PACK_EXTRA['p1820-reigns'] as ReignData | undefined;
+  const tetYear = Math.max(293, Math.min(306, s.year));
+  const showTet = s.present && !!tetData && s.panel !== 'off' && (s.panel === 'tetrarchy' || s.panel === 'strip' || (s.year >= 293 && s.year <= 306));
+  const showStrip = s.present && !!reignData && s.panel !== 'off' && !!s.scene?.startsWith('p1820-');
   // 판 없이 지도 위에 얹는 글자(연도·제목·각주·「그 해」)의 색은 **스킨**에서 온다.
   // OS 테마를 따라가면 밝은 스킨 위에 흰 글씨가 얹혀 1.2:1이 된다 — style.ts chromeTone.
   return (
-    <main className={`shell${s.present ? ' is-present' : ''}`} style={chromeTone(s.skin) as React.CSSProperties}>
+    <main className={`shell${s.present ? ' is-present' : ''}${s.slide ? ' is-slide' : ''}${showStrip ? ' has-strip' : ''}`} style={chromeTone(s.skin) as React.CSSProperties}>
       <div ref={mapRef} className="shell-map" />
       {/* 미시 지도 콜아웃. 줌으로 켜진다 — 「로마로 들어가면 보여지겠지」(River). C로 토글. */}
       <Suspense fallback={null}><Callouts map={engRef.current?.map ?? null} engine={engRef.current} root={root} ds={ds} narrow={narrow} year={s.year} onResolved={setMicroCallouts} onPin={setFocusCallout} /></Suspense>
@@ -435,6 +452,16 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
           )}
         </div>;
       })()}
+
+      {/* 사두정치 도식: 설명창의 반대쪽 위. 압축형(?panel=strip)은 위 가운데 출연진 띠 */}
+      {showTet && <Suspense fallback={null}>
+        <div className={s.panel === 'strip' ? 'p20-cast-wrap' : `p20-panel is-${hudSide === 'left' ? 'right' : 'left'}${s.sel ? ' has-sel' : ''}`}>
+          <Tetrarchy data={tetData} year={tetYear} sel={s.sel} onSelect={id => store.set({ sel: id })} compact={s.panel === 'strip'} />
+        </div>
+      </Suspense>}
+      {showStrip && <Suspense fallback={null}>
+        <ReignStrip data={reignData} year={s.year} sel={s.sel} slide={s.slide} onYear={y => store.set({ year: y })} onSelect={id => store.set({ sel: id })} />
+      </Suspense>}
 
       {/* 바탕 도판 고지 · 시대 불일치 한 줄.
           **JSON에만 적어 두면 발표자가 모른다.** 로마 도판은 아우렐리아누스 성벽(서기 271년)과

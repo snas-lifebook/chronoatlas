@@ -81,6 +81,13 @@ describe('present URL', () => {
     expect(serializeState({ ...DEFAULTS, present: true })).toBe('?present=1');
     expect(serializeState({ ...DEFAULTS })).toBe('');
   });
+  it('?slide=1 은 발표를 포함하고, hud·panel 이 링크로 실린다', () => {
+    const s = parseState('?slide=1&hud=slim&panel=tetrarchy');
+    expect(s).toMatchObject({ slide: true, present: true, hud: 'slim', panel: 'tetrarchy' });
+    expect(parseState('?hud=x').hud).toBeNull();
+    expect(parseState(serializeState(s))).toEqual(s);
+    expect(parseState('').slide).toBe(false);
+  });
 });
 
 describe('카이사르 팩 교보재', () => {
