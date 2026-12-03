@@ -1,0 +1,35 @@
+# Chronoatlas (크로노아틀라스)
+
+A static, ontology-backed history map of "The Decline and Fall of the Roman Empire" (753 BC - AD 476), made for the 산업스터디 인생책 읽기 편데 team. Site: https://snas-lifebook.github.io/chronoatlas/
+Data are teaching material with cited sources. Do not invent relations, dates or places that the map or the dataset do not show. If the map is silent, say so.
+
+## Quick start for an AI agent
+1. Read the scene catalog: https://snas-lifebook.github.io/chronoatlas/scenes.json (generated at build from the scene source, never hand-edited). Each scene has id, group, title, year, to, center [lon,lat], zoom, note, event_ko (speaker text), look_for (what to point at), url, slideUrl, shot.
+2. Get a ready PNG (1920x1080, map only, no UI): https://snas-lifebook.github.io/chronoatlas/shots/<scene-id>.png (only for scenes whose `shot` field in scenes.json is not null; a "-hud" variant, <scene-id>-hud.png, shows the present-mode HUD where it exists).
+3. For custom framing, build a URL (below), open it in a browser, and use the "PNG" export button in the toolbar (it adds a caption band with year, legend and sources). Or run the repo script: `node scripts/shoot-scenes.mjs <scene-id>` (needs a local build served at /chronoatlas/, Chrome).
+
+## URL parameters (all optional, on https://snas-lifebook.github.io/chronoatlas/)
+- scene=<id>   Load a scene preset (year, camera, skin, layers). Ids come from scenes.json.
+- y=<int>      Year. BC is negative (BC 49 = -49). Explicit values beat the scene's.
+- c=<lon>,<lat>  Map center. z=<number> zoom (about 3 = whole Mediterranean, 6+ = region). p=<deg> pitch, b=<deg> bearing.
+- view=2d|3d   Top-down or tilted.
+- skin=light|dark|oldmap|press|campaign|satellite   Map look (skin names are in src/map/style.ts).
+- present=1    Presentation mode: hides app chrome, shows the scene HUD, [ ] steps scenes.
+- hud=full|slim|off   HUD amount in present mode. (Coming with branch p20-ui; key H cycles it today.)
+- slide=1      Large-type slide layout, implies present. (Coming with p20-ui.)
+- panel=<id>   Open a side panel, e.g. panel=tetrarchy. (Coming with p20-ui.)
+- promo=0      Suppress the first-visit intro video. Always add it for screenshots; scene/present URLs already skip it.
+- lines=0      Hide borders/walls/roads/arrows.
+- layers=a,b   WARNING: replaces the scene's own layer list. A scene that shows people, routes and battles will open with them OFF if you pass layers=. Leave it out unless you mean it.
+- sel=<type:slug>  Select an entity, e.g. sel=person:카이사르 (draws its relation lines).
+Example: https://snas-lifebook.github.io/chronoatlas/?scene=p1820-dyarchy-286&present=1&promo=0&y=290
+
+## Scenes shown in current batches
+Presentation groups (포인트 01-20, 세부 지도) are listed with their ids and one-line notes in scenes.json. Titles carry the year ("디오클레티아누스 · AD 286~293"). Read `look_for` before describing a scene to a viewer.
+
+## MCP server (read-only)
+Repo: https://github.com/snas-lifebook/chronoatlas . Run: `npm ci && npm run mcp` (stdio; Claude Desktop config: command node, args ["--experimental-strip-types", "<repo>/mcp/server.ts"]).
+Tools: get_schema, find_entity (name/alias/chosung search), neighbors (1-hop relations at a year), path (shortest relation path), list_scenes (optional group filter), scene_url (id + optional y, c, z, hud, slide). No tool writes anything.
+
+## 한국어 요약
+크로노아틀라스는 로마제국쇠망사(BC 753~AD 476)를 연도별로 보여 주는 정적 역사 지도입니다. 장면 목록은 /chronoatlas/scenes.json, 장면 이미지는 /chronoatlas/shots/<장면id>.png 에 있습니다. 주소 규칙은 위와 같습니다. 특히 layers= 를 붙이면 장면의 레이어가 덮여 인물·경로가 꺼지니 붙이지 마세요. 자료는 출처가 있는 교육용이며, 지도에 없는 관계를 지어내지 마세요. MCP 서버는 읽기 전용입니다.
