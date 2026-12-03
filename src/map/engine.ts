@@ -253,6 +253,10 @@ function hideAnachronisticPlaces(map: maplibregl.Map, year: number,
 // 의미군 선색(DESIGN: 유채색은 데이터 색뿐 — 관계 의미도 데이터다)
 export const GROUP_COLOR: Record<string, string> = { hostile: '#B4433E', ally: '#2F7D5B', rule: '#5B4B8A', lineage: '#8A6D3B', member: '#3E6F8C', act: '#6B6F76', locate: '#8A8F98', make: '#6B6F76', other: '#8A8F98' };
 
+/** 영토 채움 농도(hover·중립 구분). k는 배율, 슬라이드 모드가 줄인다. */
+const terrOpacity = (k: number): any =>
+  ['case', ['boolean', ['feature-state', 'hover'], false], 0.45 * k, ['==', ['get', 'actor'], '기타중립'], 0.1 * k, 0.22 * k];
+
 export function createEngine(container: HTMLElement, d: Dataset, store: Store, root: string, ds: string, dark = false, boards: BoardData[] = [], scenes: Scene[] = []) {
   const s0 = store.get();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; // DESIGN §4: 즉시 전환
@@ -676,7 +680,7 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
     const names = rows.map(r => r.name);
     const patt: any[] = ['match', ['get', 'name']], col: any[] = ['match', ['get', 'name']];
     for (const r of rows) {
-      const c = colors[r.actor] ?? '#8A8F98', iid = `hatch-${r.actor}`;
+      const c = colors[r.actor] ?? '#8A8F98', iid = `hatch-${r.actor}-${c}`;   // 색이 바뀌면(장면 덮어쓰기) 무늬도 새로
       if (!map.hasImage(iid)) map.addImage(iid, hatchIcon(c), { pixelRatio: 2 });
       patt.push(r.name, iid); col.push(r.name, c);
     }
@@ -716,8 +720,6 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
     // 지형 음영과 건물 색을 통째로 덮어 **분홍 베일**이 된다 — 로마 시내 판이 그랬다.
     // 그 축척에서 「여기가 로마 땅」은 이미 자명하고, 정작 봐야 할 것은 언덕과 성벽이다.
     // 곱을 zoom interpolate **밖에** 두면 MapLibre가 거부하므로 정점마다 값을 따로 준다.
-    const terrOpacity = (k: number): any =>
-      ['case', ['boolean', ['feature-state', 'hover'], false], 0.45 * k, ['==', ['get', 'actor'], '기타중립'], 0.1 * k, 0.22 * k];
     map.addLayer({ id: 'territory-fill', type: 'fill', source: 'territory',
       paint: { 'fill-color': polityColor,
         'fill-opacity': ['interpolate', ['linear'], ['zoom'], 10, terrOpacity(1), 12, terrOpacity(0.25)] as any } }, before);
@@ -1383,6 +1385,12 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
       syncPeopleTokens(peopleFc);
     },
     onData(fn: () => void) { onData = fn; },
+    /** 사선 색 덮어쓰기가 바뀌었다(포인트 20 편 색). 지금 해로 다시 칠한다. */
+    resyncHatch() { if (loaded && lastYear != null) syncPackHatch(lastYear); },
+    /** 영토 채움 농도를 k배로(슬라이드에서 사선이 분홍 채움에 묻히지 않게). 1 = 원래. */
+    setTerritoryDim(k: number) {
+      if (map.getLayer('territory-fill')) map.setPaintProperty('territory-fill', 'fill-opacity', ['interpolate', ['linear'], ['zoom'], 10, terrOpacity(k), 12, terrOpacity(0.25 * k)] as any);
+    },
     /** 포인트 묶음 교보재(p12·p345·p911)가 늦게 왔다(R59). 전투점·경로·순번·말 경로·이야기 장소를 다시 싣고 그 해를 다시 적용한다.
      *  addData가 아직이면 아무것도 안 한다, addData가 그때 살아 있는 배열을 그대로 읽는다. */
     refreshPack() {

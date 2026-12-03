@@ -519,3 +519,74 @@ html[data-skin="satellite"] .shell-year, html[data-skin="satellite"] .shell-pres
   .sn-jump, .shell-scene-nav button, .shell-scene-nav select, .shell-explorer-pill, .shell-tool { min-height: 32px; }
   .ms-callouts li, .ins-rel li, .ins-rel button { min-height: 32px; }
 }
+
+/* ── 슬라이드 모드(?slide=1, 2026-12-03) ─────────────────────────────────────
+   지도가 무대다. 설명창은 제목과 연도만 양피지 카드로 왼쪽 위에 둔다(THEME). 제목 ≥40px.
+   지도 글자 배율은 app/slide.ts. 도식·띠는 주소로 부를 때만 뜬다. */
+html .shell.is-slide .shell-present-hud { max-width: 560px; gap: 4px; padding: 14px 20px 16px; border-radius: 12px; box-shadow: none; backdrop-filter: none;
+  background: color-mix(in srgb, #EDEADF 92%, transparent); border: 1px solid #4A4538; color: #2B2721; }
+html .shell.is-slide .shell-present-hud > :not(.ph-t):not(.ph-y) { display: none; }
+html .shell.is-slide .shell-present-hud .ph-t { font-size: 44px; line-height: 1.15; font-weight: 700; color: #2B2721; }
+html[data-skin] .shell.is-slide .shell-present-hud .ph-y { font-size: 34px; font-weight: 600; color: #6B6353; background: none; padding: 0; margin: 0; border: 0; box-shadow: none; clip-path: none; font-family: inherit; letter-spacing: 0; }
+.shell.is-slide.no-nav .shell-scene-nav { display: none; }
+.shell.is-slide .shell-scene-nav { font-size: 24px; }
+.shell.is-slide .shell-scene-nav button { min-width: 56px; height: 56px; font-size: 24px; }
+.shell.is-slide .shell-scene-nav .sn-pick { font-size: 24px; }
+.shell.is-slide .shell-scan-note { font-size: 24px; }
+/* 재위 띠가 아래를 차지하면 장면 넘김 단추는 그 위로 */
+.shell.has-strip .shell-scene-nav { bottom: calc(var(--strip-h, 0px) + 12px); left: auto; right: 24px; transform: none; }
+
+/* ── 사두정치 도식 패널 · 출연진 띠 ─ 색은 THEME.md(서방·동방·새 질서)에서 온다 ─────── */
+.p20-panel { position: absolute; top: 20px; z-index: 4; pointer-events: none; width: min(720px, 40vw);
+  padding: 8px; border-radius: 12px; background: color-mix(in srgb, #EDEADF 90%, transparent); border: 1px solid #4A4538; }
+.p20-panel.is-left { left: 24px; } .p20-panel.is-right { right: 24px; }
+.p20-panel.is-right.has-sel { right: 408px; }   /* 인스펙터(360px)가 오른쪽에 설 때 */
+.shell.is-slide .p20-panel { width: min(960px, 50vw); }
+.p20-tet { display: block; width: 100%; height: auto; font-family: var(--font-family-body); }
+.p20-tet g[role=button] { pointer-events: auto; outline: none; }
+.p20-tet g[role=button]:hover circle, .p20-tet g.is-sel circle { stroke: #2B2721; stroke-width: 5; }
+.p20-tet .t-gen { font-size: 30px; font-weight: 600; letter-spacing: .04em; }
+.p20-tet .t-side { font-size: 36px; font-weight: 700; }
+.p20-tet .t-rank { font-size: 40px; font-weight: 700; }
+.p20-tet .t-rank.is-cae { font-size: 30px; }
+.p20-tet .t-name { font-size: 38px; font-weight: 700; }
+.p20-tet .t-cap { font-size: 34px; font-weight: 500; }
+.p20-tet .t-arrow { font-size: 30px; font-weight: 600; }
+.p20-tet .t-x { font-size: 26px; font-weight: 700; }
+.p20-tet .t-ghost { font-size: 30px; font-weight: 700; }
+.p20-tet .t-note { font-size: 24px; font-weight: 600; }
+.p20-cast-wrap { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); z-index: 4; pointer-events: none; }
+.p20-cast { display: flex; gap: 10px; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, #EDEADF 92%, transparent); border: 1px solid #4A4538; }
+.p20-chip { flex: none; white-space: nowrap; pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; font: 700 18px/1 var(--font-family-body); padding: 8px 16px; border: 2px solid; border-radius: 999px; }
+.p20-chip i { font-style: normal; font-size: .72em; font-weight: 600; opacity: .85; }
+.p20-chip:not(.is-aug) { font-weight: 600; padding: 6px 12px; }
+button.p20-chip { cursor: pointer; }
+.p20-chip.is-sel { outline: 3px solid #2B2721; }
+.shell.is-slide .p20-chip { font-size: 30px; padding: 10px 22px; }
+
+/* ── 황제 재위 띠 ─────────────────────────────────────────────────────────── */
+.p20-reign { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; font: 500 var(--fs, 14px)/1 var(--font-family-body); color: #2B2721;
+  background: #EDEADF; border-top: 1px solid #4A4538; }
+.p20-reign .pr-plot { position: absolute; top: 6px; bottom: 6px; left: calc(var(--pad) + var(--lw)); right: var(--pad); cursor: pointer; }
+.p20-reign .pr-lane { position: absolute; left: 0; right: 0; }
+.p20-reign .pr-lane-k { position: absolute; left: calc(-1 * var(--lw)); width: calc(var(--lw) - 8px); top: 0; font-weight: 700; color: #6B6353; white-space: nowrap; }
+.p20-reign .pr-lane::before { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; border-bottom: 1px solid #6B635333; }
+.p20-reign .pr-bar { position: absolute; height: var(--row); }
+.p20-reign .pr-name { position: absolute; left: 0; top: 0; line-height: 1.05; white-space: nowrap; border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: #2B2721; cursor: default; }
+.p20-reign .pr-name:not(:disabled) { cursor: pointer; }
+.p20-reign .pr-name:not(:disabled):hover, .p20-reign .pr-name.is-sel { text-decoration: underline; }
+.p20-reign .pr-seg { position: absolute; bottom: 2px; border-radius: 2px; }
+.p20-reign .pr-mark { position: absolute; width: 0; border-left: 2px solid #6B635388; z-index: 1; pointer-events: none; }
+.p20-reign .pr-mark span { position: absolute; left: 4px; top: 0; white-space: nowrap; color: #6B6353; font-weight: 600; background: color-mix(in srgb, #EDEADF 85%, transparent); }
+.p20-reign .pr-mark.is-now span { color: #2B2721; }
+.p20-reign .pr-now { position: absolute; top: 0; bottom: 0; width: 0; border-left: 3px solid #2B2721; z-index: 2; pointer-events: none; }
+.p20-reign .pr-now span { position: absolute; bottom: 0; left: 6px; font-weight: 700; background: #2B2721; color: #EDEADF; padding: 1px 6px; border-radius: 4px; }
+
+/* 슬라이드 압축 띠(≤160px) */
+.p20-reign.is-compact .pr-mark span { font-size: 15px; top: 2px; }
+.p20-reign.is-compact .pr-lane::before { display: none; }
+.p20-reign.is-compact .pr-lane-k { font-size: 17px; }
+.p20-reign .pr-cb { position: absolute; box-sizing: border-box; padding: 0 3px; margin: 0; font: 700 14px/14px var(--font-family-body); white-space: nowrap; overflow: hidden; text-align: left; border-radius: 3px; cursor: default; }
+.p20-reign .pr-cb:not(:disabled) { cursor: pointer; }
+.p20-reign .pr-cb.is-sel, .p20-reign .pr-cb:not(:disabled):hover { outline: 2px solid #2B2721; z-index: 1; }
+.p20-reign.is-compact .pr-now span { bottom: auto; top: 0; }

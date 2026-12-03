@@ -350,7 +350,7 @@ function forceLabel(l: { legions: number | null; men_low: number | null; men_hig
   return troops ? `${troops}명` : null;
 }
 
-export function peopleGeoJSON(people: PersonAt[], palette: Record<string, string>, legionOf?: (id: string) => { legions: number | null; men_low: number | null; men_high: number | null } | null):
+export function peopleGeoJSON(people: PersonAt[], palette: Record<string, string>, legionOf?: (id: string) => { legions: number | null; men_low: number | null; men_high: number | null } | null, scaleK = 1):
   { type: 'FeatureCollection'; features: { type: 'Feature'; id: string; properties: PersonProps; geometry: { type: 'Point'; coordinates: [number, number] } }[] } {
   return {
     type: 'FeatureCollection',
@@ -365,7 +365,7 @@ export function peopleGeoJSON(people: PersonAt[], palette: Record<string, string
         legions: legionOf?.(p.id)?.legions ?? null,
         force: forceLabel(legionOf?.(p.id) ?? null),
         principal: !!p.principal,
-        scale: p.principal ? 1 : COMPANION_SCALE,
+        scale: (p.principal ? 1 : COMPANION_SCALE) * scaleK,
       },
       geometry: { type: 'Point' as const, coordinates: p.at },
     })),

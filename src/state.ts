@@ -2,6 +2,7 @@
 import type { Skin } from './map/style'; // 타입만 — 빌드에서 지워진다(state.ts는 런타임 의존이 없다)
 
 export type View = '2d' | '3d';
+export type HudMode = 'full' | 'slim' | 'off';
 export interface State {
   year: number;
   sel: string | null;        // 선택 객체 id (type:슬러그)
@@ -19,6 +20,10 @@ export interface State {
   board: string | null;      // 말판 id (R37). null = 꺼짐
   phase: number;             // 말판 페이즈 t. board가 있을 때만 의미
   present: boolean;          // 발표 모드. 크롬을 숨기고 [ ] 로 장면을 넘긴다
+  slide: boolean;            // 슬라이드 모드(?slide=1). 발표 모드를 포함하고, 지도 글자와 설명창을 키운다(2026-12-03)
+  hud: HudMode | null;       // 발표 설명창 단계(?hud=full|slim|off). null = 화면 크기에 맡긴다
+  strip: boolean | null;     // 재위 띠(p1820 장면 아래). ?strip=1|0. null = 발표 모드는 켜고 슬라이드 모드는 끈다(지도가 먼저)
+  panel: string | null;      // 도식 패널 강제(?panel=tetrarchy). null = 장면 연도가 정한다
   lines: boolean;            // 선(국경·성벽·도로·화살표) 보이기. 강·경로·속주·그래프는 제 토글이 있다(River 2026-09-18 「선들도 보거나 가릴 수 있어야」)
 }
 export interface Scene {
@@ -32,6 +37,8 @@ export interface Scene {
   board?: string; phase?: number;  // 말판 북마크 (R37)
   micro?: string;                  // 미시지도 id. 있으면 줌 문턱과 무관하게 그 지도가 켜진다 (OVERHAUL §3.2, R47)
   lines?: boolean;                 // 선 감춘 채 저장한 북마크(2026-09-18)
+  hatchColors?: 'p1820-tetrarchy';  // 사선을 사람 색 대신 편 색으로(p20panels.sideHatchColors). 다른 묶음은 그대로
+  panel?: 'none';                  // 'none' = 이 장면에서는 연도가 맞아도 사두정치 도식을 자동으로 띄우지 않는다(동방 전선처럼 도식이 초점을 가리는 장면). ?panel=tetrarchy 는 그래도 띄운다
   core?: boolean;                 // 발표 핵심 장. 그룹에 하나라도 있으면 ◀▶가 핵심만 밟는다, 나머지는 장면 고르기로 바로 간다(2026-10-25 River)
   events?: string[];               // 장면 의미체계(R53, OVERHAUL-IV): 이 장면이 다루는 정본 사건 id. 인스펙터가 사건 → 장면, HUD가 장면 → 사건으로 잇는다. 시대는 연도로 계산한다
 }
@@ -50,9 +57,9 @@ export function rememberPitch3d(prev: number, pitch: number, view: View): number
   return pitch;
 }
 
-export const DEFAULTS: State = { year: -60, sel: null, layers: null, view: '3d', ds: 'rome', scene: null, center: null, zoom: null, pitch: null, bearing: null, skin: 'light', board: null, phase: 0, present: false, lines: true };
+export const DEFAULTS: State = { year: -60, sel: null, layers: null, view: '3d', ds: 'rome', scene: null, center: null, zoom: null, pitch: null, bearing: null, skin: 'light', board: null, phase: 0, present: false, slide: false, hud: null, strip: null, panel: null, lines: true };
 
-const KEYS: Record<string, keyof State> = { y: 'year', sel: 'sel', layers: 'layers', view: 'view', ds: 'ds', scene: 'scene', c: 'center', z: 'zoom', p: 'pitch', b: 'bearing', skin: 'skin', board: 'board', bt: 'phase', present: 'present', lines: 'lines' };
+const KEYS: Record<string, keyof State> = { y: 'year', sel: 'sel', layers: 'layers', view: 'view', ds: 'ds', scene: 'scene', c: 'center', z: 'zoom', p: 'pitch', b: 'bearing', skin: 'skin', board: 'board', bt: 'phase', present: 'present', slide: 'slide', hud: 'hud', strip: 'strip', panel: 'panel', lines: 'lines' };
 
 // 카메라 반올림. 상태에 들어가기 전에 깎는다 — URL을 짧게 하고, 부동소수 잡음으로
 // store.set이 매번 "바뀌었다"고 판정해 리렌더가 도는 것을 막는다.
@@ -62,6 +69,8 @@ export const roundCam = (c: { lng: number; lat: number }, zoom: number, pitch: n
   pitch: Math.round(pitch),
   bearing: Math.round(bearing),
 });
+
+const flag = (v: string | null) => v === '1' || v === 'true';
 
 export function parseState(search: string, defaults: State = DEFAULTS): State {
   const q = new URLSearchParams(search);
@@ -84,7 +93,11 @@ export function parseState(search: string, defaults: State = DEFAULTS): State {
     skin: (q.get('skin') as Skin) || defaults.skin,
     board: q.get('board') || defaults.board,
     phase: (() => { const n = Number(q.get('bt')); return q.has('bt') && Number.isInteger(n) ? n : defaults.phase; })(),
-    present: q.get('present') === '1' || q.get('present') === 'true',
+    present: flag(q.get('present')) || flag(q.get('slide')),   // 슬라이드는 발표를 포함한다
+    slide: flag(q.get('slide')),
+    hud: (['full', 'slim', 'off'] as const).find(h => h === q.get('hud')) ?? defaults.hud,
+    strip: q.get('strip') === '1' ? true : q.get('strip') === '0' ? false : defaults.strip,
+    panel: q.get('panel') || defaults.panel,
     lines: q.get('lines') !== '0',
   };
 }
