@@ -334,9 +334,9 @@
    "id": "person:막시미아누스",
    "place": "place:밀라노",
    "from_year": 286,
-   "to_year": 304,
+   "to_year": 305,
    "override": true,
-   "note": "서방 정제 286~305, 수도 밀라노. 4분할 수도 넷의 하나로 2차 출처(https://en.wikipedia.org/wiki/Tetrarchy). 사료 직접 인용 약함."
+   "note": "서방 정제 286~305, 수도 밀라노. 4분할 수도 넷의 하나로 2차 출처(https://en.wikipedia.org/wiki/Tetrarchy). 305.5.1 퇴위도 밀라노(기번 13:778 \"made his resignation of the Imperial dignity at Milan\"). 이전에는 to_year 304라 305년에 정본 폴백(카르타고)으로 튀었다."
   },
   {
    "id": "person:갈레리우스",

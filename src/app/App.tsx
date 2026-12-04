@@ -333,6 +333,14 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
     mo.observe(el, { attributes: true, attributeFilter: ['data-micro'] });
     return () => mo.disconnect();
   }, []);
+  // ?play=284-324&step=1 : 슬라이드에서 연도를 저절로 올려(해마다 1.2초) 영토 변화를 화면 녹화로 보인다. 선택 기능, 주소에 없으면 아무 일도 없다.
+  useEffect(() => {
+    const q = new URLSearchParams(location.search); const m = /^(-?\d+)-(-?\d+)$/.exec(q.get('play') ?? ''); if (!m || !s.slide) return;
+    const [a, b] = [+m[1], +m[2]], step = Math.max(1, +(q.get('step') ?? 1) || 1);
+    let y = a; store.set({ year: y });
+    const t = setInterval(() => { y += step; if (y > b) { clearInterval(t); return; } store.set({ year: y }); }, 1200);
+    return () => clearInterval(t);
+  }, [s.slide]);
   // 포인트 20: 사선·말·이름을 사람마다 제 색으로(장면 hatchColors). 영토 채움은 옅게 해 사람 색 채움이 분홍에 묻히지 않게
   const tetLoaded = !!PACK_EXTRA['p1820-tetrarchy'];
   const hatchScene = curScene?.hatchColors === 'p20-person';
