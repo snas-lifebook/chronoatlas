@@ -17,6 +17,7 @@ import { yearBrief } from '../year';
 import { phaseOf, pickBoard, type BoardData } from '../board';
 import { peopleAtYear, peopleGeoJSON } from '../people';
 import { PACK_EXTRA, PACK_BATTLES, PACK_CAST, PACK_EMBLEMS, PACK_MOVEMENTS, PACK_POLITY_COLORS, clientsAt, hiddenIds, legionsAt, packHatchAt, sceneBrief, loadSceneText, loadLegions, loadPack, packsFor, setHatchOverride } from '../packData';
+import { setPersonTokenColors } from '../tokenColor';
 import type { TetData, ReignData } from '../p20panels';
 import { scenesInGroup, stepScene, presentGroupOf, isPresentGroup, PRESENT_GROUP, DETAIL_GROUP } from '../present';
 import { legPhase, ROUTE_PHASES } from '../routes';
@@ -148,7 +149,7 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
   useEffect(() => {
     const palette = Object.fromEntries(d.actors.map(a => [a.id, a.color]));
     engRef.current?.setPeople(peopleGeoJSON(people, palette, id => legionsAt(id, s.year), s.slide ? 1.5 : 1));   // 슬라이드: 수도 말과 이름표를 1.5배
-  }, [people, d, s.year, s.slide]);
+  }, [people, d, s.year, s.slide, dataTick]);
 
   useEffect(() => { engRef.current = createEngine(mapRef.current!, d, store, root, ds, isDark(readTheme()), boards, scenes); engRef.current.onData(() => setDataTick(t => t + 1));
     engRef.current.map.on('idle', () => setDrawTick(t => t + 1)); (window as any).__ca = { map: engRef.current.map, store, clientsAt, boards, micro: () => engRef.current?.micro() ?? null, battle: () => engRef.current?.battle() ?? null }; /* 검수 스크립트(P13·P14)용 훅 */ return () => engRef.current?.map.remove(); }, []);
@@ -332,15 +333,27 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
     mo.observe(el, { attributes: true, attributeFilter: ['data-micro'] });
     return () => mo.disconnect();
   }, []);
-  // 포인트 20: 사선을 편 색으로(장면 hatchColors), 슬라이드에서는 영토 채움을 절반으로 옅게 해 사선이 분홍에 묻히지 않게
+  // ?play=284-324&step=1 : 슬라이드에서 연도를 저절로 올려(해마다 1.2초) 영토 변화를 화면 녹화로 보인다. 선택 기능, 주소에 없으면 아무 일도 없다.
+  useEffect(() => {
+    const q = new URLSearchParams(location.search); const m = /^(-?\d+)-(-?\d+)$/.exec(q.get('play') ?? ''); if (!m || !s.slide) return;
+    const [a, b] = [+m[1], +m[2]], step = Math.max(1, +(q.get('step') ?? 1) || 1);
+    let y = a; store.set({ year: y });
+    const t = setInterval(() => { y += step; if (y > b) { clearInterval(t); return; } store.set({ year: y }); }, 1200);
+    return () => clearInterval(t);
+  }, [s.slide]);
+  // 포인트 20: 사선·말·이름을 사람마다 제 색으로(장면 hatchColors). 영토 채움은 옅게 해 사람 색 채움이 분홍에 묻히지 않게
   const tetLoaded = !!PACK_EXTRA['p1820-tetrarchy'];
-  const hatchScene = curScene?.hatchColors === 'p1820-tetrarchy';
+  const hatchScene = curScene?.hatchColors === 'p20-person';
   useEffect(() => {
     const data = tetLoaded ? PACK_EXTRA['p1820-tetrarchy'] as TetData : undefined;
-    if (!hatchScene || !data) { setHatchOverride(null); engRef.current?.resyncHatch(); return; }
-    import('../p20panels').then(m => { setHatchOverride(m.sideHatchColors(data)); engRef.current?.resyncHatch(); setDataTick(t => t + 1); });
+    if (!hatchScene || !data) { setHatchOverride(null); setPersonTokenColors(null); engRef.current?.resyncHatch(); setDataTick(t => t + 1); return; }
+    import('../p20panels').then(m => {
+      const map = m.personColorMap(data); if (!map) return;
+      setHatchOverride(map); setPersonTokenColors(id => { const k = m.personKey(id); return map[k] ?? null; });
+      engRef.current?.resyncHatch(); setDataTick(t => t + 1);
+    });
   }, [hatchScene, tetLoaded]);
-  useEffect(() => { engRef.current?.setTerritoryDim(s.slide && hatchScene ? 0.5 : 1); }, [s.slide, hatchScene, s.skin, dataTick]);
+  useEffect(() => { engRef.current?.setTerritoryDim(hatchScene ? 0.12 : 1); }, [hatchScene, s.skin, dataTick]);
   const liveBoard = useMemo(() => {
     const b = boards.find(x => x.id === s.board);
     if (!b) return null;
@@ -472,7 +485,7 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
         </div>
       </Suspense>}
       {showStrip && <Suspense fallback={null}>
-        <ReignStrip data={reignData} year={s.year} sel={s.sel} slide={s.slide} onYear={y => store.set({ year: y })} onSelect={id => store.set({ sel: id })} />
+        <ReignStrip colors={tetData?.personColors} data={reignData} year={s.year} sel={s.sel} slide={s.slide} onYear={y => store.set({ year: y })} onSelect={id => store.set({ sel: id })} />
       </Suspense>}
 
       {/* 바탕 도판 고지 · 시대 불일치 한 줄.

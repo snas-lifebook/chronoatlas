@@ -52,6 +52,8 @@ export interface TeachingCast {
      *  -71..-49` 한 덩어리라 기원전 53년에도 그를 로마에 세운다. 그가 죽은 해에 죽은 자리에
      *  세우려면 그 한 해만 덮어야 한다. **명시한 항목만** 덮으므로 기존 동작은 안 바뀐다. */
     override?: boolean;
+    /** 정본 노드가 없는 사람(교보재 전용). `name`을 주면 graph에 없어도 말이 선다. 클릭·관계는 만들지 않는다(id는 `teaching:`로 시작). */
+    name?: string; asset?: string;
   }[];
   /** 그 해 뒤로는 안 그린다. 정본의 굵은 구간이 죽은 사람을 계속 세워 둘 때만 쓴다.
    *  **연도는 반드시 정본에서 나와야 한다** — `source`에 어느 링크에서 왔는지 적는다. */
@@ -300,8 +302,9 @@ export function peopleAtYear(year: number, src: { graph: Graph | null; movements
       // `override`가 참이면 정본 도시 배치도 덮는다(그 항목의 해 안에서만).
       if (!t.override && out.has(t.id) && !regionOnly.has(t.id)) continue;
       if (year < t.from_year || year > t.to_year) continue;
-      const person = graph.nodes.get(t.id);
-      if (person?.type !== 'person') continue;
+      const found = graph.nodes.get(t.id);
+      const person = found?.type === 'person' ? found : t.name && t.id.startsWith('teaching:') ? { id: t.id, name: t.name, faction: '로마', asset: t.asset ?? null } : null;
+      if (!person) continue;
       // 좌표는 정본 place에서, 없으면 항목이 직접 준 `at`에서. 둘 다 없으면 버린다 —
       // 자리를 모르는 사람을 지도 어딘가에 세우지 않는다.
       const place = graph.nodes.get(t.place);
@@ -335,6 +338,7 @@ export interface PersonProps {
   principal: boolean; scale: number;              // 주역/조역 — 말·이름표·군기가 이 배율을 따른다
   anchor: LabelSide['anchor'];                    // 한 칸에 여럿일 때 이름을 바깥쪽으로 돌린다
   nameOffset: [number, number]; forceOffset: [number, number];
+  sk: number;                                     // 이름표 자리 우선순위(동쪽이 먼저). 사람 색 장면에서만 symbol-sort-key로 쓴다
 }
 /** 「군단 10 · 4~6만」처럼 한 줄로. 숫자가 없으면 빈 칸을 만들지 않고 null. */
 function forceLabel(l: { legions: number | null; men_low: number | null; men_high: number | null } | null): string | null {
@@ -364,7 +368,7 @@ export function peopleGeoJSON(people: PersonAt[], palette: Record<string, string
         faction: p.faction, polityName: p.polityName, asset: p.asset,
         legions: legionOf?.(p.id)?.legions ?? null,
         force: forceLabel(legionOf?.(p.id) ?? null),
-        principal: !!p.principal,
+        principal: !!p.principal, sk: -p.at[0],
         scale: (p.principal ? 1 : COMPANION_SCALE) * scaleK,
       },
       geometry: { type: 'Point' as const, coordinates: p.at },

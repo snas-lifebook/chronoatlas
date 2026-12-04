@@ -104,7 +104,8 @@ function pieceMesh(color: string, portrait?: string | null, onTexture?: () => vo
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 1.2, 8), ink);
   pole.position.set(0, 0.6, -0.62);
   const flag = new THREE.Group();
-  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.38), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
+  const clothMat = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide });
+  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.38), clothMat);
   cloth.position.set(0.3, 0, 0);
   const edge = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.05), new THREE.MeshBasicMaterial({ color: 0xEFE8D4, side: THREE.DoubleSide }));
   edge.position.set(0.3, -0.19, 0.002);
@@ -123,7 +124,7 @@ function pieceMesh(color: string, portrait?: string | null, onTexture?: () => vo
   // ── 군단 무리: 장군 뒤 4열 대형. 채우는 것은 setLegions. z6~10에서만 render가 보인다(LOD: 지중해 줌에서는 얼룩, 도시 줌에서는 지도를 덮는다)
   const cluster = new THREE.Group(); cluster.name = 'cluster';
   group.add(cluster);
-  group.userData.plaque = plaque; group.userData.plaqueMat = plaqueMat; group.userData.cluster = cluster; group.userData.mat = mat; group.userData.dark = dark;
+  group.userData.plaque = plaque; group.userData.plaqueMat = plaqueMat; group.userData.cluster = cluster; group.userData.mat = mat; group.userData.dark = dark; group.userData.cloth = clothMat; group.userData.face = face; group.userData.hasPortrait = !!portrait;
   group.rotation.x = Math.PI / 2;
   return group;
 }
@@ -223,6 +224,14 @@ export function createToken(color: string, name = '', portrait?: string | null, 
       map?.triggerRepaint();
     },
     legions: () => legions,
+    /** 말 색을 바꾼다(장면이 사람 색을 켜거나 끌 때). 몸·받침·깃발, 초상 없는 얼굴 판이 같이 바뀐다. */
+    setColor(c: string) {
+      const u = group.userData;
+      (u.mat as THREE.MeshBasicMaterial).color.set(c); (u.dark as THREE.MeshBasicMaterial).color.set(new THREE.Color(c).multiplyScalar(0.72));
+      (u.cloth as THREE.MeshBasicMaterial).color.set(c);
+      if (!u.hasPortrait) ((u.face as THREE.Mesh).material as THREE.MeshBasicMaterial).color.set(new THREE.Color(c).multiplyScalar(0.85));
+      map?.triggerRepaint();
+    },
     setRoute(path: [number, number][]) {
       route = path;
     },

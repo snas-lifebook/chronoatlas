@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { tetrarchyAt, layoutLane, sideHatchColors, type TetData, type ReignData } from '../src/p20panels';
+import { tetrarchyAt, layoutLane, personColorMap, personKey, colorOfPerson, type TetData, type ReignData } from '../src/p20panels';
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '../data/overlays');
 const tet = JSON.parse(readFileSync(join(dir, 'p1820-tetrarchy.json'), 'utf8')) as TetData;
@@ -48,11 +48,20 @@ describe('재위 띠 배치', () => {
   });
 });
 
-describe('사선 편 색', () => {
-  it('서방·동방 자리는 편 색, 콘스탄티누스는 새 색, 나머지는 먹 옅게', () => {
-    const c = sideHatchColors(tet)!;
-    expect(c['막시미아누스']).toBe('#2A6CB0'); expect(c['세베루스']).toBe('#2A6CB0'); expect(c['콘스탄티우스']).toBe('#2A6CB0');
-    expect(c['디오클레티아누스']).toBe('#B5541C'); expect(c['막시미누스']).toBe('#B5541C'); expect(c['갈레리우스']).toBe('#B5541C');
-    expect(c['콘스탄티누스']).toBe('#1F8A70'); expect(c['막센티우스']).toBe('#6B6353'); expect(c['리키니우스']).toBe('#6B6353');
+describe('사람 색', () => {
+  it('열 사람 모두 제 색, 서로 다르다', () => {
+    const c = personColorMap(tet)!;
+    expect(c['디오클레티아누스']).toBe('#7B3F8C'); expect(c['세베루스']).toBe('#3786C3'); expect(c['막시미누스']).toBe('#C75374'); expect(c['콘스탄티누스']).toBe('#0B7643');
+    const ten = Object.entries(c).filter(([k]) => k !== '_other').map(([, v]) => v);
+    expect(ten).toHaveLength(10); expect(new Set(ten).size).toBe(10);
+  });
+  it('노드 id·교보재 id가 같은 사람 이름으로 모인다', () => {
+    expect(personKey('person:콘스탄티우스1세')).toBe('콘스탄티우스'); expect(personKey('teaching:세베루스2세')).toBe('세베루스');
+    expect(personKey('teaching:막시미누스다이아')).toBe('막시미누스'); expect(personKey('person:콘스탄티누스')).toBe('콘스탄티누스');
+    expect(colorOfPerson(personColorMap(tet), '카루스')).toBe('#6B6353');
+  });
+  it('도식의 모든 사람에게 초상 파일 이름이 있다', () => {
+    const names = new Set(tet.generations.flatMap(g => [...(g.seats ?? []).map(s => s.name), ...(g.retired ?? []).map(r => r.name), ...(g.excluded ?? []).map(x => x.name)]).concat('콘스탄티누스'));
+    for (const n of names) expect(tet.portraits?.[n], n).toBeTruthy();
   });
 });
