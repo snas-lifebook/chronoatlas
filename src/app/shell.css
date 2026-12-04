@@ -592,3 +592,10 @@ button.p20-chip { cursor: pointer; }
 .p20-reign .pr-cb:not(:disabled) { cursor: pointer; }
 .p20-reign .pr-cb.is-sel, .p20-reign .pr-cb:not(:disabled):hover { outline: 2px solid #2B2721; z-index: 1; }
 .p20-reign.is-compact .pr-now span { bottom: auto; top: 0; }
+
+/* 슬라이드에서 도식을 부르면(panel=tetrarchy) 지도를 가리지 않게 화면을 나눈다: 지도 왼쪽 54%, 도식 오른쪽 46%.
+   지도 컨테이너가 좁아지면 장면 줌은 fitZoom이 폭에 맞춰 깎는다(주소로 처음 열 때부터 나뉜다). River 12/4 「지도가 잘린다」 */
+.shell.has-p20-split .shell-map { right: 46vw; }
+.shell.has-p20-split .p20-panel { top: 0; right: 0; bottom: 0; width: 46vw; display: flex; flex-direction: column; justify-content: center;
+  padding: 24px 28px; box-sizing: border-box; background: #EDEADF; border-left: 1px solid #4A4538; }
+.shell.has-p20-split .p20-panel .p20-tet { width: 100%; }

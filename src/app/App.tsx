@@ -371,7 +371,7 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
   // 판 없이 지도 위에 얹는 글자(연도·제목·각주·「그 해」)의 색은 **스킨**에서 온다.
   // OS 테마를 따라가면 밝은 스킨 위에 흰 글씨가 얹혀 1.2:1이 된다 — style.ts chromeTone.
   return (
-    <main className={`shell${s.present ? ' is-present' : ''}${s.slide ? ' is-slide' : ''}${showStrip ? ' has-strip' : ''}${s.slide && hud === 'off' ? ' no-nav' : ''}`} style={chromeTone(s.skin) as React.CSSProperties}>
+    <main className={`shell${s.present ? ' is-present' : ''}${s.slide ? ' is-slide' : ''}${showStrip ? ' has-strip' : ''}${s.slide && hud === 'off' ? ' no-nav' : ''}${s.slide && s.panel === 'tetrarchy' ? ' has-p20-split' : ''}`} style={chromeTone(s.skin) as React.CSSProperties}>
       <div ref={mapRef} className="shell-map" />
       {/* 미시 지도 콜아웃. 줌으로 켜진다 — 「로마로 들어가면 보여지겠지」(River). C로 토글. */}
       <Suspense fallback={null}><Callouts map={engRef.current?.map ?? null} engine={engRef.current} root={root} ds={ds} narrow={narrow} year={s.year} onResolved={setMicroCallouts} onPin={setFocusCallout} /></Suspense>
