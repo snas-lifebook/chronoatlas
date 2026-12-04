@@ -14,7 +14,7 @@ import { createMicro, MICRO_LAYERS } from './micro';
 import { loadMicro, microMapAt } from '../micromaps';
 import type { MicroMapDef } from '../../schema/micromap';
 import { annotateLegs, curveMovements, ROUTE_PHASES } from '../routes';
-import { PACK_EMBLEMS, PACK_BATTLES, PACK_CLIENTS, PACK_PLAINS, PACK_MOVEMENTS, PACK_EXTRA, PACK_POLITY_COLORS, PACK_REGIONS, clientsAt, hiddenAdmin, hiddenIds, hiddenPlaces, packHatchAt, packRiversFor, storyPlacesAt } from '../packData';
+import { PACK_EMBLEMS, PACK_BATTLES, PACK_CLIENTS, PACK_PLAINS, PACK_MOVEMENTS, PACK_EXTRA, PACK_POLITY_COLORS, PACK_REGIONS, clientsAt, hiddenAdmin, hiddenIds, hiddenPlaces, hatchOverrideActive, packHatchAt, packRiversFor, storyPlacesAt } from '../packData';
 import { scenePrefs } from '../scenePrefs';
 
 const GALLIA_FREE = Object.values(import.meta.glob('../../data/overlays/gallia-free.json', { eager: true, import: 'default' }))[0] as { type: string; features: object[] } | undefined;
@@ -177,7 +177,7 @@ export const LAYER_GROUPS: Record<string, string[]> = {
   // 평야·곡창은 **따로 켠다** — 항상 깔면 여덟 장이 노랗게 물든다. 장면이 `plains`를 쓸 때만.
   plains: ['plains-granary', 'plains-barren', 'plains-line', 'plains-label'],
   territory: ['territory-fill', 'territory-casing', 'territory-outline', 'territory-glow', 'territory-label', 'client-hatch', 'client-edge', 'peoples-fill', 'peoples-line', 'peoples-label', 'gallia-free', 'gallia-free-line', 'gallia-roman', 'gallia-roman-line',
-    'pack-hatch-admin', 'pack-hatch-admin-edge', 'pack-hatch-terr', 'pack-hatch-terr-edge'],
+    'pack-hatch-admin', 'pack-hatch-admin-edge', 'pack-hatch-terr', 'pack-hatch-terr-edge', 'pack-tint-admin', 'pack-tint-terr', 'pack-hatch-label'],
   admin_regions: ['admin-line'],
   settlements: ['settle-major', 'settle-minor', 'label-settle-1', 'label-settle-2', 'label-settle-3', 'label-settle-4', 'label-settle-5', 'label-sea', 'story-place', 'story-place-label'],
   // 정본 전투 전부. 지중해 판에서 **69개가 한꺼번에** 뜬다 — 대부분 이 발표와 무관한
@@ -387,6 +387,7 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
   let loaded = false;
   let tokenMod: typeof import('../token3d') | null = null;
   const peopleTokens = new Map<string, import('../token3d').Token>();
+  const colorOf = new Map<string, string>();
   const tokenRoutes = new Map<string, [number, number][]>();
   let peopleFc: { type: 'FeatureCollection'; features: object[] } = EMPTY_FC;
   let peopleLayerOn = true;
@@ -439,6 +440,7 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
           if (!map.getLayer(t.layer.id)) map.addLayer(t.layer, map.getLayer('people-label') ? 'people-label' : undefined);
           peopleTokens.set(p.id, t);
         }
+        if (colorOf.get(p.id) !== p.color) { colorOf.set(p.id, p.color); t.setColor(p.color || '#6B6F76'); }   // 장면이 사람 색을 켜고 끄면 말도 다시 칠한다
         t.setPosition(f.geometry.coordinates as [number, number]);
         t.setLegions(p.legions ?? 0);   // 군단 무리·명패(pack-legions 사료 수치. 0이면 없다)
       }
@@ -678,6 +680,7 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
   function syncPackHatch(year: number) {
     const { rows, colors } = packHatchAt(year);
     const names = rows.map(r => r.name);
+    const person = hatchOverrideActive();   // 사람 색 모드(포인트 20): 사선 + 같은 색 옅은 채움 + 같은 색 2px 윤곽 + 사람 이름
     const patt: any[] = ['match', ['get', 'name']], col: any[] = ['match', ['get', 'name']];
     for (const r of rows) {
       const c = colors[r.actor] ?? '#8A8F98', iid = `hatch-${r.actor}-${c}`;   // 색이 바뀌면(장면 덮어쓰기) 무늬도 새로
@@ -690,7 +693,32 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
       const f: any = ['all', ['in', ['get', 'name'], ['literal', names]], ...dateWindow(year).slice(1)];
       map.setFilter(id, f); map.setFilter(`${id}-edge`, f);
       if (names.length) { map.setPaintProperty(id, 'fill-pattern', patt as any); map.setPaintProperty(`${id}-edge`, 'line-color', col as any); }
+      map.setPaintProperty(id, 'fill-opacity', person ? 0.6 : 0.95);
+      map.setPaintProperty(`${id}-edge`, 'line-width', person ? 2.2 : 1.4);
+      map.setPaintProperty(`${id}-edge`, 'line-opacity', person ? 1 : 0.8);
+      const tint = id.replace('hatch', 'tint');
+      if (map.getLayer(tint)) {
+        map.setFilter(tint, f);
+        map.setPaintProperty(tint, 'fill-color', (names.length ? col : '#333') as any);
+        map.setPaintProperty(tint, 'fill-opacity', person && names.length ? 0.3 : 0);
+      }
     }
+    // 한 곳에 말 둘이 서면(요크의 부자) 동쪽 말의 이름표가 먼저 자리를 잡아 서쪽 말을 덮지 않는다
+    if (map.getLayer('people-label')) map.setLayoutProperty('people-label', 'symbol-sort-key', (person ? ['get', 'sk'] : undefined) as any);
+    // 사람 이름: 큰 땅마다 한 번(작은 섬은 뺀다). 겹치면 MapLibre가 작은 쪽을 거른다
+    const lbl: unknown[] = [];
+    if (person) for (const f of d.admin_regions.features as { properties: Record<string, unknown>; geometry: { type: string; coordinates: any } }[]) {
+      const r = rows.find(x => x.name === f.properties.name); if (!r) continue;
+      const rings: number[][][] = f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates.map((x: number[][][]) => x[0]) : f.geometry.type === 'Polygon' ? [f.geometry.coordinates[0]] : [];
+      const big = rings.reduce((a, b) => (b.length > a.length ? b : a), rings[0] ?? []);
+      if (!big.length) continue;
+      const xs = big.map(q => q[0]), ys = big.map(q => q[1]);
+      const area = (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
+      if (area < 9) continue;
+      const c = big.reduce((a, q) => [a[0] + q[0] / big.length, a[1] + q[1] / big.length], [0, 0]);
+      lbl.push({ type: 'Feature', properties: { who: r.actor, color: colors[r.actor] ?? '#6B6353', area }, geometry: { type: 'Point', coordinates: c } });
+    }
+    (map.getSource('pack-hatch-lbl') as maplibregl.GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features: lbl } as any);
   }
   function syncPackRivers(scene: string | null) {
     if (map.getLayer('rivers-emph')) map.setFilter('rivers-emph', ['in', ['get', 'name'], ['literal', packRiversFor(scene)]] as any);
@@ -911,11 +939,18 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
     // 묶음 사선(R59, `<묶음>-hatch`): 삼두 분할·알렉산드리아의 기증·황제/원로원 속주. 속주(admin_regions)와 폴리티(territory) 두 소스에
     // 같은 규칙으로 얹는다. 기하를 새로 만들지 않고 이름만 가리키는 것은 client-hatch와 같다. 채움 무늬·필터는 apply()의 syncPackHatch가 해마다.
     for (const [id, src] of [['pack-hatch-admin', 'admin_regions'], ['pack-hatch-terr', 'territory']] as const) {
+      map.addLayer({ id: id.replace('hatch', 'tint'), type: 'fill', source: src, filter: ['in', ['get', 'name'], ['literal', []]] as any,
+        paint: { 'fill-color': '#333', 'fill-opacity': 0 } } as any, before);   // 사람 색 모드에서만 칠한다(syncPackHatch)
       map.addLayer({ id, type: 'fill', source: src, filter: ['in', ['get', 'name'], ['literal', []]] as any,
         paint: { 'fill-pattern': 'hatch-client', 'fill-opacity': 0.95 } } as any, before);
       map.addLayer({ id: `${id}-edge`, type: 'line', source: src, filter: ['in', ['get', 'name'], ['literal', []]] as any,
         paint: { 'line-color': '#333', 'line-width': 1.4, 'line-opacity': 0.8 } as any }, before);
     }
+    map.addSource('pack-hatch-lbl', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } as any });
+    map.addLayer({ id: 'pack-hatch-label', type: 'symbol', source: 'pack-hatch-lbl',
+      layout: { 'text-field': ['get', 'who'], 'text-font': ['KlokanTech Noto Sans CJK Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 3, 18, 6, 26] as any,
+        'symbol-sort-key': ['-', 0, ['get', 'area']] as any, 'text-allow-overlap': false, 'text-pitch-alignment': 'viewport' },
+      paint: { 'text-color': ['get', 'color'], 'text-halo-color': '#EDEADF', 'text-halo-width': 2.6 } } as any, before);
     // 강 강조(R59, `<묶음>-rivers`): 아우구스투스 유언의 세 강. 장면이 지목할 때만(syncPackRivers). id가 `rivers-`로 시작해야 선 토글(LINE_KEEP)이 살려 둔다.
     if (map.getSource('rivers')) map.addLayer({ id: 'rivers-emph', type: 'line', source: 'rivers', filter: ['in', ['get', 'name'], ['literal', []]] as any,
       layout: { 'line-cap': 'round', 'line-join': 'round' },
@@ -1148,7 +1183,7 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
       if (layerId === 'territory-fill' && map.queryRenderedFeatures(e.point, { layers: ['settle-major', 'settle-minor', 'story-place', 'battle', 'pack-battle', 'people-dot', 'landmark-pleiades'].filter(l => map.getLayer(l)) }).length) return;
       if (layerId === 'people-dot') {
         const sel = f.properties?.id;
-        if (sel) store.set({ sel });
+        if (sel && !String(sel).startsWith('teaching:')) store.set({ sel });   // 노드 없는 교보재 말은 눌러도 선택되지 않는다
         return;
       }
       // 한 사건이 두 곳에서 벌어지면 두 번째 점의 id는 '<사건>#2'다(adapt). 선택은 언제나 사건 id로 한다.

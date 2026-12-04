@@ -541,28 +541,30 @@ html[data-skin] .shell.is-slide .shell-present-hud .ph-y { font-size: 34px; font
   padding: 8px; border-radius: 12px; background: color-mix(in srgb, #EDEADF 90%, transparent); border: 1px solid #4A4538; }
 .p20-panel.is-left { left: 24px; } .p20-panel.is-right { right: 24px; }
 .p20-panel.is-right.has-sel { right: 408px; }   /* 인스펙터(360px)가 오른쪽에 설 때 */
-.shell.is-slide .p20-panel { width: min(960px, 50vw); }
+.shell.is-slide .p20-panel { width: min(1100px, 58vw); }
 .p20-tet { display: block; width: 100%; height: auto; font-family: var(--font-family-body); }
 .p20-tet g[role=button] { pointer-events: auto; outline: none; }
-.p20-tet g[role=button]:hover circle, .p20-tet g.is-sel circle { stroke: #2B2721; stroke-width: 5; }
-.p20-tet .t-gen { font-size: 30px; font-weight: 600; letter-spacing: .04em; }
-.p20-tet .t-side { font-size: 36px; font-weight: 700; }
-.p20-tet .t-rank { font-size: 40px; font-weight: 700; }
-.p20-tet .t-rank.is-cae { font-size: 30px; }
-.p20-tet .t-name { font-size: 38px; font-weight: 700; }
-.p20-tet .t-cap { font-size: 34px; font-weight: 500; }
-.p20-tet .t-arrow { font-size: 30px; font-weight: 600; }
+.p20-tet g[role=button]:hover .ring, .p20-tet g.is-sel .ring { stroke: #2B2721; stroke-width: 9px; }
+.p20-tet .t-gen { font-size: 36px; font-weight: 600; letter-spacing: .04em; }
+.p20-tet .t-side { font-size: 44px; font-weight: 800; }
+.p20-tet .t-name { font-size: 46px; font-weight: 800; }
+.p20-tet .t-name.is-cae { font-size: 42px; }
+.p20-tet .t-latin { font-size: 22px; font-weight: 600; letter-spacing: .1em; }
+.p20-tet .t-cap { font-size: 30px; font-weight: 600; }
+.p20-tet .t-next { font-size: 28px; font-weight: 600; }
 .p20-tet .t-x { font-size: 26px; font-weight: 700; }
-.p20-tet .t-ghost { font-size: 30px; font-weight: 700; }
-.p20-tet .t-note { font-size: 24px; font-weight: 600; }
+.p20-tet .t-ret { font-size: 30px; font-weight: 800; paint-order: stroke; stroke: #EDEADF; stroke-width: 6px; }
+.p20-tet .t-ghost { font-size: 38px; font-weight: 800; }
+.p20-tet .t-note { font-size: 26px; font-weight: 600; }
 .p20-cast-wrap { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); z-index: 4; pointer-events: none; }
 .p20-cast { display: flex; gap: 10px; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, #EDEADF 92%, transparent); border: 1px solid #4A4538; }
-.p20-chip { flex: none; white-space: nowrap; pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; font: 700 18px/1 var(--font-family-body); padding: 8px 16px; border: 2px solid; border-radius: 999px; }
-.p20-chip i { font-style: normal; font-size: .72em; font-weight: 600; opacity: .85; }
-.p20-chip:not(.is-aug) { font-weight: 600; padding: 6px 12px; }
+.p20-chip { flex: none; white-space: nowrap; pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; font: 700 18px/1 var(--font-family-body); color: #2B2721; padding: 4px 16px 4px 4px; border: 2px solid; border-radius: 999px; }
+.p20-chip svg { flex: none; display: block; }
+.p20-chip i { font-style: normal; font-size: .72em; font-weight: 600; color: #6B6353; }
+.p20-chip:not(.is-aug) { font-weight: 600; }
 button.p20-chip { cursor: pointer; }
 .p20-chip.is-sel { outline: 3px solid #2B2721; }
-.shell.is-slide .p20-chip { font-size: 30px; padding: 10px 22px; }
+.shell.is-slide .p20-chip { font-size: 30px; padding: 5px 24px 5px 5px; }
 
 /* ── 황제 재위 띠 ─────────────────────────────────────────────────────────── */
 .p20-reign { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; font: 500 var(--fs, 14px)/1 var(--font-family-body); color: #2B2721;

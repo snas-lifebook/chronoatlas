@@ -5,7 +5,7 @@ export type Side = 'west' | 'east';
 export type Rank = 'augustus' | 'caesar';
 export interface TetSeat { side: Side; rank: Rank; name: string; latin?: string; capital?: string; node?: string | null }
 export interface TetGen { id: string; label: string; from: number; to: number; seats?: TetSeat[]; retired?: { name: string; note?: string }[]; excluded?: { name: string; father: string; why?: string }[]; event?: string }
-export interface TetData { colors: Record<string, string>; generations: TetGen[] }
+export interface TetData { colors: Record<string, string>; personColors?: Record<string, string>; portraits?: Record<string, string>; generations: TetGen[] }
 
 /** 패널이 보이는 연도 범위(양끝 포함). 293 사분통치 ~ 306 요크 */
 export const TET_FROM = 293, TET_TO = 306;
@@ -43,14 +43,14 @@ export function tetrarchyAt(data: TetData | undefined, year: number): TetView | 
   return { gen: isYork && york ? { ...g2, ...york, seats: g2.seats } : g2, kind: isYork ? 'york' : 'g2', seats, ghosts, newcomer };
 }
 
-/** 사선 색: 사람이 아니라 편(자리)으로. 서방·동방 자리의 사람은 그 편 색, 콘스탄티누스는 새 질서 색, 자리에 못 오른 쪽(막센티우스·리키니우스·알렉투스)은 먹 옅게. */
-export function sideHatchColors(data: TetData | undefined): Record<string, string> | null {
-  if (!data) return null;
-  const c = { west: '#2A6CB0', east: '#B5541C', new: '#1F8A70', ink2: '#6B6353', ...data.colors };
-  const out: Record<string, string> = { 콘스탄티누스: c.new, 막센티우스: c.ink2, 리키니우스: c.ink2, 알렉투스: c.ink2 };
-  for (const g of data.generations) for (const s of g.seats ?? []) out[s.name] = c[s.side];
-  return out;
+export const OTHER_COLOR = '#6B6353';
+/** 사람 색(2026-12-04 River 「각자 색」). 이름 → 색. 사선·말·도식·재위 띠가 모두 이 한 표를 읽는다. 표에 없는 사람은 `_other`. */
+export function personColorMap(data: TetData | undefined): Record<string, string> | null {
+  return data?.personColors ? { _other: OTHER_COLOR, ...data.personColors } : null;
 }
+export const colorOfPerson = (m: Record<string, string> | undefined | null, name: string) => m?.[name] ?? m?._other ?? OTHER_COLOR;
+/** 노드 id·이름 → 표의 이름. `person:콘스탄티우스1세` → 콘스탄티우스, `teaching:세베루스2세` → 세베루스 */
+export const personKey = (idOrName: string) => idOrName.replace(/^[a-z]+:/, '').replace(/\s*\d*세$/, '').replace(/\s*다이아$/, '');
 
 // ── 재위 띠 ────────────────────────────────────────────────────────────────
 export interface ReignRow { name: string; latin?: string; lane: string; rank: 'augustus' | 'caesar' | 'new' | 'excluded'; from: number; to: number; node?: string | null; end?: string; note?: string }

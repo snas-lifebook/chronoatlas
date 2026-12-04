@@ -641,6 +641,26 @@
    "to_year": 64,
    "override": true,
    "note": "네로 박해기 로마 순교 전승(참수지는 오스티아 가도로 전한다). 대화재 지도에서는 순교 장면과 맞춰 바티칸 쪽에 둔다(64년 한 해)."
+  },
+  {
+   "id": "teaching:세베루스2세",
+   "name": "세베루스 2세",
+   "asset": "assets/portraits/세베루스2세.webp",
+   "place": "place:밀라노",
+   "from_year": 305,
+   "to_year": 306,
+   "override": true,
+   "note": "305 서방 부제. 「이탈리아와 아프리카」를 맡아 밀라노에 선다(기번 14:74 「sent to Milan… Italy and Africa」). 정본 노드가 없는 교보재 말이라 눌러도 열리지 않고 관계를 만들지 않는다."
+  },
+  {
+   "id": "teaching:막시미누스다이아",
+   "name": "막시미누스 다이아",
+   "asset": "assets/portraits/막시미누스다이아.webp",
+   "place": "place:안티오키아",
+   "from_year": 305,
+   "to_year": 310,
+   "override": true,
+   "note": "305 동방 부제, 갈레리우스의 조카. 「이집트와 시리아」를 맡아 안티오키아에 선다(기번 14:74, 락탄티우스 『박해자들의 죽음』 19). 정본 노드가 없는 교보재 말이라 눌러도 열리지 않고 관계를 만들지 않는다."
   }
  ]
 }
