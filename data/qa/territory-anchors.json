@@ -1,0 +1,657 @@
+[
+ {
+  "year": 395,
+  "city": "로마",
+  "expect": [
+   "서로마"
+  ],
+  "status": "ok",
+  "inside": [
+   "서로마 제국"
+  ],
+  "near": null
+ },
+ {
+  "year": 395,
+  "city": "밀라노",
+  "expect": [
+   "서로마"
+  ],
+  "status": "ok",
+  "inside": [
+   "서로마 제국"
+  ],
+  "near": null
+ },
+ {
+  "year": 395,
+  "city": "트리어",
+  "expect": [
+   "서로마"
+  ],
+  "status": "ok",
+  "inside": [
+   "서로마 제국"
+  ],
+  "near": null
+ },
+ {
+  "year": 395,
+  "city": "카르타고",
+  "expect": [
+   "서로마"
+  ],
+  "status": "near",
+  "inside": [],
+  "near": [
+   "서로마 제국",
+   5.3
+  ]
+ },
+ {
+  "year": 395,
+  "city": "코르도바",
+  "expect": [
+   "서로마"
+  ],
+  "status": "ok",
+  "inside": [
+   "서로마 제국"
+  ],
+  "near": null
+ },
+ {
+  "year": 395,
+  "city": "리옹",
+  "expect": [
+   "서로마"
+  ],
+  "status": "ok",
+  "inside": [
+   "서로마 제국"
+  ],
+  "near": null
+ },
+ {
+  "year": 395,
+  "city": "콘스탄티노폴리스",
+  "expect": [
+   "동로마"
+  ],
+  "status": "near",
+  "inside": [],
+  "near": [
+   "동로마 제국",
+   4.7
+  ]
+ },
+ {
+  "year": 395,
+  "city": "알렉산드리아",
+  "expect": [
+   "동로마"
+  ],
+  "status": "ok",
+  "inside": [
+   "동로마 제국"
+  ],
+  "near": null
+ },
+ {
+  "year": 395,
+  "city": "안티오키아",
+  "expect": [
+   "동로마"
+  ],
+  "status": "ok",
+  "inside": [
+   "동로마 제국"
+  ],
+  "near": null
+ },
+ {
+  "year": 395,
+  "city": "아테네",
+  "expect": [
+   "동로마"
+  ],
+  "status": "ok",
+  "inside": [
+   "동로마 제국"
+  ],
+  "near": null
+ },
+ {
+  "year": 395,
+  "city": "크테시폰",
+  "expect": [
+   "사산조"
+  ],
+  "status": "ok",
+  "inside": [
+   "사산조 페르시아"
+  ],
+  "near": null
+ },
+ {
+  "year": 408,
+  "city": "로마",
+  "expect": [
+   "서로마"
+  ],
+  "status": "ok",
+  "inside": [
+   "서로마 제국"
+  ],
+  "near": null
+ },
+ {
+  "year": 408,
+  "city": "라벤나",
+  "expect": [
+   "서로마"
+  ],
+  "status": "near",
+  "inside": [],
+  "near": [
+   "서로마 제국",
+   0.8
+  ]
+ },
+ {
+  "year": 408,
+  "city": "밀라노",
+  "expect": [
+   "서로마"
+  ],
+  "status": "ok",
+  "inside": [
+   "서로마 제국"
+  ],
+  "near": null
+ },
+ {
+  "year": 408,
+  "city": "카르타고",
+  "expect": [
+   "서로마"
+  ],
+  "status": "near",
+  "inside": [],
+  "near": [
+   "서로마 제국",
+   5.3
+  ]
+ },
+ {
+  "year": 408,
+  "city": "콘스탄티노폴리스",
+  "expect": [
+   "동로마"
+  ],
+  "status": "near",
+  "inside": [],
+  "near": [
+   "동로마 제국",
+   4.7
+  ]
+ },
+ {
+  "year": 408,
+  "city": "알렉산드리아",
+  "expect": [
+   "동로마"
+  ],
+  "status": "ok",
+  "inside": [
+   "동로마 제국"
+  ],
+  "near": null
+ },
+ {
+  "year": 408,
+  "city": "크테시폰",
+  "expect": [
+   "사산조"
+  ],
+  "status": "ok",
+  "inside": [
+   "사산조 페르시아"
+  ],
+  "near": null
+ },
+ {
+  "year": 410,
+  "city": "로마",
+  "expect": [
+   "서로마"
+  ],
+  "status": "ok",
+  "inside": [
+   "서로마 제국"
+  ],
+  "near": null
+ },
+ {
+  "year": 410,
+  "city": "라벤나",
+  "expect": [
+   "서로마"
+  ],
+  "status": "near",
+  "inside": [],
+  "near": [
+   "서로마 제국",
+   0.8
+  ]
+ },
+ {
+  "year": 410,
+  "city": "카르타고",
+  "expect": [
+   "서로마"
+  ],
+  "status": "near",
+  "inside": [],
+  "near": [
+   "서로마 제국",
+   5.8
+  ]
+ },
+ {
+  "year": 410,
+  "city": "콘스탄티노폴리스",
+  "expect": [
+   "동로마"
+  ],
+  "status": "near",
+  "inside": [],
+  "near": [
+   "동로마 제국",
+   4.7
+  ]
+ },
+ {
+  "year": 410,
+  "city": "안티오키아",
+  "expect": [
+   "동로마"
+  ],
+  "status": "ok",
+  "inside": [
+   "동로마 제국"
+  ],
+  "near": null
+ },
+ {
+  "year": 410,
+  "city": "크테시폰",
+  "expect": [
+   "사산조"
+  ],
+  "status": "ok",
+  "inside": [
+   "사산조 페르시아"
+  ],
+  "near": null
+ },
+ {
+  "year": 527,
+  "city": "로마",
+  "expect": [
+   "동고트"
+  ],
+  "status": "ok",
+  "inside": [
+   "동고트 왕국"
+  ],
+  "near": null
+ },
+ {
+  "year": 527,
+  "city": "라벤나",
+  "expect": [
+   "동고트"
+  ],
+  "status": "near",
+  "inside": [],
+  "near": [
+   "동고트 왕국",
+   0.8
+  ]
+ },
+ {
+  "year": 527,
+  "city": "시라쿠사",
+  "expect": [
+   "동고트"
+  ],
+  "status": "near",
+  "inside": [],
+  "near": [
+   "동고트 왕국",
+   5.6
+  ]
+ },
+ {
+  "year": 527,
+  "city": "카르타고",
+  "expect": [
+   "반달"
+  ],
+  "status": "near",
+  "inside": [],
+  "near": [
+   "반달 왕국",
+   5.3
+  ]
+ },
+ {
+  "year": 527,
+  "city": "콘스탄티노폴리스",
+  "expect": [
+   "동로마"
+  ],
+  "status": "near",
+  "inside": [],
+  "near": [
+   "동로마 제국",
+   4.7
+  ]
+ },
+ {
+  "year": 527,
+  "city": "알렉산드리아",
+  "expect": [
+   "동로마"
+  ],
+  "status": "ok",
+  "inside": [
+   "동로마 제국"
+  ],
+  "near": null
+ },
+ {
+  "year": 527,
+  "city": "안티오키아",
+  "expect": [
+   "동로마"
+  ],
+  "status": "ok",
+  "inside": [
+   "동로마 제국"
+  ],
+  "near": null
+ },
+ {
+  "year": 527,
+  "city": "톨레도",
+  "expect": [
+   "서고트"
+  ],
+  "status": "ok",
+  "inside": [
+   "서고트 왕국"
+  ],
+  "near": null
+ },
+ {
+  "year": 527,
+  "city": "리옹",
+  "expect": [
+   "부르군트"
+  ],
+  "status": "ok",
+  "inside": [
+   "부르군트 왕국"
+  ],
+  "near": null
+ },
+ {
+  "year": 527,
+  "city": "파리",
+  "expect": [
+   "프랑크"
+  ],
+  "status": "ok",
+  "inside": [
+   "프랑크 왕국"
+  ],
+  "near": null
+ },
+ {
+  "year": 527,
+  "city": "크테시폰",
+  "expect": [
+   "사산조"
+  ],
+  "status": "ok",
+  "inside": [
+   "사산조 페르시아"
+  ],
+  "near": null
+ },
+ {
+  "year": 532,
+  "city": "로마",
+  "expect": [
+   "동고트"
+  ],
+  "status": "ok",
+  "inside": [
+   "동고트 왕국"
+  ],
+  "near": null
+ },
+ {
+  "year": 532,
+  "city": "라벤나",
+  "expect": [
+   "동고트"
+  ],
+  "status": "near",
+  "inside": [],
+  "near": [
+   "동고트 왕국",
+   0.8
+  ]
+ },
+ {
+  "year": 532,
+  "city": "카르타고",
+  "expect": [
+   "반달"
+  ],
+  "status": "near",
+  "inside": [],
+  "near": [
+   "반달 왕국",
+   5.3
+  ]
+ },
+ {
+  "year": 532,
+  "city": "콘스탄티노폴리스",
+  "expect": [
+   "동로마"
+  ],
+  "status": "near",
+  "inside": [],
+  "near": [
+   "동로마 제국",
+   4.7
+  ]
+ },
+ {
+  "year": 532,
+  "city": "알렉산드리아",
+  "expect": [
+   "동로마"
+  ],
+  "status": "ok",
+  "inside": [
+   "동로마 제국"
+  ],
+  "near": null
+ },
+ {
+  "year": 532,
+  "city": "톨레도",
+  "expect": [
+   "서고트"
+  ],
+  "status": "ok",
+  "inside": [
+   "서고트 왕국"
+  ],
+  "near": null
+ },
+ {
+  "year": 532,
+  "city": "파리",
+  "expect": [
+   "프랑크"
+  ],
+  "status": "ok",
+  "inside": [
+   "프랑크 왕국"
+  ],
+  "near": null
+ },
+ {
+  "year": 532,
+  "city": "크테시폰",
+  "expect": [
+   "사산조"
+  ],
+  "status": "ok",
+  "inside": [
+   "사산조 페르시아"
+  ],
+  "near": null
+ },
+ {
+  "year": 565,
+  "city": "로마",
+  "expect": [
+   "동로마"
+  ],
+  "status": "ok",
+  "inside": [
+   "동로마 제국"
+  ],
+  "near": null
+ },
+ {
+  "year": 565,
+  "city": "라벤나",
+  "expect": [
+   "동로마"
+  ],
+  "status": "near",
+  "inside": [],
+  "near": [
+   "동로마 제국",
+   0.8
+  ]
+ },
+ {
+  "year": 565,
+  "city": "시라쿠사",
+  "expect": [
+   "동로마"
+  ],
+  "status": "near",
+  "inside": [],
+  "near": [
+   "동로마 제국",
+   5.6
+  ]
+ },
+ {
+  "year": 565,
+  "city": "카르타고",
+  "expect": [
+   "동로마"
+  ],
+  "status": "near",
+  "inside": [],
+  "near": [
+   "동로마 제국",
+   5.8
+  ]
+ },
+ {
+  "year": 565,
+  "city": "콘스탄티노폴리스",
+  "expect": [
+   "동로마"
+  ],
+  "status": "near",
+  "inside": [],
+  "near": [
+   "동로마 제국",
+   4.7
+  ]
+ },
+ {
+  "year": 565,
+  "city": "알렉산드리아",
+  "expect": [
+   "동로마"
+  ],
+  "status": "ok",
+  "inside": [
+   "동로마 제국"
+  ],
+  "near": null
+ },
+ {
+  "year": 565,
+  "city": "안티오키아",
+  "expect": [
+   "동로마"
+  ],
+  "status": "ok",
+  "inside": [
+   "동로마 제국"
+  ],
+  "near": null
+ },
+ {
+  "year": 565,
+  "city": "톨레도",
+  "expect": [
+   "서고트"
+  ],
+  "status": "ok",
+  "inside": [
+   "서고트 왕국"
+  ],
+  "near": null
+ },
+ {
+  "year": 565,
+  "city": "파리",
+  "expect": [
+   "프랑크"
+  ],
+  "status": "ok",
+  "inside": [
+   "프랑크 왕국"
+  ],
+  "near": null
+ },
+ {
+  "year": 565,
+  "city": "크테시폰",
+  "expect": [
+   "사산조"
+  ],
+  "status": "ok",
+  "inside": [
+   "사산조 페르시아"
+  ],
+  "near": null
+ }
+]

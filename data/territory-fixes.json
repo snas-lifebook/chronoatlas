@@ -1,0 +1,14 @@
+{
+ "_note": "영토 손보정 대장. 출처 데이터의 빈틈을 CC BY/PD 근거와 직접 그린 기하로만 메운다(헌법 8, 대조 소스 기하는 쓰지 않는다). apply-territory-fixes.py가 멱등으로 적용한다. fetch-external/finish를 다시 돌린 뒤에는 이 스크립트를 한 번 더 돌린다.",
+ "fixes": [
+  {
+   "id": "fix-west-latium-407-414",
+   "polity": "서로마 제국",
+   "years": [407, 414],
+   "op": "fill_land",
+   "bbox": [10.0, 40.8, 13.3, 43.0],
+   "geometry_source": "Natural Earth 10m land(PD) ∩ bbox, layers/land.geojson",
+   "basis": "로마와 라티움·에트루리아는 408~410년에도 서로마 영토다(410 약탈의 무대). Cliopatria 407~414 서로마 면에 이 구간만 구멍이 있다. historical-basemaps(참조 전용) world_400도 로마를 서로마로 둔다. 구멍의 원인(원본 결손 대 우리 가공)은 원본을 다시 받아 확인하지 않았다."
+  }
+ ]
+}

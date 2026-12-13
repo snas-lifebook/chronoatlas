@@ -51,3 +51,10 @@ data/external/satellite/
 # 미시지도 도판 원본(커먼즈 스캔, 수십 MB). 산출물 rasters/basemap-*.jpg 은 커밋한다(bake-basemap.py)
 data/external/basemaps/
 promo/out/
+
+# 대조 검수 전용 원본(ODbL·GPL·CC BY-SA). 번들 금지(헌법 8), scripts/check-license-leak.mjs가 public/ 유출을 막는다. 출처 대장은 data/CROSSCHECK-SOURCES.md
+data/external/crosscheck/
+
+# Itiner-e(78MB)·ORBIS 원본 캐시. 산출 레이어는 커밋한다(bake-roads.py)
+data/external/itinere/
+data/external/orbis/

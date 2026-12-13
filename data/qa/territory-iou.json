@@ -1,0 +1,200 @@
+[
+ {
+  "snap": 300,
+  "polity": "사산조",
+  "ours_area": 212.9,
+  "ref_area": 0,
+  "iou": 0.0,
+  "only_ours": true,
+  "only_ref": false
+ },
+ {
+  "snap": 400,
+  "polity": "서로마",
+  "ours_area": 181.2,
+  "ref_area": 194.6,
+  "iou": 0.84,
+  "only_ours": false,
+  "only_ref": false
+ },
+ {
+  "snap": 400,
+  "polity": "동로마",
+  "ours_area": 131.8,
+  "ref_area": 135.1,
+  "iou": 0.75,
+  "only_ours": false,
+  "only_ref": false
+ },
+ {
+  "snap": 400,
+  "polity": "동고트",
+  "ours_area": 0,
+  "ref_area": 3.9,
+  "iou": 0.0,
+  "only_ours": false,
+  "only_ref": true
+ },
+ {
+  "snap": 400,
+  "polity": "서고트",
+  "ours_area": 3.7,
+  "ref_area": 4.2,
+  "iou": 0.25,
+  "only_ours": false,
+  "only_ref": false
+ },
+ {
+  "snap": 400,
+  "polity": "프랑크",
+  "ours_area": 0,
+  "ref_area": 0.7,
+  "iou": 0.0,
+  "only_ours": false,
+  "only_ref": true
+ },
+ {
+  "snap": 400,
+  "polity": "부르군트",
+  "ours_area": 0,
+  "ref_area": 0.9,
+  "iou": 0.0,
+  "only_ours": false,
+  "only_ref": true
+ },
+ {
+  "snap": 400,
+  "polity": "반달",
+  "ours_area": 3.1,
+  "ref_area": 0,
+  "iou": 0.0,
+  "only_ours": true,
+  "only_ref": false
+ },
+ {
+  "snap": 400,
+  "polity": "사산조",
+  "ours_area": 214.8,
+  "ref_area": 166.2,
+  "iou": 0.54,
+  "only_ours": false,
+  "only_ref": false
+ },
+ {
+  "snap": 500,
+  "polity": "서로마",
+  "ours_area": 0,
+  "ref_area": 6.0,
+  "iou": 0.0,
+  "only_ours": false,
+  "only_ref": true
+ },
+ {
+  "snap": 500,
+  "polity": "동로마",
+  "ours_area": 151.3,
+  "ref_area": 143.3,
+  "iou": 0.82,
+  "only_ours": false,
+  "only_ref": false
+ },
+ {
+  "snap": 500,
+  "polity": "동고트",
+  "ours_area": 47.9,
+  "ref_area": 47.4,
+  "iou": 0.81,
+  "only_ours": false,
+  "only_ref": false
+ },
+ {
+  "snap": 500,
+  "polity": "서고트",
+  "ours_area": 55.7,
+  "ref_area": 46.6,
+  "iou": 0.79,
+  "only_ours": false,
+  "only_ref": false
+ },
+ {
+  "snap": 500,
+  "polity": "프랑크",
+  "ours_area": 30.0,
+  "ref_area": 29.4,
+  "iou": 0.58,
+  "only_ours": false,
+  "only_ref": false
+ },
+ {
+  "snap": 500,
+  "polity": "부르군트",
+  "ours_area": 10.6,
+  "ref_area": 10.8,
+  "iou": 0.69,
+  "only_ours": false,
+  "only_ref": false
+ },
+ {
+  "snap": 500,
+  "polity": "반달",
+  "ours_area": 19.6,
+  "ref_area": 26.2,
+  "iou": 0.48,
+  "only_ours": false,
+  "only_ref": false
+ },
+ {
+  "snap": 500,
+  "polity": "사산조",
+  "ours_area": 155.8,
+  "ref_area": 252.1,
+  "iou": 0.56,
+  "only_ours": false,
+  "only_ref": false
+ },
+ {
+  "snap": 600,
+  "polity": "동로마",
+  "ours_area": 193.1,
+  "ref_area": 197.5,
+  "iou": 0.75,
+  "only_ours": false,
+  "only_ref": false
+ },
+ {
+  "snap": 600,
+  "polity": "동고트",
+  "ours_area": 0,
+  "ref_area": 2.8,
+  "iou": 0.0,
+  "only_ours": false,
+  "only_ref": true
+ },
+ {
+  "snap": 600,
+  "polity": "서고트",
+  "ours_area": 42.6,
+  "ref_area": 38.0,
+  "iou": 0.8,
+  "only_ours": false,
+  "only_ref": false
+ },
+ {
+  "snap": 600,
+  "polity": "프랑크",
+  "ours_area": 60.9,
+  "ref_area": 53.9,
+  "iou": 0.66,
+  "only_ours": false,
+  "only_ref": false
+ },
+ {
+  "snap": 600,
+  "polity": "사산조",
+  "ours_area": 220.7,
+  "ref_area": 252.7,
+  "iou": 0.77,
+  "only_ours": false,
+  "only_ref": false
+ }
+]

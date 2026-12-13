@@ -1,0 +1,13 @@
+{
+ "_note": "Cliopatria(우리 영토 name) <-> 대조 소스 NAME 대응. 같은 세력끼리만 IoU를 잰다. 키는 우리 쪽 이름 부분문자열.",
+ "historical-basemaps": {
+  "서로마": ["Western Roman Empire"],
+  "동로마": ["Eastern Roman Empire", "Byzantine"],
+  "동고트": ["Ostrogoths", "Ostrogothic"],
+  "서고트": ["Visigoths", "Visigothic Kingdom"],
+  "프랑크": ["Franks", "Frankish Kingdom"],
+  "부르군트": ["Burgundians"],
+  "반달": ["Vandals"],
+  "사산조": ["Sassanid", "Sasanian", "Persia"]
+ }
+}

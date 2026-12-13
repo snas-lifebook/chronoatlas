@@ -72,9 +72,10 @@ export function Inspector({ d, store, sel, year, base, root, onHoverNeighbor, on
         <div className="ins-head"><Text size="sm" color="secondary">영토 · Cliopatria(Seshat)</Text><IconButton label="닫기" size="sm" variant="ghost" icon={<span>✕</span>} onClick={close} /></div>
         <Heading level={2}>{t?.name ?? sel.split(':')[1]}</Heading>
         {t && <div className="ins-body">
-          <div className="ins-badges">{actor && <Badge label={actor.label} variant={'blue' as any} />}<Badge label="신뢰도 medium" /></div>
+          <div className="ins-badges">{actor && <Badge label={actor.label} variant={'blue' as any} />}<Badge label={`신뢰도 ${t.confidence ?? 'medium'}`} />{t.fixes?.length ? <Badge label="손보정 적용" /> : null}</div>
           <dl className="ins-kv"><div><dt>기간</dt><dd>{fmtYear(t.valid_from)} – {fmtYear(t.valid_to - 1)}</dd></div><div><dt>면적</dt><dd>{Math.round(t.area / 1000).toLocaleString()}천 km²</dd></div></dl>
           <Text size="sm" color="secondary">경계는 한 견해다(Seshat). 정본 세력색은 팔레트 매핑, 회색은 팔레트 밖.</Text>
+          {t.fixes?.length ? <Text size="sm" color="secondary">이 면은 원본의 빈틈을 Natural Earth 육지(공공)로 메웠다({t.fixes.join(', ')}). 근거는 docs/TERRITORY-QA.md.</Text> : null}
         </div>}
         <div className="shell-actions">{t?.wikidata && <Button label="Wikidata ↗" size="sm" variant="secondary" onClick={() => open(`https://www.wikidata.org/wiki/${t.wikidata}`, '_blank')} />}</div>
       </Card>

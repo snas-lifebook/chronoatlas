@@ -1,0 +1,1406 @@
+[
+ {
+  "polity": "Kalmar Union",
+  "gap_years": [
+   1450,
+   1453
+  ],
+  "hole_deg2": 106.24,
+  "share_of_common": 0.916,
+  "at_lonlat": [
+   -18.91,
+   64.98
+  ]
+ },
+ {
+  "polity": "Umayyad Caliphate",
+  "gap_years": [
+   682,
+   692
+  ],
+  "hole_deg2": 98.58,
+  "share_of_common": 0.209,
+  "at_lonlat": [
+   44.11,
+   33.38
+  ]
+ },
+ {
+  "polity": "Roman Empire",
+  "gap_years": [
+   261,
+   270
+  ],
+  "hole_deg2": 67.68,
+  "share_of_common": 0.259,
+  "at_lonlat": [
+   35.68,
+   32.0
+  ]
+ },
+ {
+  "polity": "Xiongnu",
+  "gap_years": [
+   -110,
+   -91
+  ],
+  "hole_deg2": 51.13,
+  "share_of_common": 0.161,
+  "at_lonlat": [
+   106.83,
+   43.88
+  ]
+ },
+ {
+  "polity": "Hamdanid Emirates",
+  "gap_years": [
+   1216,
+   1220
+  ],
+  "hole_deg2": 42.9,
+  "share_of_common": 0.83,
+  "at_lonlat": [
+   66.55,
+   29.32
+  ]
+ },
+ {
+  "polity": "Neo-Assyrian Empire",
+  "gap_years": [
+   -675,
+   -615
+  ],
+  "hole_deg2": 38.98,
+  "share_of_common": 1.0,
+  "at_lonlat": [
+   42.9,
+   34.11
+  ]
+ },
+ {
+  "polity": "Ptolemaic Kingdom",
+  "gap_years": [
+   -170,
+   -164
+  ],
+  "hole_deg2": 28.37,
+  "share_of_common": 0.714,
+  "at_lonlat": [
+   30.68,
+   27.67
+  ]
+ },
+ {
+  "polity": "Kingdom of the Franks",
+  "gap_years": [
+   612,
+   617
+  ],
+  "hole_deg2": 26.74,
+  "share_of_common": 0.89,
+  "at_lonlat": [
+   7.23,
+   50.02
+  ]
+ },
+ {
+  "polity": "Parthian Empire",
+  "gap_years": [
+   117,
+   127
+  ],
+  "hole_deg2": 25.34,
+  "share_of_common": 0.13,
+  "at_lonlat": [
+   44.12,
+   33.62
+  ]
+ },
+ {
+  "polity": "Byzantine Empire",
+  "gap_years": [
+   647,
+   656
+  ],
+  "hole_deg2": 21.82,
+  "share_of_common": 0.265,
+  "at_lonlat": [
+   10.35,
+   33.4
+  ]
+ },
+ {
+  "polity": "Kingdom of the Franks",
+  "gap_years": [
+   724,
+   732
+  ],
+  "hole_deg2": 17.2,
+  "share_of_common": 0.405,
+  "at_lonlat": [
+   1.61,
+   48.85
+  ]
+ },
+ {
+  "polity": "Parthian Empire",
+  "gap_years": [
+   154,
+   161
+  ],
+  "hole_deg2": 17.19,
+  "share_of_common": 0.081,
+  "at_lonlat": [
+   44.71,
+   39.27
+  ]
+ },
+ {
+  "polity": "West Franks",
+  "gap_years": [
+   888,
+   896
+  ],
+  "hole_deg2": 16.9,
+  "share_of_common": 0.518,
+  "at_lonlat": [
+   1.48,
+   45.02
+  ]
+ },
+ {
+  "polity": "Western Roman Empire",
+  "gap_years": [
+   458,
+   459
+  ],
+  "hole_deg2": 16.62,
+  "share_of_common": 0.208,
+  "at_lonlat": [
+   2.74,
+   43.3
+  ]
+ },
+ {
+  "polity": "Gurjara-Pratihara Dynasty",
+  "gap_years": [
+   922,
+   926
+  ],
+  "hole_deg2": 15.59,
+  "share_of_common": 0.362,
+  "at_lonlat": [
+   77.51,
+   24.52
+  ]
+ },
+ {
+  "polity": "Fatimid Caliphate",
+  "gap_years": [
+   926,
+   936
+  ],
+  "hole_deg2": 14.28,
+  "share_of_common": 0.329,
+  "at_lonlat": [
+   -4.53,
+   33.58
+  ]
+ },
+ {
+  "polity": "Gurjara-Pratihara Dynasty",
+  "gap_years": [
+   788,
+   793
+  ],
+  "hole_deg2": 13.89,
+  "share_of_common": 0.332,
+  "at_lonlat": [
+   77.51,
+   24.52
+  ]
+ },
+ {
+  "polity": "Samanid Empire",
+  "gap_years": [
+   898,
+   900
+  ],
+  "hole_deg2": 13.76,
+  "share_of_common": 0.377,
+  "at_lonlat": [
+   68.03,
+   38.69
+  ]
+ },
+ {
+  "polity": "Hamdanid Emirates",
+  "gap_years": [
+   980,
+   990
+  ],
+  "hole_deg2": 13.58,
+  "share_of_common": 0.455,
+  "at_lonlat": [
+   42.42,
+   35.79
+  ]
+ },
+ {
+  "polity": "Saffarid Dynasty",
+  "gap_years": [
+   896,
+   898
+  ],
+  "hole_deg2": 13.39,
+  "share_of_common": 0.088,
+  "at_lonlat": [
+   60.7,
+   35.66
+  ]
+ },
+ {
+  "polity": "Himyarite Kingdom",
+  "gap_years": [
+   -25,
+   -19
+  ],
+  "hole_deg2": 12.9,
+  "share_of_common": 1.0,
+  "at_lonlat": [
+   40.4,
+   21.17
+  ]
+ },
+ {
+  "polity": "Roman Empire",
+  "gap_years": [
+   378,
+   383
+  ],
+  "hole_deg2": 12.5,
+  "share_of_common": 0.038,
+  "at_lonlat": [
+   25.26,
+   42.96
+  ]
+ },
+ {
+  "polity": "Roman Republic",
+  "gap_years": [
+   -203,
+   -202
+  ],
+  "hole_deg2": 12.25,
+  "share_of_common": 0.39,
+  "at_lonlat": [
+   2.6,
+   35.55
+  ]
+ },
+ {
+  "polity": "East Franks",
+  "gap_years": [
+   899,
+   900
+  ],
+  "hole_deg2": 11.88,
+  "share_of_common": 0.251,
+  "at_lonlat": [
+   5.55,
+   50.66
+  ]
+ },
+ {
+  "polity": "Roman Republic",
+  "gap_years": [
+   -87,
+   -77
+  ],
+  "hole_deg2": 11.85,
+  "share_of_common": 0.114,
+  "at_lonlat": [
+   28.68,
+   38.35
+  ]
+ },
+ {
+  "polity": "Sasanian Empire",
+  "gap_years": [
+   451,
+   490
+  ],
+  "hole_deg2": 11.2,
+  "share_of_common": 0.072,
+  "at_lonlat": [
+   44.16,
+   39.6
+  ]
+ },
+ {
+  "polity": "West Franks",
+  "gap_years": [
+   880,
+   882
+  ],
+  "hole_deg2": 11.15,
+  "share_of_common": 0.171,
+  "at_lonlat": [
+   4.99,
+   50.05
+  ]
+ },
+ {
+  "polity": "Kingdom of Castile",
+  "gap_years": [
+   1066,
+   1072
+  ],
+  "hole_deg2": 10.36,
+  "share_of_common": 0.767,
+  "at_lonlat": [
+   -6.65,
+   41.93
+  ]
+ },
+ {
+  "polity": "Roman Republic",
+  "gap_years": [
+   -40,
+   -36
+  ],
+  "hole_deg2": 9.61,
+  "share_of_common": 0.051,
+  "at_lonlat": [
+   36.64,
+   33.83
+  ]
+ },
+ {
+  "polity": "Scythia",
+  "gap_years": [
+   -550,
+   -450
+  ],
+  "hole_deg2": 9.2,
+  "share_of_common": 0.142,
+  "at_lonlat": [
+   28.14,
+   49.03
+  ]
+ },
+ {
+  "polity": "Kingdom of the Franks",
+  "gap_years": [
+   793,
+   800
+  ],
+  "hole_deg2": 9.16,
+  "share_of_common": 0.086,
+  "at_lonlat": [
+   9.32,
+   52.62
+  ]
+ },
+ {
+  "polity": "Chola Empire",
+  "gap_years": [
+   1034,
+   1040
+  ],
+  "hole_deg2": 8.56,
+  "share_of_common": 0.266,
+  "at_lonlat": [
+   77.41,
+   14.82
+  ]
+ },
+ {
+  "polity": "Eastern Roman Empire",
+  "gap_years": [
+   540,
+   546
+  ],
+  "hole_deg2": 8.48,
+  "share_of_common": 0.049,
+  "at_lonlat": [
+   38.72,
+   36.11
+  ]
+ },
+ {
+  "polity": "Western Roman Empire",
+  "gap_years": [
+   451,
+   452
+  ],
+  "hole_deg2": 8.29,
+  "share_of_common": 0.087,
+  "at_lonlat": [
+   4.69,
+   49.96
+  ]
+ },
+ {
+  "polity": "Duchy of Sandomierz",
+  "gap_years": [
+   1210,
+   1216
+  ],
+  "hole_deg2": 8.01,
+  "share_of_common": 0.728,
+  "at_lonlat": [
+   19.26,
+   52.01
+  ]
+ },
+ {
+  "polity": "Parthian Empire",
+  "gap_years": [
+   -77,
+   -66
+  ],
+  "hole_deg2": 7.85,
+  "share_of_common": 0.039,
+  "at_lonlat": [
+   47.12,
+   37.79
+  ]
+ },
+ {
+  "polity": "Fihrids",
+  "gap_years": [
+   751,
+   755
+  ],
+  "hole_deg2": 7.8,
+  "share_of_common": 0.416,
+  "at_lonlat": [
+   14.94,
+   31.52
+  ]
+ },
+ {
+  "polity": "Najahid Dynasty",
+  "gap_years": [
+   1072,
+   1085
+  ],
+  "hole_deg2": 7.78,
+  "share_of_common": 0.598,
+  "at_lonlat": [
+   46.23,
+   14.35
+  ]
+ },
+ {
+  "polity": "Mamluk Sultanate",
+  "gap_years": [
+   1260,
+   1272
+  ],
+  "hole_deg2": 7.76,
+  "share_of_common": 0.077,
+  "at_lonlat": [
+   38.4,
+   34.77
+  ]
+ },
+ {
+  "polity": "Ptolemaic Kingdom",
+  "gap_years": [
+   -110,
+   -31
+  ],
+  "hole_deg2": 7.54,
+  "share_of_common": 0.162,
+  "at_lonlat": [
+   22.54,
+   31.05
+  ]
+ },
+ {
+  "polity": "Duchy of Sandomierz",
+  "gap_years": [
+   1202,
+   1206
+  ],
+  "hole_deg2": 7.39,
+  "share_of_common": 0.718,
+  "at_lonlat": [
+   18.75,
+   52.2
+  ]
+ },
+ {
+  "polity": "Duchy of Greater Poland",
+  "gap_years": [
+   1188,
+   1202
+  ],
+  "hole_deg2": 7.38,
+  "share_of_common": 0.687,
+  "at_lonlat": [
+   18.9,
+   52.05
+  ]
+ },
+ {
+  "polity": "Kingdom of the Franks",
+  "gap_years": [
+   629,
+   633
+  ],
+  "hole_deg2": 6.94,
+  "share_of_common": 0.115,
+  "at_lonlat": [
+   0.79,
+   43.97
+  ]
+ },
+ {
+  "polity": "Turk Shahis",
+  "gap_years": [
+   682,
+   692
+  ],
+  "hole_deg2": 6.91,
+  "share_of_common": 0.409,
+  "at_lonlat": [
+   67.77,
+   34.87
+  ]
+ },
+ {
+  "polity": "Western Chalukya Empire",
+  "gap_years": [
+   1010,
+   1034
+  ],
+  "hole_deg2": 6.85,
+  "share_of_common": 0.153,
+  "at_lonlat": [
+   77.54,
+   15.01
+  ]
+ },
+ {
+  "polity": "Kingdom of Poland",
+  "gap_years": [
+   1034,
+   1040
+  ],
+  "hole_deg2": 6.59,
+  "share_of_common": 0.368,
+  "at_lonlat": [
+   20.82,
+   50.41
+  ]
+ },
+ {
+  "polity": "Saffarid Dynasty",
+  "gap_years": [
+   884,
+   886
+  ],
+  "hole_deg2": 6.55,
+  "share_of_common": 0.045,
+  "at_lonlat": [
+   61.84,
+   35.42
+  ]
+ },
+ {
+  "polity": "Kingdom of Italy",
+  "gap_years": [
+   741,
+   750
+  ],
+  "hole_deg2": 5.64,
+  "share_of_common": 0.316,
+  "at_lonlat": [
+   14.77,
+   41.85
+  ]
+ },
+ {
+  "polity": "Western Roman Empire",
+  "gap_years": [
+   407,
+   410
+  ],
+  "hole_deg2": 5.1,
+  "share_of_common": 0.038,
+  "at_lonlat": [
+   4.37,
+   49.64
+  ]
+ },
+ {
+  "polity": "Byzantine Empire",
+  "gap_years": [
+   718,
+   724
+  ],
+  "hole_deg2": 5.02,
+  "share_of_common": 0.085,
+  "at_lonlat": [
+   31.25,
+   38.83
+  ]
+ },
+ {
+  "polity": "Kingdom of Hungary",
+  "gap_years": [
+   1305,
+   1314
+  ],
+  "hole_deg2": 4.96,
+  "share_of_common": 0.171,
+  "at_lonlat": [
+   18.59,
+   48.27
+  ]
+ },
+ {
+  "polity": "First Bulgarian Empire",
+  "gap_years": [
+   896,
+   898
+  ],
+  "hole_deg2": 4.78,
+  "share_of_common": 0.134,
+  "at_lonlat": [
+   29.74,
+   46.47
+  ]
+ },
+ {
+  "polity": "House of Habsburg",
+  "gap_years": [
+   1487,
+   1492
+  ],
+  "hole_deg2": 4.76,
+  "share_of_common": 0.52,
+  "at_lonlat": [
+   14.86,
+   47.65
+  ]
+ },
+ {
+  "polity": "Kingdom of Armenia",
+  "gap_years": [
+   -66,
+   -63
+  ],
+  "hole_deg2": 4.71,
+  "share_of_common": 0.278,
+  "at_lonlat": [
+   41.96,
+   39.0
+  ]
+ },
+ {
+  "polity": "Ptolemaic Kingdom",
+  "gap_years": [
+   -197,
+   -188
+  ],
+  "hole_deg2": 4.53,
+  "share_of_common": 0.114,
+  "at_lonlat": [
+   32.11,
+   26.75
+  ]
+ },
+ {
+  "polity": "Antigonid Macedonia",
+  "gap_years": [
+   -272,
+   -271
+  ],
+  "hole_deg2": 4.29,
+  "share_of_common": 0.459,
+  "at_lonlat": [
+   21.66,
+   40.56
+  ]
+ },
+ {
+  "polity": "Chola Empire",
+  "gap_years": [
+   1094,
+   1099
+  ],
+  "hole_deg2": 4.23,
+  "share_of_common": 0.154,
+  "at_lonlat": [
+   81.09,
+   17.19
+  ]
+ },
+ {
+  "polity": "Burgundian Kingdom",
+  "gap_years": [
+   459,
+   462
+  ],
+  "hole_deg2": 3.39,
+  "share_of_common": 0.336,
+  "at_lonlat": [
+   5.48,
+   45.32
+  ]
+ },
+ {
+  "polity": "Holy Roman Empire",
+  "gap_years": [
+   1003,
+   1010
+  ],
+  "hole_deg2": 3.39,
+  "share_of_common": 0.055,
+  "at_lonlat": [
+   12.7,
+   51.25
+  ]
+ },
+ {
+  "polity": "Ottoman Empire",
+  "gap_years": [
+   1402,
+   1407
+  ],
+  "hole_deg2": 3.37,
+  "share_of_common": 0.105,
+  "at_lonlat": [
+   38.96,
+   39.49
+  ]
+ },
+ {
+  "polity": "Visigothic Kingdom",
+  "gap_years": [
+   459,
+   462
+  ],
+  "hole_deg2": 3.32,
+  "share_of_common": 0.346,
+  "at_lonlat": [
+   3.36,
+   43.77
+  ]
+ },
+ {
+  "polity": "Western Roman Empire",
+  "gap_years": [
+   452,
+   455
+  ],
+  "hole_deg2": 3.27,
+  "share_of_common": 0.044,
+  "at_lonlat": [
+   13.74,
+   46.59
+  ]
+ },
+ {
+  "polity": "Roman Republic",
+  "gap_years": [
+   -91,
+   -87
+  ],
+  "hole_deg2": 3.25,
+  "share_of_common": 0.039,
+  "at_lonlat": [
+   16.02,
+   41.08
+  ]
+ },
+ {
+  "polity": "Ptolemaic Kingdom",
+  "gap_years": [
+   -218,
+   -216
+  ],
+  "hole_deg2": 2.91,
+  "share_of_common": 0.053,
+  "at_lonlat": [
+   36.26,
+   33.32
+  ]
+ },
+ {
+  "polity": "West Franks",
+  "gap_years": [
+   936,
+   960
+  ],
+  "hole_deg2": 2.86,
+  "share_of_common": 0.092,
+  "at_lonlat": [
+   4.14,
+   47.23
+  ]
+ },
+ {
+  "polity": "Avar Khaganate",
+  "gap_years": [
+   793,
+   800
+  ],
+  "hole_deg2": 2.82,
+  "share_of_common": 0.181,
+  "at_lonlat": [
+   19.49,
+   46.16
+  ]
+ },
+ {
+  "polity": "Kingdom of France",
+  "gap_years": [
+   1363,
+   1375
+  ],
+  "hole_deg2": 2.65,
+  "share_of_common": 0.14,
+  "at_lonlat": [
+   -0.14,
+   45.83
+  ]
+ },
+ {
+  "polity": "Greek City-States",
+  "gap_years": [
+   -366,
+   -350
+  ],
+  "hole_deg2": 2.56,
+  "share_of_common": 0.222,
+  "at_lonlat": [
+   26.02,
+   41.04
+  ]
+ },
+ {
+  "polity": "Western Chalukya Empire",
+  "gap_years": [
+   1040,
+   1094
+  ],
+  "hole_deg2": 2.28,
+  "share_of_common": 0.056,
+  "at_lonlat": [
+   80.67,
+   16.74
+  ]
+ },
+ {
+  "polity": "Emirate of Córdoba",
+  "gap_years": [
+   778,
+   783
+  ],
+  "hole_deg2": 2.25,
+  "share_of_common": 0.066,
+  "at_lonlat": [
+   2.18,
+   42.0
+  ]
+ },
+ {
+  "polity": "Kingdom of Bohemia",
+  "gap_years": [
+   1385,
+   1415
+  ],
+  "hole_deg2": 2.09,
+  "share_of_common": 0.17,
+  "at_lonlat": [
+   16.98,
+   49.52
+  ]
+ },
+ {
+  "polity": "Kingdom of England",
+  "gap_years": [
+   1216,
+   1220
+  ],
+  "hole_deg2": 2.05,
+  "share_of_common": 0.1,
+  "at_lonlat": [
+   0.17,
+   51.44
+  ]
+ },
+ {
+  "polity": "Kashmir",
+  "gap_years": [
+   1056,
+   1152
+  ],
+  "hole_deg2": 2.0,
+  "share_of_common": 0.261,
+  "at_lonlat": [
+   74.92,
+   33.73
+  ]
+ },
+ {
+  "polity": "Kingdom of Denmark",
+  "gap_years": [
+   1333,
+   1344
+  ],
+  "hole_deg2": 1.73,
+  "share_of_common": 0.227,
+  "at_lonlat": [
+   24.75,
+   59.22
+  ]
+ },
+ {
+  "polity": "Second Bulgarian Empire",
+  "gap_years": [
+   1202,
+   1206
+  ],
+  "hole_deg2": 1.55,
+  "share_of_common": 0.132,
+  "at_lonlat": [
+   19.97,
+   44.77
+  ]
+ },
+ {
+  "polity": "Roman Republic",
+  "gap_years": [
+   -216,
+   -212
+  ],
+  "hole_deg2": 1.53,
+  "share_of_common": 0.153,
+  "at_lonlat": [
+   13.13,
+   42.96
+  ]
+ },
+ {
+  "polity": "Gurjara-Pratihara Dynasty",
+  "gap_years": [
+   778,
+   783
+  ],
+  "hole_deg2": 1.53,
+  "share_of_common": 0.035,
+  "at_lonlat": [
+   79.2,
+   26.74
+  ]
+ },
+ {
+  "polity": "Greek City-States",
+  "gap_years": [
+   -277,
+   -275
+  ],
+  "hole_deg2": 1.52,
+  "share_of_common": 0.204,
+  "at_lonlat": [
+   16.54,
+   39.38
+  ]
+ },
+ {
+  "polity": "Kingdom of France",
+  "gap_years": [
+   1453,
+   1459
+  ],
+  "hole_deg2": 1.49,
+  "share_of_common": 0.077,
+  "at_lonlat": [
+   -0.37,
+   49.24
+  ]
+ },
+ {
+  "polity": "Kingdom of León",
+  "gap_years": [
+   1202,
+   1216
+  ],
+  "hole_deg2": 1.34,
+  "share_of_common": 0.132,
+  "at_lonlat": [
+   -6.22,
+   39.31
+  ]
+ },
+ {
+  "polity": "Crown of Aragon",
+  "gap_years": [
+   1363,
+   1375
+  ],
+  "hole_deg2": 1.26,
+  "share_of_common": 0.142,
+  "at_lonlat": [
+   -1.42,
+   40.57
+  ]
+ },
+ {
+  "polity": "Despotate of Epirus",
+  "gap_years": [
+   1236,
+   1241
+  ],
+  "hole_deg2": 1.17,
+  "share_of_common": 0.257,
+  "at_lonlat": [
+   22.34,
+   39.61
+  ]
+ },
+ {
+  "polity": "Kingdom of Hungary",
+  "gap_years": [
+   1294,
+   1305
+  ],
+  "hole_deg2": 1.14,
+  "share_of_common": 0.045,
+  "at_lonlat": [
+   23.12,
+   48.56
+  ]
+ },
+ {
+  "polity": "Tughlaq Dynasty",
+  "gap_years": [
+   1402,
+   1407
+  ],
+  "hole_deg2": 1.13,
+  "share_of_common": 0.182,
+  "at_lonlat": [
+   76.18,
+   28.86
+  ]
+ },
+ {
+  "polity": "First Bulgarian Empire",
+  "gap_years": [
+   825,
+   830
+  ],
+  "hole_deg2": 1.11,
+  "share_of_common": 0.039,
+  "at_lonlat": [
+   19.18,
+   46.27
+  ]
+ },
+ {
+  "polity": "Macedonian Empire",
+  "gap_years": [
+   -307,
+   -301
+  ],
+  "hole_deg2": 1.04,
+  "share_of_common": 0.144,
+  "at_lonlat": [
+   20.43,
+   39.85
+  ]
+ },
+ {
+  "polity": "Second Bulgarian Empire",
+  "gap_years": [
+   1220,
+   1227
+  ],
+  "hole_deg2": 0.9,
+  "share_of_common": 0.053,
+  "at_lonlat": [
+   21.67,
+   41.67
+  ]
+ },
+ {
+  "polity": "Greek City-States",
+  "gap_years": [
+   -480,
+   -450
+  ],
+  "hole_deg2": 0.88,
+  "share_of_common": 0.087,
+  "at_lonlat": [
+   25.32,
+   35.34
+  ]
+ },
+ {
+  "polity": "Carthage",
+  "gap_years": [
+   -277,
+   -275
+  ],
+  "hole_deg2": 0.88,
+  "share_of_common": 0.053,
+  "at_lonlat": [
+   13.3,
+   37.58
+  ]
+ },
+ {
+  "polity": "Antigonid Macedonia",
+  "gap_years": [
+   -264,
+   -256
+  ],
+  "hole_deg2": 0.88,
+  "share_of_common": 0.093,
+  "at_lonlat": [
+   23.22,
+   37.5
+  ]
+ },
+ {
+  "polity": "Kingdom of the Franks",
+  "gap_years": [
+   718,
+   724
+  ],
+  "hole_deg2": 0.88,
+  "share_of_common": 0.034,
+  "at_lonlat": [
+   4.35,
+   52.13
+  ]
+ },
+ {
+  "polity": "Roman Republic",
+  "gap_years": [
+   -225,
+   -223
+  ],
+  "hole_deg2": 0.85,
+  "share_of_common": 0.059,
+  "at_lonlat": [
+   11.08,
+   43.37
+  ]
+ },
+ {
+  "polity": "Ostrogothic Kingdom",
+  "gap_years": [
+   540,
+   546
+  ],
+  "hole_deg2": 0.69,
+  "share_of_common": 0.179,
+  "at_lonlat": [
+   12.18,
+   42.24
+  ]
+ },
+ {
+  "polity": "Kingdom of Poland",
+  "gap_years": [
+   1333,
+   1344
+  ],
+  "hole_deg2": 0.68,
+  "share_of_common": 0.058,
+  "at_lonlat": [
+   19.02,
+   52.68
+  ]
+ },
+ {
+  "polity": "Greek City-States",
+  "gap_years": [
+   -450,
+   -404
+  ],
+  "hole_deg2": 0.6,
+  "share_of_common": 0.062,
+  "at_lonlat": [
+   21.88,
+   38.55
+  ]
+ },
+ {
+  "polity": "Kingdom of Denmark",
+  "gap_years": [
+   1344,
+   1352
+  ],
+  "hole_deg2": 0.56,
+  "share_of_common": 0.087,
+  "at_lonlat": [
+   10.25,
+   55.23
+  ]
+ },
+ {
+  "polity": "Republic of Venice",
+  "gap_years": [
+   1440,
+   1450
+  ],
+  "hole_deg2": 0.54,
+  "share_of_common": 0.116,
+  "at_lonlat": [
+   15.79,
+   43.93
+  ]
+ },
+ {
+  "polity": "Beylik of Karaman",
+  "gap_years": [
+   1352,
+   1363
+  ],
+  "hole_deg2": 0.52,
+  "share_of_common": 0.069,
+  "at_lonlat": [
+   31.6,
+   39.08
+  ]
+ },
+ {
+  "polity": "Kingdom of Italy",
+  "gap_years": [
+   750,
+   751
+  ],
+  "hole_deg2": 0.47,
+  "share_of_common": 0.037,
+  "at_lonlat": [
+   12.23,
+   43.81
+  ]
+ },
+ {
+  "polity": "Principality of Moldavia",
+  "gap_years": [
+   1375,
+   1385
+  ],
+  "hole_deg2": 0.39,
+  "share_of_common": 0.042,
+  "at_lonlat": [
+   29.35,
+   47.27
+  ]
+ },
+ {
+  "polity": "Greek City-States",
+  "gap_years": [
+   -404,
+   -383
+  ],
+  "hole_deg2": 0.35,
+  "share_of_common": 0.033,
+  "at_lonlat": [
+   14.23,
+   37.17
+  ]
+ },
+ {
+  "polity": "Carthage",
+  "gap_years": [
+   -202,
+   -197
+  ],
+  "hole_deg2": 0.31,
+  "share_of_common": 0.086,
+  "at_lonlat": [
+   9.82,
+   36.9
+  ]
+ },
+ {
+  "polity": "Greek City-States",
+  "gap_years": [
+   -307,
+   -301
+  ],
+  "hole_deg2": 0.28,
+  "share_of_common": 0.035,
+  "at_lonlat": [
+   14.83,
+   37.02
+  ]
+ },
+ {
+  "polity": "Duchy of Greater Poland",
+  "gap_years": [
+   1210,
+   1220
+  ],
+  "hole_deg2": 0.27,
+  "share_of_common": 0.079,
+  "at_lonlat": [
+   17.98,
+   51.71
+  ]
+ },
+ {
+  "polity": "Greek City-States",
+  "gap_years": [
+   -279,
+   -277
+  ],
+  "hole_deg2": 0.23,
+  "share_of_common": 0.04,
+  "at_lonlat": [
+   28.49,
+   41.32
+  ]
+ },
+ {
+  "polity": "Serbian Empire",
+  "gap_years": [
+   1375,
+   1395
+  ],
+  "hole_deg2": 0.23,
+  "share_of_common": 0.059,
+  "at_lonlat": [
+   22.0,
+   42.65
+  ]
+ },
+ {
+  "polity": "Byzantine Empire",
+  "gap_years": [
+   1344,
+   1352
+  ],
+  "hole_deg2": 0.2,
+  "share_of_common": 0.031,
+  "at_lonlat": [
+   22.8,
+   40.6
+  ]
+ },
+ {
+  "polity": "Kingdom of Wessex",
+  "gap_years": [
+   892,
+   896
+  ],
+  "hole_deg2": 0.17,
+  "share_of_common": 0.03,
+  "at_lonlat": [
+   0.72,
+   50.94
+  ]
+ }
+]

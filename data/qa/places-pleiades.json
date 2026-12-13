@@ -1,0 +1,1202 @@
+[
+ {
+  "id": "place:곤디샤푸르",
+  "name": "곤디샤푸르",
+  "ancient": "Gundeshapur",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:골고다",
+  "name": "골고다",
+  "ancient": "Golgotha / Calvariae Locus",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:나르본느",
+  "name": "나르본느",
+  "ancient": "Narbo",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:나일강",
+  "name": "나일 강",
+  "ancient": "Nilus",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:니샤푸르",
+  "name": "니샤푸르",
+  "ancient": "Nishapur",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:니코메디아",
+  "name": "니코메디아",
+  "ancient": "Nicomedia",
+  "pleiades": "511337",
+  "dist_km": 0.3,
+  "minDate": "-1750",
+  "maxDate": "2000",
+  "status": "ok"
+ },
+ {
+  "id": "place:니코폴리스",
+  "name": "니코폴리스",
+  "ancient": "Nicopolis",
+  "pleiades": "531013",
+  "dist_km": 630.6,
+  "minDate": "-30",
+  "maxDate": "1999",
+  "status": "FAIL"
+ },
+ {
+  "id": "place:님",
+  "name": "님",
+  "ancient": "Nemausus",
+  "pleiades": "148142",
+  "dist_km": 0.7,
+  "minDate": "-550",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:델피",
+  "name": "델피",
+  "ancient": "Delphi",
+  "pleiades": "540726",
+  "dist_km": 0.0,
+  "minDate": "-750",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:도나우강",
+  "name": "도나우 강",
+  "ancient": "Danubius, Ister",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:드레파나",
+  "name": "드레파나",
+  "ancient": "Drepana",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:디르하키움",
+  "name": "디르하키움",
+  "ancient": "Dyrrhachium",
+  "pleiades": "481818",
+  "dist_km": 0.5,
+  "minDate": "-750",
+  "maxDate": "1453",
+  "status": "ok"
+ },
+ {
+  "id": "place:라리사",
+  "name": "라리사",
+  "ancient": "Larissa",
+  "pleiades": "540905",
+  "dist_km": 0.8,
+  "minDate": "-750",
+  "maxDate": "2099",
+  "status": "ok"
+ },
+ {
+  "id": "place:라벤나",
+  "name": "라벤나",
+  "ancient": "Ravenna",
+  "pleiades": "393480",
+  "dist_km": 0.0,
+  "minDate": "-550",
+  "maxDate": "640",
+  "status": "ok"
+ },
+ {
+  "id": "place:라인강",
+  "name": "라인 강",
+  "ancient": "Rhenus",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:랑그르",
+  "name": "랑그르",
+  "ancient": "Langres",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:렙티스마그나",
+  "name": "렙티스 마그나",
+  "ancient": "Leptis Magna",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:로도스섬",
+  "name": "로도스 섬",
+  "ancient": "Rhodos",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:로마",
+  "name": "로마",
+  "ancient": "Roma",
+  "pleiades": "423025",
+  "dist_km": 0.5,
+  "minDate": "-750",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:론강",
+  "name": "론 강",
+  "ancient": "Rhodanus",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:루비콘강",
+  "name": "루비콘 강",
+  "ancient": "Rubico",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:루카",
+  "name": "루카",
+  "ancient": "Luca",
+  "pleiades": "403234",
+  "dist_km": 0.3,
+  "minDate": "-330",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:리미니",
+  "name": "리미니",
+  "ancient": "Ariminum",
+  "pleiades": "393379",
+  "dist_km": 1.0,
+  "minDate": "-550",
+  "maxDate": "2099",
+  "status": "ok"
+ },
+ {
+  "id": "place:리에티",
+  "name": "리에티",
+  "ancient": "Reate",
+  "pleiades": "413283",
+  "dist_km": 0.3,
+  "minDate": "-550",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:마르브",
+  "name": "마르브",
+  "ancient": "Merv",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:마르살라만",
+  "name": "마르살라 만",
+  "ancient": "Lilybaeum",
+  "pleiades": "462281",
+  "dist_km": 0.7,
+  "minDate": "-750",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:마르스광장",
+  "name": "마르스 광장",
+  "ancient": "Campus Martius",
+  "pleiades": "422863",
+  "dist_km": 0.1,
+  "minDate": "-750",
+  "maxDate": "640",
+  "status": "ok"
+ },
+ {
+  "id": "place:마르키아노폴리스",
+  "name": "마르키아노폴리스",
+  "ancient": "Marcianopolis",
+  "pleiades": "216878",
+  "dist_km": 0.0,
+  "minDate": "-30",
+  "maxDate": "640",
+  "status": "ok"
+ },
+ {
+  "id": "place:메디나",
+  "name": "메디나",
+  "ancient": "Medina",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:메리다",
+  "name": "메리다",
+  "ancient": "Emerita Augusta",
+  "pleiades": "256155",
+  "dist_km": 0.3,
+  "minDate": "-30",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:메시나",
+  "name": "메시나",
+  "ancient": "Messana",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:문다평원",
+  "name": "문다 평원",
+  "ancient": "Munda",
+  "pleiades": "256314",
+  "dist_km": 10.2,
+  "minDate": "-550",
+  "maxDate": "-30",
+  "status": "check"
+ },
+ {
+  "id": "place:밀라노",
+  "name": "밀라노",
+  "ancient": "Mediolanum",
+  "pleiades": "167828",
+  "dist_km": 367.7,
+  "minDate": "-30",
+  "maxDate": "300",
+  "status": "FAIL"
+ },
+ {
+  "id": "place:바르셀로나",
+  "name": "바르셀로나",
+  "ancient": "Barcino",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:바빌론",
+  "name": "바빌론",
+  "ancient": "Babylon",
+  "pleiades": "893951",
+  "dist_km": 0.6,
+  "minDate": "-2000",
+  "maxDate": "1599",
+  "status": "ok"
+ },
+ {
+  "id": "place:발칸",
+  "name": "발칸",
+  "ancient": "Haemus Mons",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:발흐",
+  "name": "발흐",
+  "ancient": "Balkh",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:베네벤토",
+  "name": "베네벤토",
+  "ancient": "Beneventum",
+  "pleiades": "432721",
+  "dist_km": 0.3,
+  "minDate": "-330",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:베누스신전",
+  "name": "베누스 신전",
+  "ancient": "Templum Veneris",
+  "pleiades": "344505",
+  "dist_km": 924.6,
+  "minDate": "-330",
+  "maxDate": "300",
+  "status": "FAIL"
+ },
+ {
+  "id": "place:베로나",
+  "name": "베로나",
+  "ancient": "Verona",
+  "pleiades": "383816",
+  "dist_km": 1.4,
+  "minDate": "-30",
+  "maxDate": "640",
+  "status": "ok"
+ },
+ {
+  "id": "place:베르가모",
+  "name": "베르가모",
+  "ancient": "Bergomum",
+  "pleiades": "383589",
+  "dist_km": 0.0,
+  "minDate": "-550",
+  "maxDate": "640",
+  "status": "ok"
+ },
+ {
+  "id": "place:베지에",
+  "name": "베지에",
+  "ancient": "Baeterrae",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:보르도",
+  "name": "보르도",
+  "ancient": "Burdigala",
+  "pleiades": "138248",
+  "dist_km": 0.6,
+  "minDate": "-30",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:브레시아",
+  "name": "브레시아",
+  "ancient": "Brixia",
+  "pleiades": "383603",
+  "dist_km": 0.8,
+  "minDate": "-550",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:브린디시",
+  "name": "브린디시",
+  "ancient": "Brundisium",
+  "pleiades": "442509",
+  "dist_km": 1.0,
+  "minDate": "-750",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:비샤푸르",
+  "name": "비샤푸르",
+  "ancient": "Bishapur",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:비수아강",
+  "name": "비수아 강",
+  "ancient": "Vistula",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:비엔나",
+  "name": "비엔나",
+  "ancient": "Vindobona",
+  "pleiades": "128537",
+  "dist_km": 0.5,
+  "minDate": "-30",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:비잔티움",
+  "name": "비잔티움",
+  "ancient": "Byzantium",
+  "pleiades": "520985",
+  "dist_km": 0.6,
+  "minDate": "-1200",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:사군툼",
+  "name": "사군툼",
+  "ancient": "Saguntum",
+  "pleiades": "266021",
+  "dist_km": 0.2,
+  "minDate": "-550",
+  "maxDate": "640",
+  "status": "ok"
+ },
+ {
+  "id": "place:사르데냐섬",
+  "name": "사르데냐 섬",
+  "ancient": "Sardinia",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:사브라타",
+  "name": "사브라타",
+  "ancient": "Sabratha",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:산비탈레성당",
+  "name": "산비탈레 성당",
+  "ancient": "Basilica Sancti Vitalis",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:성로마누스문",
+  "name": "성 로마누스 문",
+  "ancient": "Porta Romana",
+  "pleiades": "745866777",
+  "dist_km": 1455.6,
+  "minDate": "-330",
+  "maxDate": "2100",
+  "status": "FAIL"
+ },
+ {
+  "id": "place:성소피아성당",
+  "name": "성 소피아 성당",
+  "ancient": "Hagia Sophia / Sancta Sophia",
+  "pleiades": "307220778",
+  "dist_km": 0.0,
+  "minDate": "-30",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:세비야",
+  "name": "세비야",
+  "ancient": "Hispalis",
+  "pleiades": "256210",
+  "dist_km": 2.0,
+  "minDate": "-750",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:셀리누스",
+  "name": "셀리누스",
+  "ancient": "Selinus",
+  "pleiades": "462489",
+  "dist_km": 0.4,
+  "minDate": "-750",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:수사",
+  "name": "수사",
+  "ancient": "Susa",
+  "pleiades": "912936",
+  "dist_km": 0.6,
+  "minDate": "-6200",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:스트라스부르",
+  "name": "스트라스부르",
+  "ancient": "Argentoratum",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:스폴레토",
+  "name": "스폴레토",
+  "ancient": "Spoletium",
+  "pleiades": "413320",
+  "dist_km": 1.1,
+  "minDate": "-330",
+  "maxDate": "640",
+  "status": "ok"
+ },
+ {
+  "id": "place:시라쿠사",
+  "name": "시라쿠사",
+  "ancient": "Syracusae",
+  "pleiades": "462503",
+  "dist_km": 1.1,
+  "minDate": "-750",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:시칠리아",
+  "name": "시칠리아",
+  "ancient": "Sicilia",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:아그드",
+  "name": "아그드",
+  "ancient": "Agatha",
+  "pleiades": "147985",
+  "dist_km": 0.6,
+  "minDate": "-750",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:아그리젠토시",
+  "name": "아그리젠토 시",
+  "ancient": "Akragas",
+  "pleiades": "462086",
+  "dist_km": 2.6,
+  "minDate": "-750",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:아를",
+  "name": "아를",
+  "ancient": "Arelate",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:아스완제1폭포",
+  "name": "아스완 제1폭포",
+  "ancient": "Cataractae",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:아테네",
+  "name": "아테네",
+  "ancient": "Athenae",
+  "pleiades": "579885",
+  "dist_km": 1.4,
+  "minDate": "-750",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:아펜니노산맥",
+  "name": "아펜니노 산맥",
+  "ancient": "Apennini",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:아프라시아브",
+  "name": "아프라시아브",
+  "ancient": "Maracanda (Afrasiab)",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:안티오키아",
+  "name": "안티오키아",
+  "ancient": "Antiochia",
+  "pleiades": "658381",
+  "dist_km": 2.0,
+  "minDate": "-1750",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:안티움",
+  "name": "안티움",
+  "ancient": "Antium",
+  "pleiades": "422837",
+  "dist_km": 0.0,
+  "minDate": "-750",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:알레시아",
+  "name": "알레시아",
+  "ancient": "Alesia",
+  "pleiades": "177434",
+  "dist_km": 0.4,
+  "minDate": "-330",
+  "maxDate": "300",
+  "status": "ok"
+ },
+ {
+  "id": "place:알렉산드리아",
+  "name": "알렉산드리아",
+  "ancient": "Alexandria",
+  "pleiades": "727070",
+  "dist_km": 0.4,
+  "minDate": "-2010",
+  "maxDate": "2000",
+  "status": "ok"
+ },
+ {
+  "id": "place:알리칸테",
+  "name": "알리칸테",
+  "ancient": "Lucentum",
+  "pleiades": "265954",
+  "dist_km": 4.4,
+  "minDate": "-330",
+  "maxDate": "750",
+  "status": "ok"
+ },
+ {
+  "id": "place:알프스",
+  "name": "알프스",
+  "ancient": "Alpes",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:에데사",
+  "name": "에데사",
+  "ancient": "Edessa",
+  "pleiades": "658457",
+  "dist_km": 1.6,
+  "minDate": "-2600000",
+  "maxDate": "2099",
+  "status": "ok"
+ },
+ {
+  "id": "place:에메사",
+  "name": "에메사",
+  "ancient": "Emesa",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:에브로강",
+  "name": "에브로 강",
+  "ancient": "Iberus",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:에크바타나",
+  "name": "에크바타나",
+  "ancient": "Ecbatana",
+  "pleiades": "903021",
+  "dist_km": 0.6,
+  "minDate": "-1200",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:예루살렘",
+  "name": "예루살렘",
+  "ancient": "Hierosolyma",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:오데르강",
+  "name": "오데르 강",
+  "ancient": "Viadrus",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:오판토강",
+  "name": "오판토 강",
+  "ancient": "Aufidus",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:요르단강",
+  "name": "요르단 강",
+  "ancient": "Iordanes Flumen",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:요크",
+  "name": "요크",
+  "ancient": "Eboracum",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:우티카",
+  "name": "우티카",
+  "ancient": "Utica",
+  "pleiades": "315248",
+  "dist_km": 0.2,
+  "minDate": "-750",
+  "maxDate": "1999",
+  "status": "ok"
+ },
+ {
+  "id": "place:원형대경기장",
+  "name": "원형 대경기장",
+  "ancient": "Circus Maximus",
+  "pleiades": "458808506",
+  "dist_km": 0.0,
+  "minDate": "-750",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:유프라테스강",
+  "name": "유프라테스 강",
+  "ancient": "Euphrates",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:일레르다",
+  "name": "일레르다",
+  "ancient": "Ilerda",
+  "pleiades": "246431",
+  "dist_km": 138.2,
+  "minDate": "-330",
+  "maxDate": "2100",
+  "status": "FAIL"
+ },
+ {
+  "id": "place:자마",
+  "name": "자마",
+  "ancient": "Zama",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:젤라",
+  "name": "젤라",
+  "ancient": "Zela",
+  "pleiades": "857382",
+  "dist_km": 0.7,
+  "minDate": "-330",
+  "maxDate": "300",
+  "status": "ok"
+ },
+ {
+  "id": "place:카디스",
+  "name": "카디스",
+  "ancient": "Gades",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:카르타고",
+  "name": "카르타고",
+  "ancient": "Carthago",
+  "pleiades": "314921",
+  "dist_km": 0.0,
+  "minDate": "-750",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:카르타헤나",
+  "name": "카르타헤나",
+  "ancient": "Carthago Nova (Qart Hadasht)",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:카이사레아",
+  "name": "카이사레아",
+  "ancient": "Caesarea",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:카푸아",
+  "name": "카푸아",
+  "ancient": "Capua",
+  "pleiades": "432754",
+  "dist_km": 0.0,
+  "minDate": "-750",
+  "maxDate": "2099",
+  "status": "ok"
+ },
+ {
+  "id": "place:카푸트바다",
+  "name": "카푸트바다",
+  "ancient": "Caput Vada",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:카프리섬",
+  "name": "카프리 섬",
+  "ancient": "Capreae",
+  "pleiades": "432751",
+  "dist_km": 0.8,
+  "minDate": "-550",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:칸나이평원",
+  "name": "칸나이 평원",
+  "ancient": "Cannae",
+  "pleiades": "442523",
+  "dist_km": 1.9,
+  "minDate": "-750",
+  "maxDate": "2099",
+  "status": "ok"
+ },
+ {
+  "id": "place:칼케돈",
+  "name": "칼케돈",
+  "ancient": "Chalcedon",
+  "pleiades": "520988",
+  "dist_km": 4.0,
+  "minDate": "-750",
+  "maxDate": "2099",
+  "status": "ok"
+ },
+ {
+  "id": "place:코르도바",
+  "name": "코르도바",
+  "ancient": "Corduba",
+  "pleiades": "256128",
+  "dist_km": 0.2,
+  "minDate": "-330",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:코르시카",
+  "name": "코르시카",
+  "ancient": "Corsica",
+  "pleiades": "472063",
+  "dist_km": 18.6,
+  "minDate": "-550",
+  "maxDate": "1599",
+  "status": "check"
+ },
+ {
+  "id": "place:콘센티아",
+  "name": "콘센티아",
+  "ancient": "Consentia",
+  "pleiades": "452308",
+  "dist_km": 4.6,
+  "minDate": "-550",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:콘스탄티노플",
+  "name": "콘스탄티노플",
+  "ancient": "Constantinopolis",
+  "pleiades": "520998",
+  "dist_km": 1.9,
+  "minDate": "-1200",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:콜로세움",
+  "name": "콜로세움",
+  "ancient": "Amphitheatrum Flavium",
+  "pleiades": "285857974",
+  "dist_km": 0.0,
+  "minDate": "-30",
+  "maxDate": "2099",
+  "status": "ok"
+ },
+ {
+  "id": "place:쾰른",
+  "name": "쾰른",
+  "ancient": "Colonia Agrippina",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:크레모나",
+  "name": "크레모나",
+  "ancient": "Cremona",
+  "pleiades": "383628",
+  "dist_km": 0.0,
+  "minDate": "-30",
+  "maxDate": "640",
+  "status": "ok"
+ },
+ {
+  "id": "place:크레타섬",
+  "name": "크레타 섬",
+  "ancient": "Creta",
+  "pleiades": "991373",
+  "dist_km": 0.0,
+  "minDate": "",
+  "maxDate": "",
+  "status": "ok"
+ },
+ {
+  "id": "place:크로톤",
+  "name": "크로톤",
+  "ancient": "Croton",
+  "pleiades": "452317",
+  "dist_km": 0.7,
+  "minDate": "-750",
+  "maxDate": "640",
+  "status": "ok"
+ },
+ {
+  "id": "place:크테시폰",
+  "name": "크테시폰",
+  "ancient": "Ctesiphon",
+  "pleiades": "893976",
+  "dist_km": 20.6,
+  "minDate": "-540",
+  "maxDate": "2000",
+  "status": "check"
+ },
+ {
+  "id": "place:키르쿠스플라미니우스",
+  "name": "키르쿠스 플라미니우스",
+  "ancient": "Circus Flaminius",
+  "pleiades": "158081395",
+  "dist_km": 0.1,
+  "minDate": "-330",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:키프로스",
+  "name": "키프로스",
+  "ancient": "Cyprus",
+  "pleiades": "991392",
+  "dist_km": 281.6,
+  "minDate": "",
+  "maxDate": "",
+  "status": "FAIL"
+ },
+ {
+  "id": "place:타란토",
+  "name": "타란토",
+  "ancient": "Tarentum",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:타르수스",
+  "name": "타르수스",
+  "ancient": "Tarsus",
+  "pleiades": "648789",
+  "dist_km": 0.2,
+  "minDate": "-1750",
+  "maxDate": "2000",
+  "status": "ok"
+ },
+ {
+  "id": "place:타프수스",
+  "name": "타프수스",
+  "ancient": "Thapsus",
+  "pleiades": "324827",
+  "dist_km": 0.1,
+  "minDate": "-330",
+  "maxDate": "640",
+  "status": "ok"
+ },
+ {
+  "id": "place:탄아이스",
+  "name": "탄아이스",
+  "ancient": "Tanais",
+  "pleiades": "825397",
+  "dist_km": 21.4,
+  "minDate": "-330",
+  "maxDate": "640",
+  "status": "check"
+ },
+ {
+  "id": "place:탈라모네",
+  "name": "탈라모네",
+  "ancient": "Telamon",
+  "pleiades": "403280",
+  "dist_km": 0.0,
+  "minDate": "-750",
+  "maxDate": "1999",
+  "status": "ok"
+ },
+ {
+  "id": "place:테르니",
+  "name": "테르니",
+  "ancient": "Interamna",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:테베",
+  "name": "테베",
+  "ancient": "Thebes",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:테베레강",
+  "name": "테베레 강",
+  "ancient": "Tiberis",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:테살로니카",
+  "name": "테살로니카",
+  "ancient": "Thessalonica",
+  "pleiades": "491741",
+  "dist_km": 0.0,
+  "minDate": "-750",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:토리노",
+  "name": "토리노",
+  "ancient": "Augusta Taurinorum",
+  "pleiades": "383580",
+  "dist_km": 1.1,
+  "minDate": "-30",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:톨레도",
+  "name": "톨레도",
+  "ancient": "Toledo",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:툴루즈",
+  "name": "툴루즈",
+  "ancient": "Tolosa",
+  "pleiades": "246694",
+  "dist_km": 0.0,
+  "minDate": "-330",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:트라시메노호수",
+  "name": "트라시메노 호수",
+  "ancient": "Lacus Trasimenus",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:트레비아강",
+  "name": "트레비아 강",
+  "ancient": "Trebia",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:트리어",
+  "name": "트리어",
+  "ancient": "Augusta Treverorum",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:티볼리",
+  "name": "티볼리",
+  "ancient": "Tibur",
+  "pleiades": "423081",
+  "dist_km": 0.4,
+  "minDate": "-750",
+  "maxDate": "2099",
+  "status": "ok"
+ },
+ {
+  "id": "place:티키누스강",
+  "name": "티키누스 강",
+  "ancient": "Ticinus",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:파로스섬",
+  "name": "파로스 섬",
+  "ancient": "Pharos",
+  "pleiades": "727197",
+  "dist_km": 0.1,
+  "minDate": "-330",
+  "maxDate": "640",
+  "status": "ok"
+ },
+ {
+  "id": "place:파르살루스",
+  "name": "파르살루스",
+  "ancient": "Pharsalus",
+  "pleiades": "541042",
+  "dist_km": 1.3,
+  "minDate": "-750",
+  "maxDate": "640",
+  "status": "ok"
+ },
+ {
+  "id": "place:파비아",
+  "name": "파비아",
+  "ancient": "Ticinum",
+  "pleiades": "383798",
+  "dist_km": 0.6,
+  "minDate": "-30",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:팔레르모",
+  "name": "팔레르모",
+  "ancient": "Panormus",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:팔미라",
+  "name": "팔미라",
+  "ancient": "Palmyra / Tadmor",
+  "pleiades": "668331",
+  "dist_km": 0.3,
+  "minDate": "-1600",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:포강",
+  "name": "포 강",
+  "ancient": "Padus",
+  "pleiades": "393469",
+  "dist_km": 224.6,
+  "minDate": "-330",
+  "maxDate": "2100",
+  "status": "FAIL"
+ },
+ {
+  "id": "place:포룸테레브로니",
+  "name": "포룸 테레브로니",
+  "ancient": "Forum Terebronii / Abritus",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:폴렌티아",
+  "name": "폴렌티아",
+  "ancient": "Pollentia",
+  "pleiades": "383745",
+  "dist_km": 24.1,
+  "minDate": "-30",
+  "maxDate": "640",
+  "status": "check"
+ },
+ {
+  "id": "place:폼페이",
+  "name": "폼페이",
+  "ancient": "Pompeii",
+  "pleiades": "433032",
+  "dist_km": 0.1,
+  "minDate": "-750",
+  "maxDate": "2100",
+  "status": "ok"
+ },
+ {
+  "id": "place:푸키누스호수",
+  "name": "푸키누스 호수",
+  "ancient": "Lacus Fucinus",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:프로코네소스",
+  "name": "프로코네소스",
+  "ancient": "Proconnesus",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:필리포폴리스",
+  "name": "필리포폴리스",
+  "ancient": "Philippopolis",
+  "pleiades": "216927",
+  "dist_km": 0.5,
+  "minDate": "-330",
+  "maxDate": "2099",
+  "status": "ok"
+ },
+ {
+  "id": "place:필리피",
+  "name": "필리피",
+  "ancient": "Philippoi",
+  "pleiades": "501564",
+  "dist_km": 0.4,
+  "minDate": "-30",
+  "maxDate": "300",
+  "status": "ok"
+ },
+ {
+  "id": "place:하드리아노폴리스",
+  "name": "하드리아노폴리스",
+  "ancient": "Hadrianopolis",
+  "pleiades": "501427",
+  "dist_km": 200.7,
+  "minDate": "-30",
+  "maxDate": "1999",
+  "status": "FAIL"
+ },
+ {
+  "id": "place:헤라트",
+  "name": "헤라트",
+  "ancient": "Herat",
+  "status": "nomatch"
+ },
+ {
+  "id": "place:히포레기우스",
+  "name": "히포 레기우스",
+  "ancient": "Hippo Regius",
+  "pleiades": "305090",
+  "dist_km": 2.4,
+  "minDate": "-330",
+  "maxDate": "2099",
+  "status": "ok"
+ }
+]
