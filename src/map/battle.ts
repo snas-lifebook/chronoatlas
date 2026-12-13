@@ -7,17 +7,19 @@
 import type * as maplibregl from 'maplibre-gl';
 import { interpolate, battleGeoJSON, type BoardData, type BoardPhase, type BoardQuote, type Frame, type LonLat } from '../board';
 
-export const BATTLE_LAYERS = ['battle-arrow', 'battle-arrow-line', 'battle-body', 'battle-body-pattern', 'battle-body-line', 'battle-front', 'battle-clash', 'battle-label'] as const;
+export const BATTLE_LAYERS = ['battle-arrow', 'battle-arrow-line', 'battle-body', 'battle-body-pattern', 'battle-body-line', 'battle-front', 'battle-clash', 'battle-flag', 'battle-label'] as const;
 const PHASE_MS = 1500, QUOTE_MS = 1500, INK = '#2B2419', PAPER = '#F3ECDD';
 const EMPTY = { type: 'FeatureCollection', features: [] } as const;
 
 /** 캔버스로 그린 아이콘. 파일도 글리프도 안 쓴다(교차 검은 Pretendard에 없다). */
-function icon(kind: 'head' | 'clash', px = 32): ImageData {
+function icon(kind: 'head' | 'clash' | 'flag', px = 32): ImageData {
   const c = document.createElement('canvas');
   c.width = c.height = px;
   const g = c.getContext('2d')!;
   g.lineCap = 'round'; g.lineJoin = 'round';
-  if (kind === 'head') {
+  if (kind === 'flag') {   // 군기: 장대 + 깃발. SDF라 icon-color로 세력색을 칠한다
+    g.fillStyle = '#000'; g.fillRect(3, 2, 2.5, px - 4); g.fillRect(5, 4, px - 9, px * 0.5);
+  } else if (kind === 'head') {
     g.fillStyle = INK; g.beginPath(); g.moveTo(px / 2, 2); g.lineTo(px - 4, px - 4); g.lineTo(px / 2, px * 0.7); g.lineTo(4, px - 4); g.closePath(); g.fill();
   } else {
     g.strokeStyle = PAPER; g.lineWidth = 7; g.beginPath(); g.moveTo(6, 6); g.lineTo(px - 6, px - 6); g.moveTo(px - 6, 6); g.lineTo(6, px - 6); g.stroke();
@@ -55,6 +57,7 @@ export function createBattle(map: maplibregl.Map, opts: { palette: Record<string
     const before = opts.before?.();
     for (const id of ['battle-units', 'battle-arrows', 'battle-marks']) map.addSource(id, { type: 'geojson', data: EMPTY as any, promoteId: 'id' });
     for (const arm of Object.keys(ARM_PATTERN)) if (!map.hasImage(`bt-${arm}`)) map.addImage(`bt-${arm}`, armPattern(arm), { pixelRatio: 2 });
+    if (!map.hasImage('battle-flag')) map.addImage('battle-flag', icon('flag', 40), { pixelRatio: 2, sdf: true });
     if (!map.hasImage('battle-clash')) map.addImage('battle-clash', icon('clash'), { pixelRatio: 2 });
     // 화살표는 테이퍼 면(board.arrowPolygon)이다. 면 + 잉크 외곽선 둘. 머리는 면 안에 들어 있어 따로 심볼이 없다.
     map.addLayer({ id: 'battle-arrow', type: 'fill', source: 'battle-arrows', filter: ['==', ['get', 'kind'], 'arrow'], paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.62 } }, before);
@@ -66,6 +69,9 @@ export function createBattle(map: maplibregl.Map, opts: { palette: Record<string
     // text-optional: 글자가 부대 이름표와 겹치면 글자만 빠지고 교차 검은 남는다(없으면 심볼째 사라져 알레시아 셋 중 하나만 보였다)
     map.addLayer({ id: 'battle-clash', type: 'symbol', source: 'battle-marks', layout: { 'icon-image': 'battle-clash', 'icon-size': 0.8, 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'text-optional': true, 'text-field': ['get', 'label'], 'text-font': ['KlokanTech Noto Sans CJK Regular'], 'text-size': 11, 'text-offset': [0, 1.4], 'text-anchor': 'top' },
       paint: { 'text-color': INK, 'text-halo-color': PAPER, 'text-halo-width': 1.4 } }, before);
+    map.addLayer({ id: 'battle-flag', type: 'symbol', source: 'battle-units', filter: ['==', ['get', 'kind'], 'flag'], minzoom: 10,
+      layout: { 'icon-image': 'battle-flag', 'icon-size': 1.15, 'icon-anchor': 'bottom-left', 'icon-allow-overlap': true, 'text-field': ['get', 'str'], 'text-font': ['KlokanTech Noto Sans CJK Regular'], 'text-size': 11, 'text-anchor': 'left', 'text-offset': [2.3, -2.4], 'text-allow-overlap': true, 'text-optional': true },
+      paint: { 'icon-color': ['get', 'color'], 'icon-halo-color': INK, 'icon-halo-width': 1.5, 'text-color': INK, 'text-halo-color': PAPER, 'text-halo-width': 1.2, 'icon-opacity': ['get', 'opacity'], 'text-opacity': ['get', 'opacity'] } }, before);
     map.addLayer({ id: 'battle-label', type: 'symbol', source: 'battle-units', filter: ['==', ['get', 'kind'], 'label'], minzoom: 10,
       // 겹치는 이름표는 뺀다. 전부 허용하면 z11 파르살루스에서 열두 줄이 한 덩어리로 겹쳤다. 블록은 남고 이름은 확대하면 돌아온다
       layout: { 'text-field': ['get', 'label'], 'text-font': ['KlokanTech Noto Sans CJK Regular'], 'text-size': 11, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-allow-overlap': false, 'text-ignore-placement': false, 'text-optional': true },

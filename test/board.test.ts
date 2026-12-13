@@ -220,9 +220,10 @@ describe('프레임 보간 (전투 재생)', () => {
     expect(q.at[1]).toBeCloseTo(board.phases[0].units[0].at[1], 6);   // 첫 구간은 동쪽으로만 간다
   });
   it('결정론: 같은 t 는 같은 프레임', () => { expect(interpolate(board, 0.37)).toEqual(interpolate(board, 0.37)); });
-  it('battleGeoJSON 은 유닛마다 몸통·앞띠·이름표 셋을 만든다', () => {
+  it('battleGeoJSON 은 유닛마다 몸통·앞띠·이름표를 만들고 병력이 있으면 군기를 더한다', () => {
     const g = battleGeoJSON(interpolate(board, 0), { 로마: '#A4243B' }, 'cannae-216');
-    expect(g.units.features.length).toBe(board.phases[0].units.length * 3);
+    const us = board.phases[0].units;
+    expect(g.units.features.length).toBe(us.length * 3 + us.filter(u => u.strength).length);
     expect(g.units.features.filter(f => f.properties.kind === 'body').every(f => f.geometry.type === 'Polygon')).toBe(true);
   });
 });

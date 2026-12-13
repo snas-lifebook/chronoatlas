@@ -221,6 +221,8 @@ export function arrowPolygon(line: LonLat[], zoom = 12, tailPx = 3, bodyPx = 9, 
   return [...ring, ring[0]];
 }
 type FC = { type: 'FeatureCollection'; features: { type: 'Feature'; id?: string; properties: Record<string, unknown>; geometry: { type: string; coordinates: unknown } }[] };
+/** 군기 깃발에 적는 병력. 1000 미만은 그대로, 이상은 천 단위(소수 한 자리). */
+export const strengthLabel = (n: number) => n < 1000 ? String(n) : `${+(n / 1000).toFixed(1)}천`;
 /** 프레임 → 소스 셋. units: 몸통·앞띠(면)+이름표(점) · arrows: 선+화살촉(점) · marks: 교전(점). */
 export function battleGeoJSON(frame: Frame, palette: Record<string, string>, boardId: string, zoom = 12, minPx = 26): { units: FC; arrows: FC; marks: FC } {
   const color = (actor: string) => palette[actor] ?? FALLBACK_COLOR;
@@ -231,6 +233,7 @@ export function battleGeoJSON(frame: Frame, palette: Record<string, string>, boa
     units.features.push({ type: 'Feature', id: `${u.id}#body`, properties: { ...base, kind: 'body' }, geometry: { type: 'Polygon', coordinates: [unitPolygon(u, false, minPx, zoom)] } });
     units.features.push({ type: 'Feature', id: `${u.id}#front`, properties: { ...base, kind: 'front' }, geometry: { type: 'Polygon', coordinates: [unitPolygon(u, true, minPx, zoom)] } });
     units.features.push({ type: 'Feature', id: `${u.id}#label`, properties: { ...base, kind: 'label' }, geometry: { type: 'Point', coordinates: u.at } });
+    if (u.strength) units.features.push({ type: 'Feature', id: `${u.id}#flag`, properties: { ...base, kind: 'flag', str: strengthLabel(u.strength) }, geometry: { type: 'Point', coordinates: u.at } });
   }
   const arrows: FC = { type: 'FeatureCollection', features: [] };
   for (const [k, a] of frame.arrows.entries()) {
