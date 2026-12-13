@@ -499,6 +499,7 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
     onEnter: def => {
       microTint = true;
       hideContinental(true, def.hide);
+      if (def.dem && map.getLayer('coast')) map.setLayoutProperty('coast', 'visibility', 'none');   // 실측 지형이 있으면 일반화된 해안선(NE 10m)이 틀린 선으로 겹쳐 보인다
       // 미시지도의 home은 자동으로 인셋이다(OVERHAUL §3.6b ③). DEM·토지피복 부착은 insets.json 인셋과 같은 길로
       const [lon, lat] = def.home.at, sp = def.home.span;
       attachInset({ id: def.id, bounds: [lon - sp, lat - sp, lon + sp, lat + sp], dem: def.dem ? { dir: def.dem.dir, minzoom: def.dem.minzoom, maxzoom: def.dem.maxzoom } : null,
@@ -509,6 +510,7 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
     onLeave: () => {
       microTint = false;
       hideContinental(false);
+      if (map.getLayer('coast')) map.setLayoutProperty('coast', 'visibility', 'visible');
       detachInset();
       microFns.forEach(fn => fn(null));
       syncInset();                           // 미시지도를 나왔지만 insets.json 인셋 안일 수 있다

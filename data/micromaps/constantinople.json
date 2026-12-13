@@ -25,8 +25,17 @@
   "movements"
  ],
  "basemap": null,
- "dem": null,
- "landcover": null,
+ "dem": {
+  "dir": "terrain-constantinople",
+  "minzoom": 8,
+  "maxzoom": 13
+ },
+ "landcover": {
+  "dir": "landcover-constantinople",
+  "minzoom": 8,
+  "maxzoom": 14,
+  "opacity": 0.5
+ },
  "board": null,
  "features": [
   {
