@@ -66,6 +66,8 @@ export function Callouts({ map, engine, root, ds, narrow = false, year = null, o
   const cardRef = useRef<Record<string, HTMLElement | null>>({});
   const hostRef = useRef<HTMLDivElement | null>(null);
   const squeezeRef = useRef(false);
+  // 카드 칸(좌·우). 핀의 화면 x로 정해 지시선이 서로 엇갈리지 않게 한다(v2, 2026-12-13). 데이터의 side는 핀이 없을 때만 쓴다
+  const sidesRef = useRef<Map<string, 'left' | 'right'>>(new Map());
   // 사진은 늦게(lazy) 붙어 카드를 늘린다. 그때 넘침 검사를 다시 돌리려고 렌더를 한 번 부른다(2026-09-27 QA: 로마 AD 41 카드 하나가 화면 밖)
   const [, bump] = useState(0);
 
@@ -141,7 +143,7 @@ export function Callouts({ map, engine, root, ds, narrow = false, year = null, o
       if (!el) continue;
       const r = el.getBoundingClientRect();
       const c0 = resolved.find(c => c.id === id);
-      const side: 'left' | 'right' = !c0 ? 'left' : (squeezeRef.current ? 'right' : c0.side);
+      const side: 'left' | 'right' = !c0 ? 'left' : (squeezeRef.current ? 'right' : (sidesRef.current.get(id) ?? c0.side));
       next[id] = {
         x: (side === 'left' ? r.right : r.left) - base.left,
         y: r.top - base.top + Math.min(24, r.height / 2),
@@ -197,9 +199,19 @@ export function Callouts({ map, engine, root, ds, narrow = false, year = null, o
   // 없으니 원래대로 양쪽을 쓴다.
   const squeeze = inset.left > 40;
   squeezeRef.current = squeeze;
-  const sideOf = (c: Callout): 'left' | 'right' => (squeeze ? 'right' : c.side);
+  // 핀이 화면 왼쪽 절반이면 왼쪽 칸, 아니면 오른쪽 칸. 칸 안은 핀의 y 순서로 쌓는다(번호 순이 아니라). 이래야 꺾은 지시선이 교차하지 않는다.
+  // 어느 쪽이 3장 넘게 많으면 가장자리 핀을 반대쪽으로 넘겨 균형을 맞춘다(카드가 화면 밖으로 넘치는 것을 줄인다).
+  const sideMap = new Map<string, 'left' | 'right'>();
+  if (!squeeze) {
+    const byX = [...pins].sort((a, b) => a.x - b.x), half = Math.ceil(byX.length / 2);
+    const lo = Math.max(1, half - 2), hi = Math.min(byX.length - 1, half + 2);   // 좌우 인원 차를 4 이내로
+    const cut = Math.min(hi, Math.max(lo, byX.filter(p => p.x < W / 2).length));
+    byX.forEach((p, i) => sideMap.set(p.c.id, i < cut ? 'left' : 'right'));
+  }
+  sidesRef.current = sideMap;
+  const sideOf = (c: Callout): 'left' | 'right' => (squeeze ? 'right' : sideMap.get(c.id) ?? c.side);
   const cols: Record<'left' | 'right', Pin[]> = { left: [], right: [] };
-  for (const p of [...pins].sort((a, b) => a.c.num - b.c.num)) cols[sideOf(p.c)].push(p);
+  for (const p of [...pins].sort((a, b) => a.y - b.y || a.c.num - b.c.num)) cols[sideOf(p.c)].push(p);
 
   // 카드 높이는 글 길이에 따라 다르지만, 지시선을 그리려면 **그리기 전에** 자리를 알아야
   // 한다. 칸 높이를 n등분해 균등히 놓고 카드 안은 스크롤 없이 흐르게 둔다 — 본문이

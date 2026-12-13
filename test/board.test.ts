@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import { Board, lintBoard, ARMS } from '../schema/board';
-import { inPolygon, nearestSettlement, containingPolity, distanceKm, snap, phaseOf, clampPhase, unitsGeoJSON, pickBoard, ARM_KO, interpolate, unitPolygon, arrowLine, bearingDeg, battleGeoJSON } from '../src/board';
+import { inPolygon, nearestSettlement, containingPolity, distanceKm, snap, phaseOf, clampPhase, unitsGeoJSON, pickBoard, ARM_KO, interpolate, unitPolygon, arrowLine, arrowPolygon, bearingDeg, battleGeoJSON } from '../src/board';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const rd = (p: string) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
@@ -237,6 +237,16 @@ describe('블록 기하', () => {
     const body = unitPolygon({ at: [16, 41], arm: 'infantry', facing: 0 }), front = unitPolygon({ at: [16, 41], arm: 'infantry', facing: 0 }, true);
     const cy = (p: number[][]) => p.slice(0, 4).reduce((s, q) => s + q[1], 0) / 4;
     expect(cy(front)).toBeGreaterThan(cy(body));
+  });
+  it('테이퍼 화살표는 닫힌 링이고 끝이 to 이며 머리가 몸통보다 넓다', () => {
+    const line = arrowLine({ from: [16, 41], to: [16.05, 41], actor: '로마', kind: 'advance' });
+    const ring = arrowPolygon(line, 13);
+    expect(ring[0]).toEqual(ring[ring.length - 1]);
+    expect(ring).toContainEqual(line[line.length - 1]);
+    const lons = ring.map(p => p[0]), lats = ring.map(p => p[1]);
+    expect(Math.max(...lats) - Math.min(...lats)).toBeGreaterThan(0);
+    expect(arrowPolygon([[0, 0], [1, 1]], 13)).toEqual([]);   // 점이 둘이면 만들지 않는다
+    expect(Math.max(...lons)).toBeGreaterThanOrEqual(16.05 - 1e-9);
   });
   it('화살표는 from 에서 to 로 24점', () => {
     const l = arrowLine({ from: [0, 0], to: [1, 0], actor: '로마', kind: 'advance' });

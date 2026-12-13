@@ -1,0 +1,343 @@
+{
+ "id": "constantinople",
+ "title": "콘스탄티노폴리스 · 532 니카의 반란",
+ "year": 532,
+ "teaching": true,
+ "source": "지물 좌표는 현대 이스탄불의 알려진 위치에서 읽은 근사값이다(측량 아님, Wikidata·Pleiades 대조 전). 사건 서술은 편데 노트 포인트 25·26에만 근거한다. 본문에 없는 세부(당일 순서, 사상자 수 등)는 넣지 않았다. 지형(DEM)과 토지피복은 아직 굽지 않았다.",
+ "home": {
+  "at": [
+   28.977,
+   41.006
+  ],
+  "minZoom": 11,
+  "span": 0.06
+ },
+ "view": {
+  "center": [
+   28.9775,
+   41.0062
+  ],
+  "zoom": 14.4,
+  "pitch": 0,
+  "bearing": 0
+ },
+ "hide": [
+  "movements"
+ ],
+ "basemap": null,
+ "dem": null,
+ "landcover": null,
+ "board": null,
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "constantinople:hippodrome",
+    "name_ko": "히포드롬(대경기장)",
+    "name_la": "Hippodromus",
+    "kind": "circus",
+    "grade": "근사",
+    "source": "좌표는 현대 이스탄불의 알려진 위치(술탄아흐메트 일대)에서 읽은 근사값이며 측량이 아니다. 형태는 도식이다. 공개 지리 자료(Wikidata CC0, Pleiades CC BY)와 대조 전이다.",
+    "note_ko": "전차 경주와 당파(청파·녹파)의 무대였다. 532년 니카 구호가 울린 곳이자 테오도라가 태어난 곳이다(포인트 25·26)."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.976927,
+       41.008062
+      ],
+      [
+       28.974643,
+       41.004635
+      ],
+      [
+       28.974515,
+       41.004501
+      ],
+      [
+       28.974338,
+       41.004402
+      ],
+      [
+       28.974129,
+       41.00435
+      ],
+      [
+       28.973909,
+       41.00435
+      ],
+      [
+       28.9737,
+       41.0044
+      ],
+      [
+       28.973522,
+       41.004497
+      ],
+      [
+       28.973392,
+       41.00463
+      ],
+      [
+       28.973323,
+       41.004788
+      ],
+      [
+       28.973321,
+       41.004954
+      ],
+      [
+       28.973388,
+       41.005112
+      ],
+      [
+       28.975673,
+       41.008538
+      ],
+      [
+       28.976927,
+       41.008062
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "constantinople:hagia-sophia",
+    "name_ko": "소피아 대성당",
+    "name_la": "Hagia Sophia",
+    "kind": "temple",
+    "grade": "근사",
+    "source": "좌표는 현대 이스탄불의 알려진 위치(술탄아흐메트 일대)에서 읽은 근사값이며 측량이 아니다. 형태는 도식이다. 공개 지리 자료(Wikidata CC0, Pleiades CC BY)와 대조 전이다.",
+    "note_ko": "니카의 반란으로 불탄 뒤 유스티니아누스가 재건했다(포인트 25). 형태는 단순한 직사각형 도식이다."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.979426,
+       41.008362
+      ],
+      [
+       28.979985,
+       41.009155
+      ],
+      [
+       28.980774,
+       41.008838
+      ],
+      [
+       28.980215,
+       41.008045
+      ],
+      [
+       28.979426,
+       41.008362
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "constantinople:great-palace",
+    "name_ko": "대궁전 구역",
+    "name_la": "Palatium Magnum",
+    "kind": "district",
+    "grade": "복원",
+    "source": "좌표는 현대 이스탄불의 알려진 위치(술탄아흐메트 일대)에서 읽은 근사값이며 측량이 아니다. 형태는 도식이다. 공개 지리 자료(Wikidata CC0, Pleiades CC BY)와 대조 전이다. 궁전 구역의 경계는 복원 학설이다.",
+    "note_ko": "황제의 거처. 정확한 경계는 학설마다 다르다. 이 면은 대략의 자리만 말한다."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.9775,
+       41.0049
+      ],
+      [
+       28.984,
+       41.0052
+      ],
+      [
+       28.985,
+       41.0012
+      ],
+      [
+       28.9795,
+       41.0003
+      ],
+      [
+       28.9772,
+       41.0022
+      ],
+      [
+       28.9775,
+       41.0049
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "constantinople:augustaion",
+    "name_ko": "아우구스테이온 광장",
+    "name_la": "Augustaion",
+    "kind": "forum",
+    "grade": "복원",
+    "source": "좌표는 현대 이스탄불의 알려진 위치(술탄아흐메트 일대)에서 읽은 근사값이며 측량이 아니다. 형태는 도식이다. 공개 지리 자료(Wikidata CC0, Pleiades CC BY)와 대조 전이다. 규모는 복원 학설이다.",
+    "note_ko": "소피아 대성당과 궁전 사이의 광장. 규모와 자리는 복원 학설이다."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.978573,
+       41.007486
+      ],
+      [
+       28.978573,
+       41.008114
+      ],
+      [
+       28.979227,
+       41.008114
+      ],
+      [
+       28.979227,
+       41.007486
+      ],
+      [
+       28.978573,
+       41.007486
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "constantinople:mese",
+    "name_ko": "메세 대로",
+    "name_la": "Mese",
+    "kind": "road",
+    "grade": "근사",
+    "source": "좌표는 현대 이스탄불의 알려진 위치(술탄아흐메트 일대)에서 읽은 근사값이며 측량이 아니다. 형태는 도식이다. 공개 지리 자료(Wikidata CC0, Pleiades CC BY)와 대조 전이다.",
+    "note_ko": "도시를 가로지르는 간선 도로. 선은 지금의 디반 욜루 일대를 따른 근사다."
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.979,
+      41.0074
+     ],
+     [
+      28.9752,
+      41.0083
+     ],
+     [
+      28.9712,
+      41.0088
+     ],
+     [
+      28.9672,
+      41.0097
+     ],
+     [
+      28.9635,
+      41.0106
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "constantinople:forum-constantine",
+    "name_ko": "콘스탄티누스 광장",
+    "name_la": "Forum Constantini",
+    "kind": "forum",
+    "grade": "근사",
+    "source": "좌표는 현대 이스탄불의 알려진 위치(술탄아흐메트 일대)에서 읽은 근사값이며 측량이 아니다. 형태는 도식이다. 공개 지리 자료(Wikidata CC0, Pleiades CC BY)와 대조 전이다.",
+    "note_ko": "콘스탄티누스가 세운 기둥 광장. 지금의 체임벌리타시 일대로 본다."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.9712,
+     41.0088
+    ]
+   }
+  }
+ ],
+ "callouts": [
+  {
+   "id": "constantinople:call-hippodrome",
+   "topic": "event",
+   "anchor": {
+    "feature": "constantinople:hippodrome"
+   },
+   "side": "right",
+   "num": 1,
+   "title": "경기장에서 터진 니카",
+   "body": "532년 콘스탄티노플 시민들이 경마장에서 대규모 폭동을 일으켰다. 니카는 경기장 응원 구호로 「무찔러라, 이겨라」라는 뜻이다.",
+   "cite": "포인트 25(니카의 반란)",
+   "links": [],
+   "image": null
+  },
+  {
+   "id": "constantinople:call-palace",
+   "topic": "event",
+   "anchor": {
+    "feature": "constantinople:great-palace"
+   },
+   "side": "left",
+   "num": 2,
+   "title": "궁에서 되찾은 자존심",
+   "body": "테오도라의 격려를 들은 황제는 장군 벨리사리우스를 불러 시민이 모인 경기장을 공격하게 했다. 격려가 없었다면 도주했을지 모른다.",
+   "cite": "포인트 25·26",
+   "links": [],
+   "image": null
+  },
+  {
+   "id": "constantinople:call-sophia",
+   "topic": "event",
+   "anchor": {
+    "feature": "constantinople:hagia-sophia"
+   },
+   "side": "right",
+   "num": 3,
+   "title": "불탄 소피아, 다시 세우다",
+   "body": "니카의 반란으로 소실된 소피아 대성당을 유스티니아누스가 재건했다. 약 6년에 걸쳐 완성되어 지금도 이스탄불에 남아 있다.",
+   "cite": "포인트 25",
+   "links": [],
+   "image": null
+  },
+  {
+   "id": "constantinople:call-theodora",
+   "topic": "event",
+   "anchor": {
+    "feature": "constantinople:hippodrome"
+   },
+   "side": "left",
+   "num": 4,
+   "title": "경기장에서 태어난 황비",
+   "body": "테오도라는 대경기장 동물 사육사의 차녀로 태어났다. 어머니가 세 딸을 무대에 세웠을 때 청파는 동정했고 녹파는 경멸했다.",
+   "cite": "포인트 26",
+   "links": [],
+   "image": null
+  }
+ ]
+}

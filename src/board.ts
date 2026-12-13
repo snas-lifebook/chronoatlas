@@ -201,6 +201,25 @@ export function arrowLine(a: BoardArrow, steps = 24): LonLat[] {
   for (let i = 0; i <= steps; i++) { const t = i / steps, s = 1 - t; out.push([s * s * x0 + 2 * s * t * cx + t * t * x2, s * s * y0 + 2 * s * t * cy + t * t * y2]); }
   return out;
 }
+/** 곡선 테이퍼 화살표(v2). 꼬리는 가늘고 몸통에서 굵어지며 끝 18%는 머리(양날개)다. 폭은 화면 픽셀이라 어느 줌에서도 같게 읽힌다. 닫힌 링을 돌려준다. */
+export function arrowPolygon(line: LonLat[], zoom = 12, tailPx = 3, bodyPx = 9, headPx = 22): LonLat[] {
+  const n = line.length;
+  if (n < 3) return [];
+  const lat = line[Math.floor(n / 2)][1], cos = Math.cos((lat * Math.PI) / 180);
+  const mpp = (156543.03 * cos) / 2 ** zoom, dLat = mpp / 111320, dLon = mpp / (111320 * cos);   // 1px가 되는 위경도 폭
+  const h = Math.max(2, Math.floor((n - 1) * 0.82));
+  const nrm = (i: number): [number, number] => {            // 화면 비율(경도에 cos)로 본 접선의 왼쪽 법선
+    const a = line[Math.max(0, i - 1)], b = line[Math.min(n - 1, i + 1)];
+    const tx = (b[0] - a[0]) * cos, ty = b[1] - a[1], L = Math.hypot(tx, ty) || 1;
+    return [-ty / L, tx / L];
+  };
+  const off = (i: number, w: number, side: 1 | -1): LonLat => { const [nx, ny] = nrm(i); return [line[i][0] + (side * nx * w * dLon) / 2, line[i][1] + (side * ny * w * dLat) / 2]; };
+  const wAt = (i: number) => tailPx + (bodyPx - tailPx) * (i / h);
+  const left: LonLat[] = [], right: LonLat[] = [];
+  for (let i = 0; i <= h; i++) { left.push(off(i, wAt(i), 1)); right.push(off(i, wAt(i), -1)); }
+  const ring = [...left, off(h, headPx, 1), line[n - 1], off(h, headPx, -1), ...right.reverse()];
+  return [...ring, ring[0]];
+}
 type FC = { type: 'FeatureCollection'; features: { type: 'Feature'; id?: string; properties: Record<string, unknown>; geometry: { type: string; coordinates: unknown } }[] };
 /** 프레임 → 소스 셋. units: 몸통·앞띠(면)+이름표(점) · arrows: 선+화살촉(점) · marks: 교전(점). */
 export function battleGeoJSON(frame: Frame, palette: Record<string, string>, boardId: string, zoom = 12, minPx = 26): { units: FC; arrows: FC; marks: FC } {
@@ -208,16 +227,15 @@ export function battleGeoJSON(frame: Frame, palette: Record<string, string>, boa
   const units: FC = { type: 'FeatureCollection', features: [] };
   for (const u of frame.units) {
     if (u.opacity <= 0.01) continue;
-    const base = { id: u.id, board: boardId, actor: u.actor, color: color(u.actor), label: u.label, arm: u.arm, armKo: ARM_KO[u.arm], strength: u.strength ?? null, entity: u.entity ?? null, opacity: +u.opacity.toFixed(3), status: u.status ?? 'active' };
+    const base = { id: u.id, board: boardId, actor: u.actor, color: color(u.actor), label: u.label, arm: u.arm, pattern: `bt-${u.arm}`, armKo: ARM_KO[u.arm], strength: u.strength ?? null, entity: u.entity ?? null, opacity: +u.opacity.toFixed(3), status: u.status ?? 'active' };
     units.features.push({ type: 'Feature', id: `${u.id}#body`, properties: { ...base, kind: 'body' }, geometry: { type: 'Polygon', coordinates: [unitPolygon(u, false, minPx, zoom)] } });
     units.features.push({ type: 'Feature', id: `${u.id}#front`, properties: { ...base, kind: 'front' }, geometry: { type: 'Polygon', coordinates: [unitPolygon(u, true, minPx, zoom)] } });
     units.features.push({ type: 'Feature', id: `${u.id}#label`, properties: { ...base, kind: 'label' }, geometry: { type: 'Point', coordinates: u.at } });
   }
   const arrows: FC = { type: 'FeatureCollection', features: [] };
   for (const [k, a] of frame.arrows.entries()) {
-    const line = arrowLine(a), end = line[line.length - 1], prev = line[line.length - 2];
-    arrows.features.push({ type: 'Feature', properties: { kind: 'arrow', color: color(a.actor), move: a.kind }, geometry: { type: 'LineString', coordinates: line } });
-    arrows.features.push({ type: 'Feature', properties: { kind: 'head', color: color(a.actor), bearing: bearingDeg(prev, end), n: k }, geometry: { type: 'Point', coordinates: end } });
+    const ring = arrowPolygon(arrowLine(a), zoom);
+    if (ring.length) arrows.features.push({ type: 'Feature', properties: { kind: 'arrow', color: color(a.actor), move: a.kind, n: k }, geometry: { type: 'Polygon', coordinates: [ring] } });
   }
   const marks: FC = { type: 'FeatureCollection', features: frame.clashes.map(c => ({ type: 'Feature' as const, properties: { kind: 'clash', label: c.label ?? '' }, geometry: { type: 'Point', coordinates: c.at } })) };
   return { units, arrows, marks };

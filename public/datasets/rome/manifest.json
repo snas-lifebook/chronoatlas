@@ -145,10 +145,10 @@
    "year": -216,
    "sel": "event:칸나이전투",
    "center": [
-    16.1325,
-    41.3064
+    16.1305,
+    41.3034
    ],
-   "zoom": 11,
+   "zoom": 13.8,
    "pitch": 0,
    "bearing": 0,
    "board": "cannae-216",
@@ -222,10 +222,10 @@
    "title": "알레시아 포위전 · BC 52",
    "year": -52,
    "center": [
-    4.4958,
-    47.535
+    4.4786,
+    47.5455
    ],
-   "zoom": 12.4,
+   "zoom": 13.7,
    "pitch": 0,
    "bearing": 0,
    "view": "2d",
@@ -358,10 +358,10 @@
    "board": "pharsalus-48",
    "phase": 0,
    "center": [
-    22.3833,
-    39.3
+    22.3843,
+    39.296
    ],
-   "zoom": 11,
+   "zoom": 13.6,
    "pitch": 0,
    "bearing": 0,
    "view": "2d",
@@ -383,10 +383,10 @@
    "year": -241,
    "micro": "aegates",
    "center": [
-    12.3,
-    37.95
+    12.275,
+    37.94
    ],
-   "zoom": 11,
+   "zoom": 11.9,
    "pitch": 0,
    "bearing": 0,
    "view": "2d",
@@ -411,9 +411,9 @@
    "micro": "zama",
    "center": [
     9.4492,
-    36.2989
+    36.2975
    ],
-   "zoom": 11,
+   "zoom": 14,
    "pitch": 0,
    "bearing": 0,
    "view": "2d",
@@ -465,10 +465,10 @@
    "year": -31,
    "micro": "actium",
    "center": [
-    20.75,
-    38.93
+    20.68,
+    38.8825
    ],
-   "zoom": 11,
+   "zoom": 11.9,
    "pitch": 0,
    "bearing": 0,
    "view": "2d",
@@ -2023,7 +2023,8 @@
     "relief",
     "rivers",
     "labels",
-    "story_battles"
+    "story_battles",
+    "roads"
    ],
    "group": "포인트 24·25·26 · 테오도시우스에서 유스티니아누스까지",
    "note": "테오도시우스가 죽고 무능한 두 아들이 제국을 나눠 받는다. 고트족 부대가 반기를 들어 콘스탄티노플 성벽 아래까지 이른다.",
@@ -2049,7 +2050,8 @@
     "relief",
     "rivers",
     "labels",
-    "story_battles"
+    "story_battles",
+    "roads"
    ],
    "group": "포인트 24·25·26 · 테오도시우스에서 유스티니아누스까지",
    "note": "로마의 마지막 카드 스틸리코가 시민의 고발 속에 라벤나의 교회에서 처형된다. 알라리크는 알프스를 넘어 진군한다.",
@@ -2075,7 +2077,8 @@
     "relief",
     "rivers",
     "labels",
-    "story_battles"
+    "story_battles",
+    "roads"
    ],
    "group": "포인트 24·25·26 · 테오도시우스에서 유스티니아누스까지",
    "note": "굶주림 끝에 로마가 성문을 연다. 알라리크가 배상을 받고 철수하고, 호노리우스는 라벤나에서 이 사태를 듣는다.",
@@ -2101,7 +2104,8 @@
     "relief",
     "rivers",
     "labels",
-    "story_battles"
+    "story_battles",
+    "roads"
    ],
    "group": "포인트 24·25·26 · 테오도시우스에서 유스티니아누스까지",
    "note": "농민 출신 유스티누스에서 조카 유스티니아누스로 제위가 넘어간다. 다음 해 『로마법 대전』 편찬을 명한다.",
@@ -2127,11 +2131,39 @@
     "relief",
     "rivers",
     "labels",
-    "story_battles"
+    "story_battles",
+    "roads"
    ],
    "group": "포인트 24·25·26 · 테오도시우스에서 유스티니아누스까지",
    "note": "경기장의 청파와 녹파가 폭동을 일으키고 콘스탄티노플이 불탄다. 도망치려던 황제는 테오도라의 말에 멈추고 벨리사리우스가 진압한다.",
    "core": true
+  },
+  {
+   "id": "p2426-hippodrome-532",
+   "title": "콘스탄티노폴리스 · 니카의 반란 532",
+   "year": 532,
+   "center": [
+    28.9775,
+    41.0062
+   ],
+   "zoom": 14.4,
+   "pitch": 0,
+   "bearing": 0,
+   "view": "2d",
+   "skin": "campaign",
+   "layers": [
+    "territory",
+    "settlements",
+    "people",
+    "relief",
+    "rivers",
+    "labels",
+    "story_battles"
+   ],
+   "group": "포인트 24·25·26 · 테오도시우스에서 유스티니아누스까지",
+   "note": "경기장에서 시작된 반란. 황제는 벨리사리우스를 불러 경기장을 쳤고, 불탄 소피아 대성당은 다시 세워졌다.",
+   "core": true,
+   "micro": "constantinople"
   },
   {
    "id": "p2426-sea-565",
@@ -2153,7 +2185,8 @@
     "relief",
     "rivers",
     "labels",
-    "story_battles"
+    "story_battles",
+    "roads"
    ],
    "group": "포인트 24·25·26 · 테오도시우스에서 유스티니아누스까지",
    "note": "유스티니아누스는 반달 왕국을 멸망시키고 이탈리아를 되찾아 지중해를 다시 로마의 바다로 만든다. 565년 후계자를 지명하지 못한 채 병사한다.",
@@ -2375,7 +2408,7 @@
  ],
  "library": "https://roma-library.pages.dev",
  "source": "정본 entities.jsonl/links.jsonl → scripts/adapt.ts",
- "generated": "2026-12-12",
+ "generated": "2026-12-13",
  "counts": {
   "entities": 672,
   "links": 730,

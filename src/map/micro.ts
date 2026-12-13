@@ -17,7 +17,7 @@ type Paint = {
 };
 export const KIND_PAINT: Record<string, Paint> = {
   // 알레시아
-  plain:      { fill: { color: '#C9B98A', opacity: 0.25 }, label: true },
+  plain:      { fill: { color: '#C9B98A', opacity: 0.12 }, label: true },   // v2: 사각 윤곽이 비치지 않게 옅게
   oppidum:    { fill: { color: 'gaul', opacity: 0.45, outline: 'gaul' }, label: true },
   river:      { line: { color: '#5B86A8', width: 3, opacity: 0.9 }, label: true },
   outer_line: { line: { color: 'rome', width: 3.4, opacity: 0.95, dash: 'short' }, label: true },
@@ -30,14 +30,14 @@ export const KIND_PAINT: Record<string, Paint> = {
   trap:       { line: { color: 'trap', width: 1.8, opacity: 0.9, dash: 'short' } },
   // 로마
   field:      { fill: { color: '#C9B98A', opacity: 0.3 }, label: true },
-  circus:     { fill: { color: '#C9B98A', opacity: 0.3 }, label: true },
-  forum:      { fill: { color: '#C9B98A', opacity: 0.3 }, point: { radius: 5, color: '#b8860b', stroke: '#3a2f22', strokeWidth: 1.4 }, label: true },
+  circus:     { fill: { color: '#B79A62', opacity: 0.55, outline: '#4A3B25' }, label: true },
+  forum:      { fill: { color: '#C9B98A', opacity: 0.45, outline: '#6B5D45' }, point: { radius: 5, color: '#b8860b', stroke: '#3a2f22', strokeWidth: 1.4 }, label: true },
   boundary:   { line: { color: '#7A3E8C', width: 3, opacity: 0.95, dash: 'long' }, label: true },
   wall:       { line: { color: '#4A4538', width: 3.2, opacity: 0.9 }, label: true },
   road:       { line: { color: '#8A7B5C', width: 2.4, opacity: 0.8, dash: 'long' }, label: true },
-  temple:     { point: { radius: 5, color: '#b8860b', stroke: '#3a2f22', strokeWidth: 1.4 }, label: true },
-  theatre:    { point: { radius: 5, color: '#b8860b', stroke: '#3a2f22', strokeWidth: 1.4 }, label: true },
-  building:   { point: { radius: 5, color: '#b8860b', stroke: '#3a2f22', strokeWidth: 1.4 }, label: true },
+  temple:     { fill: { color: '#9A7B4A', opacity: 0.65, outline: '#3a2f22' }, point: { radius: 5, color: '#b8860b', stroke: '#3a2f22', strokeWidth: 1.4 }, label: true },
+  theatre:    { fill: { color: '#9A7B4A', opacity: 0.65, outline: '#3a2f22' }, point: { radius: 5, color: '#b8860b', stroke: '#3a2f22', strokeWidth: 1.4 }, label: true },
+  building:   { fill: { color: '#9A7B4A', opacity: 0.65, outline: '#3a2f22' }, point: { radius: 5, color: '#b8860b', stroke: '#3a2f22', strokeWidth: 1.4 }, label: true },
   gate:       { point: { radius: 5, color: '#b8860b', stroke: '#3a2f22', strokeWidth: 1.4 }, label: true },
   // 알렉산드리아
   lake:       { fill: { color: '#7FA6BE', opacity: 0.35 }, label: true },

@@ -35,7 +35,7 @@
   "dir": "landcover-pharsalus",
   "minzoom": 8,
   "maxzoom": 12,
-  "opacity": 0.55
+  "opacity": 0.32
  },
  "board": "pharsalus-48",
  "features": [

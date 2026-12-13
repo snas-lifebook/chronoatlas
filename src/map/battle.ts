@@ -7,7 +7,7 @@
 import type * as maplibregl from 'maplibre-gl';
 import { interpolate, battleGeoJSON, type BoardData, type BoardPhase, type BoardQuote, type Frame, type LonLat } from '../board';
 
-export const BATTLE_LAYERS = ['battle-arrow', 'battle-head', 'battle-body', 'battle-body-line', 'battle-front', 'battle-clash', 'battle-label'] as const;
+export const BATTLE_LAYERS = ['battle-arrow', 'battle-arrow-line', 'battle-body', 'battle-body-pattern', 'battle-body-line', 'battle-front', 'battle-clash', 'battle-label'] as const;
 const PHASE_MS = 1500, QUOTE_MS = 1500, INK = '#2B2419', PAPER = '#F3ECDD';
 const EMPTY = { type: 'FeatureCollection', features: [] } as const;
 
@@ -26,6 +26,23 @@ function icon(kind: 'head' | 'clash', px = 32): ImageData {
   return g.getImageData(0, 0, px, px);
 }
 
+/** 병종 무늬(v2). 잉크 무늬만 그리고 바탕은 투명이라 세력색 위에 얹힌다: 보병 가로줄, 기병 사선, 경보병 점, 코끼리 격자, 함대 물결. */
+const ARM_PATTERN: Record<string, (g: CanvasRenderingContext2D, n: number) => void> = {
+  infantry: (g, n) => { for (const y of [n * 0.25, n * 0.75]) { g.beginPath(); g.moveTo(0, y); g.lineTo(n, y); g.stroke(); } },
+  cavalry: (g, n) => { for (const o of [-n, 0, n]) { g.beginPath(); g.moveTo(o, n); g.lineTo(o + n, 0); g.stroke(); } },
+  light: (g, n) => { for (const [x, y] of [[n * 0.25, n * 0.25], [n * 0.75, n * 0.75]]) { g.beginPath(); g.arc(x, y, 1.6, 0, 7); g.fill(); } },
+  elephant: (g, n) => { g.beginPath(); g.moveTo(n / 2, 0); g.lineTo(n / 2, n); g.moveTo(0, n / 2); g.lineTo(n, n / 2); g.stroke(); },
+  fleet: (g, n) => { g.beginPath(); g.moveTo(0, n / 2); g.quadraticCurveTo(n * 0.25, 0, n / 2, n / 2); g.quadraticCurveTo(n * 0.75, n, n, n / 2); g.stroke(); },
+  command: () => {},
+};
+function armPattern(arm: string, px = 16): ImageData {
+  const c = document.createElement('canvas'); c.width = c.height = px;
+  const g = c.getContext('2d')!;
+  g.strokeStyle = 'rgba(43,36,25,0.55)'; g.fillStyle = 'rgba(43,36,25,0.55)'; g.lineWidth = 1.4; g.lineCap = 'round';
+  ARM_PATTERN[arm]?.(g, px);
+  return g.getImageData(0, 0, px, px);
+}
+
 export function createBattle(map: maplibregl.Map, opts: { palette: Record<string, string>; before?: () => string | undefined; onSelect: (sel: string) => void }) {
   let board: BoardData | null = null, t = 0, frame: Frame | null = null;
   let raf = 0, last = 0, holdUntil = 0, isPlaying = false;
@@ -37,13 +54,13 @@ export function createBattle(map: maplibregl.Map, opts: { palette: Record<string
     if (map.getSource('battle-units')) return;
     const before = opts.before?.();
     for (const id of ['battle-units', 'battle-arrows', 'battle-marks']) map.addSource(id, { type: 'geojson', data: EMPTY as any, promoteId: 'id' });
-    if (!map.hasImage('battle-head')) map.addImage('battle-head', icon('head'), { pixelRatio: 2 });
+    for (const arm of Object.keys(ARM_PATTERN)) if (!map.hasImage(`bt-${arm}`)) map.addImage(`bt-${arm}`, armPattern(arm), { pixelRatio: 2 });
     if (!map.hasImage('battle-clash')) map.addImage('battle-clash', icon('clash'), { pixelRatio: 2 });
-    map.addLayer({ id: 'battle-arrow', type: 'line', source: 'battle-arrows', filter: ['==', ['get', 'kind'], 'arrow'], layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': ['get', 'color'], 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 4, 13, 10], 'line-opacity': 0.5 } }, before);
-    map.addLayer({ id: 'battle-head', type: 'symbol', source: 'battle-arrows', filter: ['==', ['get', 'kind'], 'head'],
-      layout: { 'icon-image': 'battle-head', 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-size': 0.9, 'icon-allow-overlap': true }, paint: { 'icon-opacity': 0.75 } }, before);
+    // 화살표는 테이퍼 면(board.arrowPolygon)이다. 면 + 잉크 외곽선 둘. 머리는 면 안에 들어 있어 따로 심볼이 없다.
+    map.addLayer({ id: 'battle-arrow', type: 'fill', source: 'battle-arrows', filter: ['==', ['get', 'kind'], 'arrow'], paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.62 } }, before);
+    map.addLayer({ id: 'battle-arrow-line', type: 'line', source: 'battle-arrows', filter: ['==', ['get', 'kind'], 'arrow'], layout: { 'line-join': 'round' }, paint: { 'line-color': INK, 'line-width': 1.1, 'line-opacity': 0.7 } }, before);
     map.addLayer({ id: 'battle-body', type: 'fill', source: 'battle-units', filter: ['==', ['get', 'kind'], 'body'], paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['*', 0.85, ['get', 'opacity']] } }, before);
+    map.addLayer({ id: 'battle-body-pattern', type: 'fill', source: 'battle-units', filter: ['==', ['get', 'kind'], 'body'], paint: { 'fill-pattern': ['get', 'pattern'], 'fill-opacity': ['get', 'opacity'] } }, before);
     map.addLayer({ id: 'battle-body-line', type: 'line', source: 'battle-units', filter: ['==', ['get', 'kind'], 'body'], paint: { 'line-color': INK, 'line-width': 1.2, 'line-opacity': ['get', 'opacity'] } }, before);
     map.addLayer({ id: 'battle-front', type: 'fill', source: 'battle-units', filter: ['==', ['get', 'kind'], 'front'], paint: { 'fill-color': INK, 'fill-opacity': ['*', 0.55, ['get', 'opacity']] } }, before);
     // text-optional: 글자가 부대 이름표와 겹치면 글자만 빠지고 교차 검은 남는다(없으면 심볼째 사라져 알레시아 셋 중 하나만 보였다)
@@ -65,7 +82,9 @@ export function createBattle(map: maplibregl.Map, opts: { palette: Record<string
     }
     ensure();
     frame = interpolate(board, t);
-    const g = battleGeoJSON(frame, opts.palette, board.id, map.getZoom());
+    // 내전 말판의 진영은 정본 세력 팔레트에 없다(회색으로 나왔다). 카이사르파는 로마색, 폼페이우스파는 청색으로 구분한다.
+    const palette = { '카이사르파': opts.palette['로마'] ?? '#A4243B', '폼페이우스파': '#2F5D8A', ...opts.palette };
+    const g = battleGeoJSON(frame, palette, board.id, map.getZoom());
     (map.getSource('battle-units') as maplibregl.GeoJSONSource).setData(g.units as any);
     (map.getSource('battle-arrows') as maplibregl.GeoJSONSource).setData(g.arrows as any);
     (map.getSource('battle-marks') as maplibregl.GeoJSONSource).setData(g.marks as any);

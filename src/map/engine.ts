@@ -468,6 +468,8 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
     lastEx = ex; map.setTerrain({ source: terrainSrc, exaggeration: ex });
   };
   map.on('zoom', syncTerrain);
+  /** 미시지도에 들어와 있는 동안 음영을 양피지 톤(따뜻한 갈색 그림자·미색 하이라이트)으로 쓴다(v2, 2026-12-13). 어두운·위성 스킨은 그대로. */
+  let microTint = false;
   function hillshadeTo(src: string, before?: string) {
     // 고도색(color-relief)은 음영 밑. 모든 스킨에서 옅게(0.15) — 「확대하면 빈 화면」의 대륙 쪽 처방(OVERHAUL §3.6b ①)
     // 위성 스킨은 이미지가 이미 색을 가지므로 고도색을 안 얹고, 음영도 옅게(0.3, 먹색 그림자)만 남긴다(OVERHAUL-III III-1).
@@ -476,7 +478,9 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
     if (map.getLayer('hillshade')) map.removeLayer('hillshade');
     map.addLayer({ id: 'hillshade', type: 'hillshade', source: src, paint: isImagery(activeSkin)
       ? { 'hillshade-exaggeration': 0.3, 'hillshade-shadow-color': '#000000', 'hillshade-highlight-color': '#FFFFFF' }
-      : { 'hillshade-exaggeration': 0.45, 'hillshade-shadow-color': activeSkin === 'dark' ? '#0B0F14' : '#5C6157', 'hillshade-highlight-color': activeSkin === 'dark' ? '#3A424C' : '#FFFFFF' } }, before);
+      : microTint && activeSkin !== 'dark'
+        ? { 'hillshade-exaggeration': 0.55, 'hillshade-shadow-color': '#6B4F2C', 'hillshade-highlight-color': '#FFF3D4' }
+        : { 'hillshade-exaggeration': 0.45, 'hillshade-shadow-color': activeSkin === 'dark' ? '#0B0F14' : '#5C6157', 'hillshade-highlight-color': activeSkin === 'dark' ? '#3A424C' : '#FFFFFF' } }, before);
   }
   /** 지형 소스를 바꾼다. 미시지도 진입은 인셋, 이탈은 대륙. 음영 층도 그 소스로 다시 얹는다. */
   function useTerrain(src: string, before?: string) {
@@ -493,6 +497,7 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
   const micro = createMicro(map, { root, ds, palette: Object.fromEntries(d.actors.map(a => [a.id, a.color])), halo,
     before: () => map.getLayer('label-marine') ? 'label-marine' : undefined,
     onEnter: def => {
+      microTint = true;
       hideContinental(true, def.hide);
       // 미시지도의 home은 자동으로 인셋이다(OVERHAUL §3.6b ③). DEM·토지피복 부착은 insets.json 인셋과 같은 길로
       const [lon, lat] = def.home.at, sp = def.home.span;
@@ -502,6 +507,7 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
       if (!linesOn) syncLines(false);          // 미시지도 선 층이 방금 들어왔다
     },
     onLeave: () => {
+      microTint = false;
       hideContinental(false);
       detachInset();
       microFns.forEach(fn => fn(null));
