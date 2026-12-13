@@ -179,6 +179,9 @@ export const LAYER_GROUPS: Record<string, string[]> = {
   territory: ['territory-fill', 'territory-casing', 'territory-outline', 'territory-glow', 'territory-label', 'client-hatch', 'client-edge', 'peoples-fill', 'peoples-line', 'peoples-label', 'gallia-free', 'gallia-free-line', 'gallia-roman', 'gallia-roman-line',
     'pack-hatch-admin', 'pack-hatch-admin-edge', 'pack-hatch-terr', 'pack-hatch-terr-edge', 'pack-tint-admin', 'pack-tint-terr', 'pack-hatch-label'],
   admin_regions: ['admin-line'],
+  // Itiner-e 도로(CC BY 4.0)·ORBIS 바닷길(CC BY 3.0). 장면 layers에 'roads'/'routes'를 적은 곳에서만, 처음 켤 때 지연 로드한다(ensureLines)
+  roads: ['roads-main', 'roads-secondary'],
+  routes: ['routes-sea', 'routes-coast', 'routes-river'],
   settlements: ['settle-major', 'settle-minor', 'label-settle-1', 'label-settle-2', 'label-settle-3', 'label-settle-4', 'label-settle-5', 'label-sea', 'story-place', 'story-place-label'],
   // 정본 전투 전부. 지중해 판에서 **69개가 한꺼번에** 뜬다 — 대부분 이 발표와 무관한
   // 다른 세기의 전투다. 그래서 팩 장면은 이걸 안 켜고 story_battles만 켠다.
@@ -737,6 +740,24 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
   function orderLabels() {
     for (const id of ['people-label', 'people-standard', 'story-place-label', 'label-sea', 'label-settle-5', 'label-settle-4', 'label-settle-3', 'label-settle-2', 'label-settle-1']) if (map.getLayer(id)) map.moveLayer(id);
     for (const t of peopleTokens.values()) if (map.getLayer(t.layer.id) && map.getLayer('people-label')) map.moveLayer(t.layer.id, 'people-label');
+  }
+  /** 도로(roads)·바닷길(routes)은 처음 켜질 때 소스를 붙인다. 안 켜는 장면에서는 1.9MB를 받지 않는다. setStyle 뒤에는 소스가 지워지므로 apply가 다시 부른다. */
+  function ensureLines(on: Set<string>) {
+    const before = map.getLayer('settle-minor') ? 'settle-minor' : undefined;
+    const base = `${root}datasets/${ds}/layers`;
+    if (on.has('roads') && !map.getSource('roads')) {
+      map.addSource('roads', { type: 'geojson', data: `${base}/roads.geojson` });
+      const w = (m: number): any => ['interpolate', ['linear'], ['zoom'], 3, 0.5 * m, 6, 1.3 * m, 9, 2.6 * m];
+      const op: any = ['case', ['==', ['get', 'c'], 0], 0.8, 0.45];   // 확실 구간은 진하게, 추정은 옅게
+      map.addLayer({ id: 'roads-main', type: 'line', source: 'roads', minzoom: 3, filter: ['==', ['get', 't'], 1], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#7a4b22', 'line-width': w(1), 'line-opacity': op } }, before);
+      map.addLayer({ id: 'roads-secondary', type: 'line', source: 'roads', minzoom: 5.5, filter: ['==', ['get', 't'], 2], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#8a6038', 'line-width': w(0.55), 'line-opacity': op } }, before);
+    }
+    if (on.has('routes') && !map.getSource('routes')) {
+      map.addSource('routes', { type: 'geojson', data: `${base}/routes.geojson` });
+      const line = (id: string, k: string, color: string, width: number, dash: number[] | null, minzoom: number) =>
+        map.addLayer({ id, type: 'line', source: 'routes', minzoom, filter: ['==', ['get', 'k'], k], layout: { 'line-cap': 'round' }, paint: { 'line-color': color, 'line-width': width, 'line-opacity': 0.7, ...(dash ? { 'line-dasharray': dash } : {}) } as any }, before);
+      line('routes-sea', 's', '#2f607f', 1.4, [3, 3], 3); line('routes-coast', 'c', '#4f86a5', 1, [1, 2.5], 4); line('routes-river', 'r', '#2f607f', 1.2, null, 4);
+    }
   }
   function addData() {
     if (map.getSource('territory')) return; // setStyle 직후 load/style.load가 겹쳐 두 번 불릴 수 있다
@@ -1326,6 +1347,7 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
     if (s.lines !== linesOn) syncLines(s.lines);
     if (key !== lastLayers || s.board !== lastBoard) {
       lastLayers = key;
+      ensureLines(on);
       for (const [group, ids] of Object.entries(LAYER_GROUPS)) {
         // 미시지도 층은 micro.enter/leave가 켜고 끈다. 장면의 layers 목록에 'micro'가 없어 여기서 전부 none이 됐고(2026-09-17 레지스트리부터),
         // 말판 장면처럼 이 블록이 미시지도 진입 뒤에 한 번 더 돌면 포위선·언덕·콜아웃 앵커 면이 사라졌다(2026-09-21 look-micro로 발견, 라이브도 같았다).

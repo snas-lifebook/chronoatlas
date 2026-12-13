@@ -1,0 +1,107 @@
+{
+ "teaching": true,
+ "source": "포인트 24·25·26 인물 토큰(2026-12-12). 연도는 볼트 편데 `Books/로마제국쇠망사/points/24~26` 본문과 정본 chronology(395·410·527·532)만 쓴다. 구간은 양끝 포함.",
+ "principals": {
+  "ids": [
+   "person:벨리사리우스",
+   "person:세레나",
+   "person:스틸리코",
+   "person:아르카디우스",
+   "person:알라리크",
+   "person:유스티누스",
+   "person:유스티니아누스",
+   "person:테오도라",
+   "person:호노리우스"
+  ]
+ },
+ "people": [
+  {
+   "id": "person:아르카디우스",
+   "place": "place:콘스탄티노플",
+   "from_year": 395,
+   "to_year": 408,
+   "override": true,
+   "note": "동로마 황제. 실권 없이 궁정 네 사람에게 조종당함(포인트 24)"
+  },
+  {
+   "id": "person:알라리크",
+   "place": "place:콘스탄티노플",
+   "from_year": 395,
+   "to_year": 395,
+   "override": true,
+   "note": "395 고트족을 이끌고 콘스탄티노플 성벽 아래까지 이름"
+  },
+  {
+   "id": "person:스틸리코",
+   "place": "place:라벤나",
+   "from_year": 408,
+   "to_year": 408,
+   "override": true,
+   "note": "408 라벤나의 교회에서 처형"
+  },
+  {
+   "id": "person:호노리우스",
+   "place": "place:라벤나",
+   "from_year": 408,
+   "to_year": 410,
+   "override": true,
+   "note": "서로마 황제. 로마가 포위된 동안 라벤나에 머묾"
+  },
+  {
+   "id": "person:세레나",
+   "place": "place:로마",
+   "from_year": 410,
+   "to_year": 410,
+   "override": true,
+   "note": "로마 포위 중 원로원의 선고로 교수형(스틸리코의 아내)"
+  },
+  {
+   "id": "person:알라리크",
+   "place": "place:로마",
+   "from_year": 410,
+   "to_year": 410,
+   "override": true,
+   "note": "고트족을 이끌고 로마를 에워싼 뒤 배상을 받고 철수"
+  },
+  {
+   "id": "person:유스티누스",
+   "place": "place:콘스탄티노플",
+   "from_year": 527,
+   "to_year": 527,
+   "override": true,
+   "note": "농민 출신 황제. 조카 유스티니아누스에게 제관을 씌움"
+  },
+  {
+   "id": "person:유스티니아누스",
+   "place": "place:콘스탄티노플",
+   "from_year": 527,
+   "to_year": 532,
+   "override": true,
+   "note": "527 즉위, 532 니카의 반란 속에서 도주를 만류당함"
+  },
+  {
+   "id": "person:테오도라",
+   "place": "place:콘스탄티노플",
+   "from_year": 532,
+   "to_year": 532,
+   "override": true,
+   "note": "532 도망치려는 황제를 만류"
+  },
+  {
+   "id": "person:벨리사리우스",
+   "place": "place:콘스탄티노플",
+   "from_year": 532,
+   "to_year": 532,
+   "override": true,
+   "note": "532 불려와 경기장의 반란을 진압"
+  },
+  {
+   "id": "person:유스티니아누스",
+   "place": "place:콘스탄티노플",
+   "from_year": 565,
+   "to_year": 565,
+   "override": true,
+   "note": "565 후계자를 지명하지 못한 채 병사"
+  }
+ ]
+}

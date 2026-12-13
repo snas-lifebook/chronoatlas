@@ -2004,6 +2004,162 @@
    "core": true
   },
   {
+   "id": "p2426-goths-395",
+   "title": "고트족의 반란 · AD 395",
+   "year": 395,
+   "center": [
+    24,
+    41.5
+   ],
+   "zoom": 4.4,
+   "pitch": 0,
+   "bearing": 0,
+   "view": "2d",
+   "skin": "campaign",
+   "layers": [
+    "territory",
+    "settlements",
+    "people",
+    "relief",
+    "rivers",
+    "labels",
+    "story_battles"
+   ],
+   "group": "포인트 24·25·26 · 테오도시우스에서 유스티니아누스까지",
+   "note": "테오도시우스가 죽고 무능한 두 아들이 제국을 나눠 받는다. 고트족 부대가 반기를 들어 콘스탄티노플 성벽 아래까지 이른다.",
+   "core": true
+  },
+  {
+   "id": "p2426-stilicho-408",
+   "title": "스틸리코의 처형 · AD 408",
+   "year": 408,
+   "center": [
+    14,
+    43.5
+   ],
+   "zoom": 5,
+   "pitch": 0,
+   "bearing": 0,
+   "view": "2d",
+   "skin": "campaign",
+   "layers": [
+    "territory",
+    "settlements",
+    "people",
+    "relief",
+    "rivers",
+    "labels",
+    "story_battles"
+   ],
+   "group": "포인트 24·25·26 · 테오도시우스에서 유스티니아누스까지",
+   "note": "로마의 마지막 카드 스틸리코가 시민의 고발 속에 라벤나의 교회에서 처형된다. 알라리크는 알프스를 넘어 진군한다.",
+   "core": true
+  },
+  {
+   "id": "p2426-sack-410",
+   "title": "로마 함락 · AD 410",
+   "year": 410,
+   "center": [
+    13,
+    43
+   ],
+   "zoom": 5.2,
+   "pitch": 0,
+   "bearing": 0,
+   "view": "2d",
+   "skin": "campaign",
+   "layers": [
+    "territory",
+    "settlements",
+    "people",
+    "relief",
+    "rivers",
+    "labels",
+    "story_battles"
+   ],
+   "group": "포인트 24·25·26 · 테오도시우스에서 유스티니아누스까지",
+   "note": "굶주림 끝에 로마가 성문을 연다. 알라리크가 배상을 받고 철수하고, 호노리우스는 라벤나에서 이 사태를 듣는다.",
+   "core": true
+  },
+  {
+   "id": "p2426-accession-527",
+   "title": "유스티니아누스 즉위 · AD 527",
+   "year": 527,
+   "center": [
+    27,
+    41
+   ],
+   "zoom": 4.6,
+   "pitch": 0,
+   "bearing": 0,
+   "view": "2d",
+   "skin": "campaign",
+   "layers": [
+    "territory",
+    "settlements",
+    "people",
+    "relief",
+    "rivers",
+    "labels",
+    "story_battles"
+   ],
+   "group": "포인트 24·25·26 · 테오도시우스에서 유스티니아누스까지",
+   "note": "농민 출신 유스티누스에서 조카 유스티니아누스로 제위가 넘어간다. 다음 해 『로마법 대전』 편찬을 명한다.",
+   "core": true
+  },
+  {
+   "id": "p2426-nika-532",
+   "title": "니카의 반란 · AD 532",
+   "year": 532,
+   "center": [
+    29,
+    41
+   ],
+   "zoom": 6,
+   "pitch": 0,
+   "bearing": 0,
+   "view": "2d",
+   "skin": "campaign",
+   "layers": [
+    "territory",
+    "settlements",
+    "people",
+    "relief",
+    "rivers",
+    "labels",
+    "story_battles"
+   ],
+   "group": "포인트 24·25·26 · 테오도시우스에서 유스티니아누스까지",
+   "note": "경기장의 청파와 녹파가 폭동을 일으키고 콘스탄티노플이 불탄다. 도망치려던 황제는 테오도라의 말에 멈추고 벨리사리우스가 진압한다.",
+   "core": true
+  },
+  {
+   "id": "p2426-sea-565",
+   "title": "로마의 바다 · AD 565",
+   "year": 565,
+   "center": [
+    15,
+    38
+   ],
+   "zoom": 3.6,
+   "pitch": 0,
+   "bearing": 0,
+   "view": "2d",
+   "skin": "campaign",
+   "layers": [
+    "territory",
+    "settlements",
+    "people",
+    "relief",
+    "rivers",
+    "labels",
+    "story_battles"
+   ],
+   "group": "포인트 24·25·26 · 테오도시우스에서 유스티니아누스까지",
+   "note": "유스티니아누스는 반달 왕국을 멸망시키고 이탈리아를 되찾아 지중해를 다시 로마의 바다로 만든다. 565년 후계자를 지명하지 못한 채 병사한다.",
+   "core": true
+  },
+  {
    "id": "p1820-crisis-253",
    "title": "3세기의 위기 · AD 253",
    "year": 253,
@@ -2132,11 +2288,94 @@
    "group": "포인트 18·19·20 · 발레리아누스에서 디오클레티아누스까지",
    "note": "284년 즉위한 디오클레티아누스가 286년 막시미아누스를 서방 정제로 세운다. 같은 해 카라우시우스가 브리타니아를 떼어 낸다.",
    "core": true
+  },
+  {
+   "id": "p1820-east-297",
+   "title": "동방 전선 · AD 297",
+   "year": 297,
+   "center": [
+    40,
+    36
+   ],
+   "zoom": 5,
+   "pitch": 0,
+   "bearing": 0,
+   "view": "2d",
+   "skin": "campaign",
+   "layers": [
+    "territory",
+    "settlements",
+    "people",
+    "relief",
+    "rivers",
+    "labels",
+    "story_battles"
+   ],
+   "group": "포인트 18·19·20 · 발레리아누스에서 디오클레티아누스까지",
+   "note": "260년 발레리아누스가 사로잡힌 동방에서 297년 부제 갈레리우스가 사산조에게 패하고, 298년 이긴다.",
+   "core": true,
+   "panel": "none",
+   "hatchColors": "p20-person"
+  },
+  {
+   "id": "p1820-tetrarchy-293",
+   "title": "사분통치 1대 · AD 293~305",
+   "year": 300,
+   "to": 305,
+   "center": [
+    18,
+    44.2
+   ],
+   "zoom": 4.4,
+   "pitch": 0,
+   "bearing": 0,
+   "view": "2d",
+   "skin": "campaign",
+   "layers": [
+    "territory",
+    "settlements",
+    "people",
+    "relief",
+    "rivers",
+    "labels",
+    "story_battles"
+   ],
+   "group": "포인트 18·19·20 · 발레리아누스에서 디오클레티아누스까지",
+   "note": "293년 디오클레티아누스가 제국을 넷으로 나눈다. 서방은 막시미아누스와 콘스탄티우스, 동방은 디오클레티아누스와 갈레리우스가 맡는다.",
+   "core": true,
+   "hatchColors": "p20-person"
+  },
+  {
+   "id": "p1820-succession-306",
+   "title": "요크의 추대 · AD 306",
+   "year": 306,
+   "center": [
+    12,
+    47.5
+   ],
+   "zoom": 4.2,
+   "pitch": 0,
+   "bearing": 0,
+   "view": "2d",
+   "skin": "campaign",
+   "layers": [
+    "territory",
+    "settlements",
+    "people",
+    "relief",
+    "rivers",
+    "labels",
+    "story_battles"
+   ],
+   "group": "포인트 18·19·20 · 발레리아누스에서 디오클레티아누스까지",
+   "note": "305년 두 정제가 물러나 2대 사분통치가 서지만, 306년 콘스탄티우스가 요크에서 죽자 군대가 아들 콘스탄티누스를 황제로 세운다.",
+   "core": true,
+   "hatchColors": "p20-person"
   }
  ],
  "library": "https://roma-library.pages.dev",
  "source": "정본 entities.jsonl/links.jsonl → scripts/adapt.ts",
- "generated": "2026-11-17",
+ "generated": "2026-12-12",
  "counts": {
   "entities": 672,
   "links": 730,

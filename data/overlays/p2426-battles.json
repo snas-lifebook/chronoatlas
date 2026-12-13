@@ -1,0 +1,107 @@
+{
+ "type": "FeatureCollection",
+ "teaching": true,
+ "source": "포인트 24·25·26 사건 점(2026-12-12). 정본 chronology의 395·410·527·532와 본문 연도만 쓴다.",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "event:고트족의봉기395",
+    "name_ko": "고트족 봉기",
+    "year": 395,
+    "valid_from": 395,
+    "valid_to": 397,
+    "victor": "게르만",
+    "teaching": true,
+    "source": "395 고트족 부대가 반기를 들어 달마티아에서 콘스탄티노플 성벽 아래까지 이름(포인트 24). 좌표는 콘스탄티노플."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.98,
+     41.01
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "event:스틸리코처형",
+    "name_ko": "스틸리코 처형",
+    "year": 408,
+    "valid_from": 408,
+    "valid_to": 410,
+    "victor": "기타중립",
+    "teaching": true,
+    "source": "408 라벤나의 교회에서 처형(포인트 24). 좌표는 라벤나."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.2,
+     44.42
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "event:로마시함락",
+    "name_ko": "로마 시 함락",
+    "year": 410,
+    "valid_from": 410,
+    "valid_to": 412,
+    "victor": "게르만",
+    "teaching": true,
+    "source": "정본 event:로마시함락 410. 좌표는 로마."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     12.5,
+     41.9
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "work:로마법대전",
+    "name_ko": "로마법 대전 편찬 명령",
+    "year": 528,
+    "valid_from": 528,
+    "valid_to": 530,
+    "victor": "로마",
+    "teaching": true,
+    "source": "528 유스티니아누스가 위원 10명에게 편찬을 명함(포인트 25). 좌표는 콘스탄티노플."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.98,
+     41.01
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "event:니카의반란",
+    "name_ko": "니카의 반란",
+    "year": 532,
+    "valid_from": 532,
+    "valid_to": 534,
+    "victor": "기타중립",
+    "teaching": true,
+    "source": "532 경기장에서 시작된 대규모 폭동(포인트 25). 좌표는 콘스탄티노플."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.98,
+     41.01
+    ]
+   }
+  }
+ ]
+}

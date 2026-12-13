@@ -20,6 +20,8 @@
 | ne_10m_geography_regions_elevation_points.geojson | Natural Earth 10m (nvkelso/natural-earth-vector) | Public Domain | → layers/landmarks.geojson 고도점 132곳(이름난 봉우리 + 실측 고도, src=ne). Pleiades와 같은 레이어라 재배포된다 |
 | pleiades/places.csv, places_place_types.csv | Pleiades GIS package (isawnyu/pleiades-datasets, Bagnall·Talbert 외) | CC BY 3.0 — 크레딧 "Pleiades" 필수 | → layers/landmarks.geojson (물리 유형 32종, bbox) |
 | cliopatria.geojson.zip | Cliopatria — Seshat Global History Databank (정치체 폴리곤 3400BCE–2024CE) | CC BY 4.0 — 크레딧 "Cliopatria (Seshat)" 필수 | → layers/territory/<100년>.geojson (bbox·면적 3만km² 이상·팔레트 세력 매핑) |
+| itinere_roads.geojson | Itiner-e (de Soto·Pažout·Brughmans 외, Zenodo 10.5281/zenodo.17122148) | CC BY 4.0 — 크레딧 "Itiner-e" 필수 | → layers/roads.geojson (scripts/bake-roads.py, 가공: 경위도 변환·단순화·Hypothetical 제외) |
+| orbis_nodes_0514.csv, orbis_edges_0514.csv | ORBIS v2 (Stanford, Scheidel, purl.stanford.edu/mn425tz9757) | CC BY 3.0 — 크레딧 "ORBIS" 필수 | → layers/routes.geojson (scripts/bake-orbis.py, 바닷길·강길 직선 엣지) |
 | KlokanTech Noto Sans CJK glyphs | klokantech/klokantech-gl-fonts | OFL | → public/glyphs/ (라벨 사용 범위만) |
 | ETOPO_2022_v1_15s_*_surface.tif (data/external/dem/etopo) | NOAA NCEI ETOPO 2022 15초 표면 고도 | 자유 이용(공공), 인용 DOI 10.25921/fd45-gt74 | → public/datasets/rome/terrain/ z0~8 terrarium (bake-dem.py) |
 | Copernicus_DSM_COG_10_*_DEM.tif (data/external/dem/copernicus) | Copernicus DEM GLO-30 | 출처 표기 조건(CREDITS.md 문구) | → terrain-<id>/ z8~12 (bake-dem.py inset) |
