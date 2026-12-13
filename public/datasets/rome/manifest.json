@@ -148,7 +148,7 @@
     16.1305,
     41.3034
    ],
-   "zoom": 13.8,
+   "zoom": 13.4,
    "pitch": 0,
    "bearing": 0,
    "board": "cannae-216",
@@ -225,7 +225,7 @@
     4.4786,
     47.5455
    ],
-   "zoom": 13.7,
+   "zoom": 13.2,
    "pitch": 0,
    "bearing": 0,
    "view": "2d",
@@ -2152,13 +2152,10 @@
    "view": "2d",
    "skin": "campaign",
    "layers": [
-    "territory",
     "settlements",
-    "people",
     "relief",
     "rivers",
-    "labels",
-    "story_battles"
+    "labels"
    ],
    "group": "포인트 24·25·26 · 테오도시우스에서 유스티니아누스까지",
    "note": "경기장에서 시작된 반란. 황제는 벨리사리우스를 불러 경기장을 쳤고, 불탄 소피아 대성당은 다시 세워졌다.",
