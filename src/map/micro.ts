@@ -57,6 +57,9 @@ const TRAP_COLOR: any = ['match', ['get', 'trap_type'], 'cippi', '#8A3E3E', 'lil
 /** 「사건 자리」 표식. 로마의 암살 자리, 알렉산드리아 전쟁의 세 자리. 데이터 플래그가 말한다. */
 const MARK_FLAGS = ['assassination', 'fleet_fire', 'siege', 'caesar_swim'] as const;
 
+/** 라벨 위계. 1단=지역·지형 이름, 3단=보조 지물. 나머지는 2단(랜드마크). */
+const LABEL_TIER1 = ['plain', 'district', 'hill', 'island', 'lake', 'cape', 'river'];
+const LABEL_TIER3 = ['gate', 'camp', 'redoubt', 'gaul_camp', 'trap', 'ditch', 'harbor'];
 export function representativePoint(g: { type: string; coordinates: unknown } | undefined): [number, number] | null {
   if (!g) return null;
   if (g.type === 'Point') return g.coordinates as [number, number];
@@ -155,8 +158,13 @@ export function createMicro(map: maplibregl.Map, opts: {
       paint: { 'circle-radius': ['case', ['==', ['get', 'mark'], 'event'], 11, matchExpr(p => p.point?.radius, 6)], 'circle-color': ['case', ['==', ['get', 'mark'], 'event'], rome, matchExpr(p => p.point?.color, '#9C8C63')],
         'circle-stroke-color': '#fff', 'circle-stroke-width': ['case', ['==', ['get', 'mark'], 'event'], 3, 2], 'circle-opacity': 0.9 } }, before);
     map.addLayer({ id: 'micro-label', type: 'symbol', source: 'micro', filter: ['in', ['get', 'kind'], kinds(p => !!p.label)],
-      layout: { 'text-field': ['get', 'name_ko'], 'text-font': ['KlokanTech Noto Sans CJK Bold'], 'text-size': 13, 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.9, 'text-max-width': 9, 'text-optional': true, 'text-allow-overlap': false },
-      paint: { 'text-color': '#2B2721', 'text-halo-color': opts.halo(), 'text-halo-width': 2.2 } }, before);
+      // 3단 위계: 지역(자간 넓게·크게·옅게) > 랜드마크(굵게) > 보조(작게). symbol-sort-key가 낮을수록 먼저 자리를 잡아 충돌 때 위계 순으로 살아남는다.
+      layout: { 'text-field': ['get', 'name_ko'], 'text-font': ['KlokanTech Noto Sans CJK Bold'],
+        'text-size': ['case', ['in', ['get', 'kind'], ['literal', LABEL_TIER1]], 15, ['in', ['get', 'kind'], ['literal', LABEL_TIER3]], 11, 13],
+        'text-letter-spacing': ['case', ['in', ['get', 'kind'], ['literal', LABEL_TIER1]], 0.18, 0],
+        'symbol-sort-key': ['case', ['in', ['get', 'kind'], ['literal', LABEL_TIER1]], 2, ['in', ['get', 'kind'], ['literal', LABEL_TIER3]], 3, 1],
+        'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.9, 'text-max-width': 9, 'text-optional': true, 'text-allow-overlap': false },
+      paint: { 'text-color': ['case', ['in', ['get', 'kind'], ['literal', LABEL_TIER1]], '#5A4E38', '#2B2721'], 'text-halo-color': opts.halo(), 'text-halo-width': 2.2 } }, before);
   }
   function setBasemap(def: MicroMapDef | null) {
     if (map.getLayer('micro-basemap')) map.removeLayer('micro-basemap');

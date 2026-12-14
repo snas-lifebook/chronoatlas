@@ -81,8 +81,17 @@ export function createBattle(map: maplibregl.Map, opts: { palette: Record<string
     map.on('mouseenter', 'battle-body', () => (map.getCanvas().style.cursor = 'pointer'));
     map.on('mouseleave', 'battle-body', () => (map.getCanvas().style.cursor = ''));
   }
+  // 지도 라벨(micro-label)이 부대 이름표와 같은 이름이면 부대 쪽만 남긴다(알레시아 진영이 두 줄씩 찍혔다).
+  let microBase: unknown = null;
+  function dedupeMicroLabels(names: string[] | null) {
+    if (!map.getLayer('micro-label')) return;
+    if (microBase == null) microBase = map.getFilter('micro-label');
+    map.setFilter('micro-label', (names?.length ? ['all', microBase, ['!', ['in', ['get', 'name_ko'], ['literal', names]]]] : microBase) as any);
+    if (!names?.length) microBase = null;
+  }
   function render() {
     if (!board) {
+      dedupeMicroLabels(null);
       for (const id of ['battle-units', 'battle-arrows', 'battle-marks']) (map.getSource(id) as maplibregl.GeoJSONSource | undefined)?.setData(EMPTY as any);
       frame = null; return;
     }
@@ -91,6 +100,7 @@ export function createBattle(map: maplibregl.Map, opts: { palette: Record<string
     // 내전 말판의 진영은 정본 세력 팔레트에 없다(회색으로 나왔다). 카이사르파는 로마색, 폼페이우스파는 청색으로 구분한다.
     const palette = { '카이사르파': opts.palette['로마'] ?? '#A4243B', '폼페이우스파': '#2F5D8A', ...opts.palette };
     const g = battleGeoJSON(frame, palette, board.id, map.getZoom());
+    dedupeMicroLabels([...new Set(frame.units.map(u => u.label))]);
     (map.getSource('battle-units') as maplibregl.GeoJSONSource).setData(g.units as any);
     (map.getSource('battle-arrows') as maplibregl.GeoJSONSource).setData(g.arrows as any);
     (map.getSource('battle-marks') as maplibregl.GeoJSONSource).setData(g.marks as any);
