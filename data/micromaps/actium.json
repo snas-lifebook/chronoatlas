@@ -23,10 +23,10 @@
  },
  "hide": [
   "movements",
-  "people"
- ],
+  "people", "territory"],
  "basemap": null,
- "dem": null,
+ "demCoast": true,
+  "dem": { "dir": "terrain-actium", "minzoom": 8, "maxzoom": 12 },
  "landcover": null,
  "board": "actium-31",
  "features": [
@@ -175,7 +175,7 @@
    "side": "left",
    "num": 1,
    "title": "함선 수는 사료마다 다르다",
-   "body": "플루타르코스는 안토니우스가 애초 500척을 모았으나 노잡이가 모자라 일부를 불태우고 실제로는 그보다 적게 싸웠다고 적었다. 디오·벨레이우스의 수치도 서로 다르다. docs/ACTIUM.md 표 참고.",
+   "body": "플루타르코스는 안토니우스가 애초 500척을 모았으나 노잡이가 모자라 일부를 불태우고 실제로는 그보다 적게 싸웠다고 적었다. 디오·벨레이우스의 수치도 서로 다르다.",
    "cite": "플루타르코스 『안토니우스』 61·64; 카시우스 디오 50.23; 벨레이우스 파테르쿨루스 2.84",
    "links": [],
    "image": null

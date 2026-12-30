@@ -55,6 +55,12 @@ export function Callouts({ map, engine, root, ds, narrow = false, year = null, o
   const [size, setSize] = useState<[number, number]>([0, 0]);
   const [open, setOpen] = useState(() => scenePrefs.callouts);
   useEffect(() => { const on = () => setOpen(scenePrefs.callouts); addEventListener('ca-scene-prefs', on); return () => removeEventListener('ca-scene-prefs', on); }, []);
+  const [compact, setCompact] = useState<{ left: 0 | 1 | 2; right: 0 | 1 | 2 }>({ left: 0, right: 0 });
+  // 카드는 번호 1~3만 펼친다. 나머지는 제목 줄만 두고 누르면 펼친다(한 화면이 글로 덮이던 것).
+  const [flipped, setFlipped] = useState<Set<string>>(() => new Set());
+  useEffect(() => { setFlipped(new Set()); }, [which]);
+  const isOpen = (c: Callout) => (c.num <= 3) !== flipped.has(c.id);
+  const flip = (id: string) => { setCompact({ left: 0, right: 0 }); setFlipped(prev => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; }); };
   const [hudBox, setHud] = useState<{ side: 'left' | 'right'; bottom: number }>({ side: 'left', bottom: 0 });
   // 일반 모드에서 왼쪽·오른쪽에 앱 패널이 서 있다. 그 폭만큼 칸을 밀어 넣는다 —
   // River의 알레시아 화면에서 왼쪽 카드 넷이 탐색 패널 **밑에 깔려** 아예 안 보였다.
@@ -68,7 +74,6 @@ export function Callouts({ map, engine, root, ds, narrow = false, year = null, o
   };
   const [anchors, setAnchors] = useState<Record<string, { x: number; y: number }>>({});
   // 칸이 화면 아래로 넘치면 단계적으로 촘촘하게(1: 글자·여백 줄임, 2: 사진·링크 접음). 1600×900에서 알레시아 왼쪽 다섯·로마 왼쪽 셋이 잘렸다(QA 2026-09-17)
-  const [compact, setCompact] = useState<{ left: 0 | 1 | 2; right: 0 | 1 | 2 }>({ left: 0, right: 0 });
   useEffect(() => { setCompact({ left: 0, right: 0 }); }, [which]);
   const cardRef = useRef<Record<string, HTMLElement | null>>({});
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -249,7 +254,7 @@ export function Callouts({ map, engine, root, ds, narrow = false, year = null, o
           );
         })}
         {pins.map(p => (
-          <g key={`pin-${p.c.id}`} className="ca-leader">
+          <g key={`pin-${p.c.id}`} className="ca-leader ca-tap" onClick={() => flip(p.c.id)}>
             <circle cx={p.x} cy={p.y} r={11} className="ca-pin" />
             <text x={p.x} y={p.y + 4} className="ca-pin-num">{p.c.num}</text>
           </g>
@@ -261,8 +266,9 @@ export function Callouts({ map, engine, root, ds, narrow = false, year = null, o
         <div key={side} className={`ca-callout-col is-${side}${compact[side] ? ' is-compact' : ''}${compact[side] === 2 ? ' is-tight' : ''}`}
              style={{ width: CARD_W, [side]: inset[side], top, ...(floor != null ? { maxHeight: floor - top, overflowY: 'auto' as const, pointerEvents: 'auto' as const } : {}) }}>
           {cols[side].map(p => (
-            <article key={p.c.id} ref={el => { cardRef.current[p.c.id] = el; }} className="ca-card">
-              <h4><span className="ca-card-num">{p.c.num}</span>{p.c.title}</h4>
+            <article key={p.c.id} ref={el => { cardRef.current[p.c.id] = el; }} className={`ca-card${isOpen(p.c) ? '' : ' is-closed'}`}>
+              <h4><button type="button" aria-expanded={isOpen(p.c)} onClick={() => flip(p.c.id)}><span className="ca-card-num">{p.c.num}</span>{p.c.title}</button></h4>
+              {isOpen(p.c) && <>
               <p>{p.c.body}</p>
               {/* 사진은 **구운 것만** 인라인으로 띄운다. 런타임에 커먼즈를 부르면 레포
                   `AGENTS.md`의 「런타임 외부 호출 0」에 걸리고, 카피레프트는 구울 수 없다
@@ -289,6 +295,7 @@ export function Callouts({ map, engine, root, ds, narrow = false, year = null, o
                   ))}
                 </div>
               )}
+              </>}
             </article>
           ))}
         </div>
