@@ -198,7 +198,7 @@ export function loadPack(id: string): Promise<boolean> {
   const p = Promise.all(Object.entries(loaders).map(async ([path, load]) =>
       [path.replace(/^.*\/p\d+-([a-z0-9_-]+)\.json$/, '$1'), await load()] as const))
     .then(entries => { for (const [kind, json] of entries) mergePack(id, kind, json as Record<string, unknown> | undefined); return true; })
-    .catch(() => false);
+    .catch(() => { packDone.delete(id); return false; });   // 실패는 캐시하지 않는다: 다음에 다시 받는다
   packDone.set(id, p);
   return p;
 }

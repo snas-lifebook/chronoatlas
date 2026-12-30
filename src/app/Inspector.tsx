@@ -14,14 +14,15 @@ import { renderCard } from '../export/card';
 import { Profile } from './Profile';
 import { download } from '../export/png';
 
-const KIND: Record<string, string> = { person: '인물', place: '장소', event: '사건', group: '집단', institution: '제도', faction: '파벌', office: '관직', work: '저작', period: '시대', landmark: '지형지물' };
+const KIND: Record<string, string> = { person: '인물', place: '장소', event: '사건', group: '집단', institution: '제도', faction: '파벌', office: '관직', work: '저작', period: '시대', landmark: '지형지물', city: '도시', battle: '전투' };
 const SRC_LABEL: Record<string, string> = { point: '포인트', gibbon: '기번', wikidata: 'Wikidata', dprr: 'DPRR', manual: '수기' };
 // 원시 키 노출 금지(P15): 알려진 속성만 한글 라벨로. 나머지는 안 보인다.
 const ATTR_LABEL: Record<string, string> = { role: '역할', region: '지역', type: '유형', reign: '재위', period: '시대', origin: '출신', relation: '관계', title: '직함', location: '위치', status: '지위',
   modern: '오늘의', participants: '참가자', founder: '창설자', age: '나이', original: '원어', parent: '상위', place_kind: '종류', duration: '기간', empire: '제국', language: '언어', leader: '지도자', country: '나라',
   achievement: '업적', population: '인구', importance: '중요도', author: '저자', creator: '창시자', office: '관직', faction: '파벌', dynasty: '왕조' };
 const ROLE_KO: Record<string, string> = { general: '장군', emperor: '황제', king: '왕', empress: '황후', consul: '집정관', prince: '왕자', princess: '공주', noblewoman: '귀족 여성', nobleman: '귀족', historian: '역사가', governor: '총독', prefect: '장관', praetorian_prefect: '근위대장', 'prefect of the Praetorian Guard': '근위대장', wife: '아내', commander: '지휘관', concubine: '후궁', politician: '정치가', eunuch: '환관', eunuch_general: '환관 장군', bishop: '주교', senator: '원로원 의원', censor: '감찰관', 'Roman officer': '로마 장교', 'Roman senator': '로마 원로원 의원', 'Byzantine emperor': '비잔티움 황제', 'Egypt pharaoh': '이집트 파라오', 'young child': '어린아이', author: '저술가', socialite: '사교계 인물' };
-const attrVal = (k: string, v: unknown) => k === 'role' ? String(v).split(',').map(t => ROLE_KO[t.trim()] ?? t.trim()).join(', ') : String(v);
+const TYPE_KO: Record<string, string> = { 'ethnic group': '민족', religion: '종교', 'religious group': '종교 집단', sports_faction: '경기장 당파', empire: '제국', 'religious sect': '종파', 'priest class': '사제 계급', 'barbarian kingdom': '이민족 왕국', 'political faction': '정치 파벌', 'maritime republic': '해양 공화국', 'empire name': '제국 이름', 'military unit': '부대', 'Islamic empire': '이슬람 제국', 'military force': '군대', institution: '제도', 'religious and political movement': '종교·정치 운동', territory: '영토', 'historical period': '시대', region: '지역', city: '도시', civilization: '문명', river: '강', sea: '바다', strait: '해협', church: '교회', gate: '성문', building: '건물', place: '장소', body_of_water: '수역', 'religious site': '종교 유적', language: '언어' };
+const attrVal = (k: string, v: unknown) => k === 'role' ? String(v).split(',').map(t => ROLE_KO[t.trim()] ?? t.trim()).join(', ') : k === 'type' ? TYPE_KO[String(v)] ?? String(v) : String(v);
 const GROUP_ORDER = ['hostile', 'ally', 'rule', 'lineage', 'member', 'act', 'locate', 'make', 'other'];
 export const fmtYear = (y: number) => (y < 0 ? `BC ${-y}` : `AD ${y}`);
 const pad = (n: number) => String(n).padStart(2, '0');

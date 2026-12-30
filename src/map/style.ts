@@ -45,6 +45,16 @@ export const SKINS: { id: Skin; label: string }[] = [{ id: 'light', label: '중�
  *    AA에 못 미친다. 위계는 크기·굵기로 낸다(투명도는 금지 — shell.css .shell-tool .sub 주석). */
 export const chromeTone = (skin: Skin): Record<'--map-ink' | '--map-halo', string> =>
   ({ '--map-ink': MAP[skin].label, '--map-halo': MAP[skin].halo });
+/** 화면 가로가 `center`를 지도 범위(bbox) 안에 둘 수 없을 만큼 넓으면 그만큼만 줌을 올린다. 안 그러면 maxBounds가 중심을 옆으로 민다.
+ *  세로가 긴 창(휴대폰)에서는 돌리거나 눕힌 만큼 모서리가 범위 밖으로 나가므로 그만큼도 올린다. 올리는 폭은 1단까지. 눕힘(pitch)은 건드리지 않는다: 주소·장면이 정한 입체감을 지킨다. */
+export function honorZoom(center: [number, number], zoom: number, bbox: readonly number[] | undefined, width: number, height = 0, bearing = 0): number {
+  if (!bbox || !(width > 0)) return zoom;
+  const room = Math.min(center[0] - bbox[0], bbox[2] - center[0]);
+  const mercY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / (2 * Math.PI), b = (Math.abs(bearing) * Math.PI) / 180;
+  const forLon = room > 0 ? Math.log2(((width * Math.cos(b) + height * Math.sin(b)) * 360) / (1024 * room)) : 0;
+  const forLat = height > 0 ? Math.log2(((height * Math.cos(b) + width * Math.sin(b))) / (512 * (mercY(bbox[3]) - mercY(bbox[1])))) : 0;
+  return Math.max(zoom, Math.min(zoom + 1, Math.max(forLon, forLat)));
+}
 export const DEPTHS = [0, 200, 1000, 2000, 3000, 4000, 5000];
 const FONT = { regular: ['KlokanTech Noto Sans CJK Regular'], bold: ['KlokanTech Noto Sans CJK Bold'] }; // ponytail: Pretendard 글리프로 교체 예정(fetch-external 참고)
 

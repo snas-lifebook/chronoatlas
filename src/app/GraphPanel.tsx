@@ -31,14 +31,13 @@ export function localGraph(g: Graph, sel: string, year: number, hops: 1 | 2): { 
 export function GraphPanel({ graph, sel, year, onSelect, onHover }: { graph: Graph; sel: string; year: number; onSelect: (id: string) => void; onHover: (id: string | null) => void }) {
   const [hops, setHops] = useState<1 | 2>(1);
   const ref = useRef<HTMLCanvasElement>(null);
-  const [count, setCount] = useState(0);
-  const [open, setOpen] = useState(true);
+  const count = localGraph(graph, sel, year, hops).nodes.length - 1;   // 접혀 있어도 수는 보인다
+  const [open, setOpen] = useState(() => innerHeight >= 860);   // 낮은 화면에선 접어 둔다(인스펙터가 눌린다)
 
   useEffect(() => {
     const canvas = ref.current; if (!canvas || !open) return;
     const ctx = canvas.getContext('2d')!;
     const { nodes: ns, edges: es } = localGraph(graph, sel, year, hops);
-    setCount(ns.length - 1);
     // 숨긴 채 마운트되면 clientWidth가 0 — 크기가 생기면 다시 잡는다(setSize)
     let W = canvas.clientWidth || 328, H = canvas.clientHeight || 200; const dpr = devicePixelRatio || 1;
     const setSize = () => { W = canvas.clientWidth || W; H = canvas.clientHeight || H; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); alpha = Math.max(alpha, 0.3); };
@@ -75,15 +74,24 @@ export function GraphPanel({ graph, sel, year, onSelect, onHover }: { graph: Gra
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
       }
       ctx.setLineDash([]); ctx.font = '11px ' + (css.fontFamily || 'sans-serif'); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-      for (let i = 0; i < nodes.length; i++) {
-        const n = nodes[i]; const r = n.hop === 0 ? 7 : n.hop === 1 ? 4.5 : 3; const dim = hover >= 0 && !near.has(i);
-        ctx.globalAlpha = dim ? 0.25 : 1;
-        ctx.fillStyle = n.hop === 2 ? col.muted : col.text; ctx.beginPath(); ctx.arc(n.x, n.y, r + (i === hover ? 1.5 : 0), 0, 2 * Math.PI); ctx.fill();
+      // 점을 먼저 그리고, 라벨은 고른 것·가리킨 것·1홉 순으로 자리를 잡아 겹치는 것은 뺀다(점에 올리면 이름이 뜬다)
+      const rad = (n: N) => (n.hop === 0 ? 7 : n.hop === 1 ? 4.5 : 3);
+      const dimmed = (i: number) => hover >= 0 && !near.has(i);
+      nodes.forEach((n, i) => {
+        ctx.globalAlpha = dimmed(i) ? 0.25 : 1;
+        ctx.fillStyle = n.hop === 2 ? col.muted : col.text; ctx.beginPath(); ctx.arc(n.x, n.y, rad(n) + (i === hover ? 1.5 : 0), 0, 2 * Math.PI); ctx.fill();
         ctx.strokeStyle = col.bg; ctx.lineWidth = 1.5; ctx.stroke();
-        if (n.hop < 2 || i === hover || near.has(i) || nodes.length <= 24) {
-          ctx.fillStyle = col.bg; ctx.globalAlpha = dim ? 0.2 : 0.75; const w = ctx.measureText(n.name).width; ctx.fillRect(n.x - w / 2 - 2, n.y + r + 2, w + 4, 13);
-          ctx.globalAlpha = dim ? 0.25 : 1; ctx.fillStyle = n.hop === 2 ? col.muted : col.text; ctx.fillText(n.name, n.x, n.y + r + 3);
-        }
+      });
+      const rank = (i: number) => (i === hover ? -2 : nodes[i].hop === 0 ? -1 : near.has(i) ? 0 : nodes[i].hop);
+      const boxes: number[][] = [];
+      for (const i of nodes.map((_, k) => k).sort((a, b) => rank(a) - rank(b))) {
+        const n = nodes[i]; if (n.hop === 2 && !near.has(i) && nodes.length > 24) continue;
+        const w = ctx.measureText(n.name).width, x = Math.min(W - w / 2 - 2, Math.max(w / 2 + 2, n.x)), y = Math.min(H - 13, n.y + rad(n) + 2);
+        const box = [x - w / 2 - 2, y, x + w / 2 + 2, y + 13];
+        if (rank(i) >= 0 && boxes.some(o => box[0] < o[2] && box[2] > o[0] && box[1] < o[3] && box[3] > o[1])) continue;
+        boxes.push(box);
+        ctx.fillStyle = col.bg; ctx.globalAlpha = dimmed(i) ? 0.2 : 0.75; ctx.fillRect(box[0], y, w + 4, 13);
+        ctx.globalAlpha = dimmed(i) ? 0.25 : 1; ctx.fillStyle = n.hop === 2 ? col.muted : col.text; ctx.fillText(n.name, x, y + 1);
       }
       ctx.globalAlpha = 1;
     };

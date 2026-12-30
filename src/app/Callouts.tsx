@@ -59,6 +59,13 @@ export function Callouts({ map, engine, root, ds, narrow = false, year = null, o
   // 일반 모드에서 왼쪽·오른쪽에 앱 패널이 서 있다. 그 폭만큼 칸을 밀어 넣는다 —
   // River의 알레시아 화면에서 왼쪽 카드 넷이 탐색 패널 **밑에 깔려** 아예 안 보였다.
   const [inset, setInset] = useState<{ left: number; right: number }>({ left: 10, right: 10 });
+  // 전투 재생 바가 선 쪽의 카드 칸은 그 위에서 끝난다(카드가 바 밑에 깔렸다).
+  const barTop = (side: 'left' | 'right') => {
+    const r = document.querySelector('.shell-board')?.getBoundingClientRect(), base = hostRef.current?.getBoundingClientRect();
+    if (!r || !base || r.width < 1) return null;
+    const x = side === 'left' ? base.left + inset.left : base.right - inset.right - CARD_W;
+    return r.left < x + CARD_W && r.right > x ? r.top - base.top - 8 : null;
+  };
   const [anchors, setAnchors] = useState<Record<string, { x: number; y: number }>>({});
   // 칸이 화면 아래로 넘치면 단계적으로 촘촘하게(1: 글자·여백 줄임, 2: 사진·링크 접음). 1600×900에서 알레시아 왼쪽 다섯·로마 왼쪽 셋이 잘렸다(QA 2026-09-17)
   const [compact, setCompact] = useState<{ left: 0 | 1 | 2; right: 0 | 1 | 2 }>({ left: 0, right: 0 });
@@ -102,7 +109,11 @@ export function Callouts({ map, engine, root, ds, narrow = false, year = null, o
     };
     sync();
     map.on('move', sync); map.on('zoom', sync); map.on('resize', sync);
-    return () => { map.off('move', sync); map.off('zoom', sync); map.off('resize', sync); };
+    // 탐색 패널이 늦게 열리거나 재생 바 높이가 페이즈마다 바뀌어도 따라간다(지도는 안 움직이므로)
+    const left = document.querySelector('.shell-left');
+    const ro = new ResizeObserver(sync), mo = new MutationObserver(() => { if (left) for (const el of left.children) ro.observe(el); sync(); });
+    if (left) { mo.observe(left, { childList: true, subtree: true }); for (const el of left.children) ro.observe(el); }
+    return () => { map.off('move', sync); map.off('zoom', sync); map.off('resize', sync); ro.disconnect(); mo.disconnect(); };
   }, [map, resolved, which]);
 
   // 미시 지도에 들어왔음을 문서 루트에 적는다. 발표 HUD가 그걸 보고 **본문을 접는다** —
@@ -144,6 +155,7 @@ export function Callouts({ map, engine, root, ds, narrow = false, year = null, o
       const r = el.getBoundingClientRect();
       const c0 = resolved.find(c => c.id === id);
       const side: 'left' | 'right' = !c0 ? 'left' : (squeezeRef.current ? 'right' : (sidesRef.current.get(id) ?? c0.side));
+      if (r.top + 24 > el.parentElement!.getBoundingClientRect().bottom) continue;   // 잘려 안 보이는 카드에는 선을 안 긋는다
       next[id] = {
         x: (side === 'left' ? r.right : r.left) - base.left,
         y: r.top - base.top + Math.min(24, r.height / 2),
@@ -153,7 +165,7 @@ export function Callouts({ map, engine, root, ds, narrow = false, year = null, o
     for (const side of ['left', 'right'] as const) {
       const col = host.querySelector(`.ca-callout-col.is-${side}`) as HTMLElement | null; if (!col) continue;
       const last = col.lastElementChild as HTMLElement | null; if (!last) continue;
-      if (last.getBoundingClientRect().bottom > base.bottom - 8 && compact[side] < 2) setCompact(c => ({ ...c, [side]: Math.min(2, c[side] + 1) as 0 | 1 | 2 }));
+      if (last.getBoundingClientRect().bottom > col.getBoundingClientRect().bottom + 1 && compact[side] < 2) setCompact(c => ({ ...c, [side]: Math.min(2, c[side] + 1) as 0 | 1 | 2 }));
     }
     setAnchors(prev => {
       const same = Object.keys(next).length === Object.keys(prev).length
@@ -224,11 +236,11 @@ export function Callouts({ map, engine, root, ds, narrow = false, year = null, o
         {pins.map(p => {
           const a = anchors[p.c.id];
           if (!a) return null;
-          // 꺾임 한 번. 곧은 대각선은 지도 위를 길게 가로질러 지형을 덮는다.
-          const mid = sideOf(p.c) === 'left' ? a.x + (p.x - a.x) * 0.35 : a.x - (a.x - p.x) * 0.35;
+          // 핀에서 수평으로 칸 앞 공통 x까지, 거기서 카드로. 핀과 카드가 둘 다 y 순이라 선이 서로 안 엇갈린다.
+          const mid = sideOf(p.c) === 'left' ? a.x + 28 : a.x - 28;
           return (
             <g key={p.c.id} className="ca-leader">
-              <path d={`M ${a.x} ${a.y} L ${mid} ${a.y} L ${p.x} ${p.y}`} />
+              <path d={`M ${a.x} ${a.y} L ${mid} ${p.y} L ${p.x} ${p.y}`} />
             </g>
           );
         })}
@@ -239,10 +251,11 @@ export function Callouts({ map, engine, root, ds, narrow = false, year = null, o
           </g>
         ))}
       </svg>
-      {(['left', 'right'] as const).filter(side => cols[side].length).map(side => (
+      {(['left', 'right'] as const).filter(side => cols[side].length).map(side => {
+        const top = side === hudBox.side ? Math.max(H * 0.05, hudBox.bottom + 12) : H * 0.05, floor = barTop(side);
+        return (
         <div key={side} className={`ca-callout-col is-${side}${compact[side] ? ' is-compact' : ''}${compact[side] === 2 ? ' is-tight' : ''}`}
-             style={{ width: CARD_W, [side]: inset[side],
-                      top: side === hudBox.side ? Math.max(H * 0.05, hudBox.bottom + 12) : H * 0.05 }}>
+             style={{ width: CARD_W, [side]: inset[side], top, ...(floor != null ? { maxHeight: floor - top, overflowY: 'auto' as const, pointerEvents: 'auto' as const } : {}) }}>
           {cols[side].map(p => (
             <article key={p.c.id} ref={el => { cardRef.current[p.c.id] = el; }} className="ca-card">
               <h4><span className="ca-card-num">{p.c.num}</span>{p.c.title}</h4>
@@ -275,7 +288,8 @@ export function Callouts({ map, engine, root, ds, narrow = false, year = null, o
             </article>
           ))}
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

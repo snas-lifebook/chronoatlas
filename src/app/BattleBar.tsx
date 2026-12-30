@@ -7,7 +7,7 @@ import type { Engine } from '../map/engine';
 import type { Store } from '../state';
 import type { BoardData, BoardQuote, Frame } from '../board';
 
-export function BattleBar({ engine, store, board, shift }: { engine: Engine; store: Store; board: BoardData; shift: boolean }) {
+export function BattleBar({ engine, store, board }: { engine: Engine; store: Store; board: BoardData }) {
   const [t, setT] = useState(0); const [frame, setFrame] = useState<Frame | null>(null);
   const [playing, setPlaying] = useState(false); const [quote, setQuote] = useState<BoardQuote | null>(null);
   useEffect(() => {
@@ -25,7 +25,7 @@ export function BattleBar({ engine, store, board, shift }: { engine: Engine; sto
   return (
     <>
       {quote && <div className="bt-quote" role="status"><p>{quote.text}</p><footer>{quote.who} · {quote.cite}</footer></div>}
-      <Card padding={3} elevation="low" className={`shell-board${shift ? ' is-shift' : ''}`}>
+      <Card padding={3} elevation="low" className="shell-board">
         <div className="bd-title">{board.title}</div>
         <div className="bt-controls">
           <Button label={playing ? '정지' : end ? '처음부터' : '재생'} size="sm" onClick={() => (playing ? b.pause() : b.play())} />
