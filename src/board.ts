@@ -224,7 +224,7 @@ type FC = { type: 'FeatureCollection'; features: { type: 'Feature'; id?: string;
 /** 군기 깃발에 적는 병력. 1000 미만은 그대로, 이상은 천 단위(소수 한 자리). */
 export const strengthLabel = (n: number) => n < 1000 ? String(n) : `${+(n / 1000).toFixed(1)}천`;
 /** 프레임 → 소스 셋. units: 몸통·앞띠(면)+이름표(점) · arrows: 선+화살촉(점) · marks: 교전(점). */
-export function battleGeoJSON(frame: Frame, palette: Record<string, string>, boardId: string, zoom = 12, minPx = 26): { units: FC; arrows: FC; marks: FC } {
+export function battleGeoJSON(frame: Frame, palette: Record<string, string>, boardId: string, zoom = 12, minPx = 28): { units: FC; arrows: FC; marks: FC } {
   const color = (actor: string) => palette[actor] ?? FALLBACK_COLOR;
   const units: FC = { type: 'FeatureCollection', features: [] };
   for (const u of frame.units) {

@@ -1,6 +1,6 @@
 // src/app/MobileSheet.tsx: 620px 이하 읽기 모드(OVERHAUL §3.8, R50, DESIGN §4). 설명·콜아웃·객체·재생을 한 시트에 탭으로.
 // 편집 UI 없음. 좁은 화면에서 탐색 카드·인스펙터·툴바·타임라인을 App과 CSS가 숨기고 이 시트가 그 자리를 맡는다.
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button, Text } from '@astryxdesign/core';
 import type { Scene } from '../state';
 import type { ResolvedCallout } from '../map/micro';
@@ -10,8 +10,8 @@ import type { Engine } from '../map/engine';
 type Tab = '설명' | '콜아웃' | '객체' | '재생';
 type Brief = { note?: string; event_ko?: string; look_for?: string } | null;
 
-export function MobileSheet({ scene, brief, callouts, selNode, board, engine, focus, onPick }:
-  { scene: Scene | null; brief: Brief; callouts: ResolvedCallout[]; selNode: ReactNode; board: BoardData | null; engine: Engine | null; focus: string | null; onPick: (id: string) => void }) {
+export function MobileSheet({ scene, brief, callouts, selNode, board, engine, focus, onPick, sel }:
+  { scene: Scene | null; brief: Brief; callouts: ResolvedCallout[]; selNode: ReactNode; board: BoardData | null; engine: Engine | null; focus: string | null; onPick: (id: string) => void; sel: string | null }) {
   const [snap, setSnap] = useState<'peek' | 'half' | 'full'>('peek');
   const [tab, setTab] = useState<Tab>('설명');
   const [, setTick] = useState(0);                          // 재생 프레임마다 캡션을 다시 읽는다
@@ -24,8 +24,13 @@ export function MobileSheet({ scene, brief, callouts, selNode, board, engine, fo
   }, [engine]);
   // 핀을 누르면 콜아웃 탭으로 와서 그 항목이 보이게 한다
   useEffect(() => { if (!focus) return; setTab('콜아웃'); setSnap(s => (s === 'peek' ? 'half' : s)); setTimeout(() => document.getElementById(`ms-${focus}`)?.scrollIntoView({ block: 'nearest' }), 50); }, [focus]);
-  // 객체를 고르면 객체 탭이 열린다. 지도의 점을 눌렀는데 아무 일도 안 일어나면 안 된다
-  useEffect(() => { if (selNode) { setTab('객체'); setSnap(s => (s === 'peek' ? 'half' : s)); } }, [!!selNode]);
+  // 객체를 고르면 객체 탭이 열린다. 장면이 스스로 고른 주인공으로는 열지 않는다(첫 화면을 덮었다)
+  // 같은 장면에서 sel이 바뀌면 사람이 고른 것. 첫 화면은 장면 없이 온 ?sel= 링크만 연다
+  const prev = useRef<{ scene: string | null; sel: string | null } | null>(null);
+  useEffect(() => {
+    const p = prev.current, id = scene?.id ?? null; prev.current = { scene: id, sel };
+    if (sel && (p ? p.scene === id && p.sel !== sel : !id)) { setTab('객체'); setSnap(s => (s === 'peek' ? 'half' : s)); }
+  }, [sel, scene?.id]);
   const frame = b?.frame() ?? null, ti = b ? Math.floor(b.t()) : 0;
   return (
     <section className={`mobile-sheet is-${snap}`} aria-label="읽기 시트">

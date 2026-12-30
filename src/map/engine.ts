@@ -1,7 +1,7 @@
 // 지도 엔진 (TASKS 1.3·1.8): MapLibre + 데이터 레이어 + 토큰. store만 구독한다 — React 크롬과는 store로만 이야기한다.
 import * as maplibregl from 'maplibre-gl';
 import { type Dataset, dateWindow, MARCH_MAX_YEARS, OPEN_PAST, routeGeometry } from '../schema';
-import { buildStyle, DEPTHS, MAP, type Skin, ELEV_RAMP, isImagery } from './style';
+import { buildStyle, honorZoom, DEPTHS, MAP, type Skin, ELEV_RAMP, isImagery } from './style';
 import { rememberPitch3d, roundCam, type Store, type Scene, type State } from '../state';
 import type { Neighbor } from '../graph/data';
 import { ARM_KO, FALLBACK_COLOR, type BoardData } from '../board';
@@ -280,8 +280,15 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
   const halo = () => MAP[activeSkin].halo as string;
   // 카메라는 상태에서 온다. main.tsx가 URL·장면을 이미 상태에 접어 넣은 뒤 엔진을 만든다.
   const bb = d.manifest.bbox;
-  const bootZoom = fitZoom(s0.zoom ?? d.manifest.zoom, container.clientWidth);
-  const map = new maplibregl.Map({ container, style, center: s0.center ?? d.manifest.center, zoom: bootZoom, minZoom: 3, maxZoom: s0.board ? BOARD_MAX_ZOOM : MAP_MAX_ZOOM,
+  /** 상태·장면 카메라를 창에 맞춘다: 좁으면 줌을 깎고, 넓어서 maxBounds가 중심을 밀어낼 만큼이면 올린다(공유 링크 중심 존중). */
+  const camZoom = (center: [number, number], zoom: number, bearing = 0) => {
+    const z = fitZoom(zoom, container.clientWidth);   // 좁은 화면 보정
+    return honorZoom(center, z, bb, container.clientWidth, container.clientHeight, bearing);
+  };
+  const bootCenter = s0.center ?? d.manifest.center;
+  // 주소의 z는 이미 본 화면 그대로다. 넓은 화면에서 또 깎으면 새로고침마다 줌이 흘러내린다
+  const bootZoom = container.clientWidth >= 700 && new URLSearchParams(location.search).has('z') ? honorZoom(bootCenter, s0.zoom!, bb, container.clientWidth, container.clientHeight, s0.view === '2d' ? 0 : (s0.bearing ?? 0)) : camZoom(bootCenter, s0.zoom ?? d.manifest.zoom, s0.view === '2d' ? 0 : (s0.bearing ?? 0));
+  const map = new maplibregl.Map({ container, style, center: bootCenter, zoom: bootZoom, minZoom: 3, maxZoom: s0.board ? BOARD_MAX_ZOOM : MAP_MAX_ZOOM,
     pitch: s0.view === '2d' ? 0 : (s0.pitch ?? 50), bearing: s0.view === '2d' ? 0 : (s0.bearing ?? 0),
     maxBounds: bb ? [[bb[0], bb[1]], [bb[2], bb[3]]] : undefined, // 베이스맵 밖이 안 보이게 — P13
     attributionControl: false, canvasContextAttributes: { preserveDrawingBuffer: true } }); // 내보내기(3.1)가 캔버스를 읽는다
@@ -470,7 +477,12 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
   map.on('zoom', syncTerrain);
   /** 미시지도에 들어와 있는 동안 음영을 양피지 톤(따뜻한 갈색 그림자·미색 하이라이트)으로 쓴다(v2, 2026-12-13). 어두운·위성 스킨은 그대로. */
   let microTint = false;
-  function hillshadeTo(src: string, before?: string) {
+  function hillshadeTo(dem: string, before?: string) {
+    // 지형(setTerrain)과 같은 소스를 음영이 쓰면 MapLibre가 경고하고 품질이 떨어진다. 같은 타일의 사본을 하나 더 둔다.
+    const src = `${dem}-shade`;
+    // 지형 소스를 갈아 낄 때 음영을 다시 얹는데, 이미 있는 미시지도·말판 층보다 위로 가면 부대가 흐려진다(장면을 옮겨 들어올 때 실측).
+    before = ['micro-basemap', 'micro-fill', 'battle-arrow'].find(id => map.getLayer(id)) ?? before;
+    if (!map.getSource(src)) map.addSource(src, map.getStyle().sources[dem]);
     // 고도색(color-relief)은 음영 밑. 모든 스킨에서 옅게(0.15) — 「확대하면 빈 화면」의 대륙 쪽 처방(OVERHAUL §3.6b ①)
     // 위성 스킨은 이미지가 이미 색을 가지므로 고도색을 안 얹고, 음영도 옅게(0.3, 먹색 그림자)만 남긴다(OVERHAUL-III III-1).
     if (map.getLayer('elev-tint')) map.removeLayer('elev-tint');
@@ -494,8 +506,11 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
 
   // ── 미시지도 (OVERHAUL §3.1, R47): 레지스트리 하나. 어느 지도든 같은 층으로 그린다(map/micro.ts) ──────
   const microFns = new Set<(def: MicroMapDef | null) => void>();
-  const micro = createMicro(map, { root, ds, palette: Object.fromEntries(d.actors.map(a => [a.id, a.color])), halo,
-    before: () => map.getLayer('label-marine') ? 'label-marine' : undefined,
+  const micro = createMicro(map, { root, ds, skipNames: def => new Set(d.settlements.features.filter(f => {
+      const c = (f.geometry as { coordinates: [number, number] }).coordinates;
+      return Math.abs(c[0] - def.home.at[0]) <= def.home.span && Math.abs(c[1] - def.home.at[1]) <= def.home.span;
+    }).map(f => String(f.properties.name_ko))), palette: Object.fromEntries(d.actors.map(a => [a.id, a.color])), halo,
+    before: () => ['battle-arrow', 'label-marine'].find(id => map.getLayer(id)),
     onEnter: def => {
       microTint = true;
       hideContinental(true, def.hide);
@@ -551,6 +566,23 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
   }
   let landcoverLayer: string | null = null;
   let battle: BattleCtl | null = null;
+  // ── 말판 카메라: 장면마다 손보정하지 않고 부대 범위를 덮이지 않은 화면에 맞춘다 ──
+  // 패널·설명 카드는 지연 청크라 늦게 선다. 그래서 몇 번 다시 맞추되, 사람이 지도를 만지면 그만둔다.
+  let framing: number[] = [];
+  const stopFraming = () => { framing.forEach(clearTimeout); framing = []; };
+  for (const ev of ['pointerdown', 'wheel', 'keydown']) container.addEventListener(ev, stopFraming, { passive: true });
+  function frameBoard(id: string) {
+    stopFraming();
+    framing = [80, 900, 2200].map(ms => window.setTimeout(() => {
+      if (battle?.board()?.id !== id) return;
+      const flat = store.get().view === '2d', bearing = flat ? 0 : battle.board()!.bearing ?? 0;   // 범위 계산과 실제로 돌리는 각도가 같아야 잘리지 않는다
+      const cam = battle.camera(bearing); if (!cam?.center || cam.zoom == null) return;
+      map.easeTo({ center: cam.center, zoom: cam.zoom, bearing, pitch: flat ? 0 : Math.min(store.get().pitch ?? map.getPitch(), 40), duration: dur(600), essential: true });
+    }, ms));
+  }
+  /** 카메라가 프리셋 그대로인가. 공유 링크의 c·z가 다르면 그 화면을 존중한다. */
+  const isPreset = (s: State, b: BoardData) => [scenes.find(x => x.id === s.scene && x.board === b.id), b].some(p =>
+    !!p?.center && !!s.center && Math.abs(p.center[0] - s.center[0]) < 1e-3 && Math.abs(p.center[1] - s.center[1]) < 1e-3 && Math.abs((p.zoom ?? 11) - (s.zoom ?? -1)) < 0.02);
   const battleFns = new Set<(b: BattleCtl) => void>();
   let microWanted: string | null = null;
   /** 미시 축척에서 대륙 축척의 것들을 끈다. 이동 경로는 지중해를 가로지르는 선 몇 개일 뿐이고, 폴리티 이름표는
@@ -967,12 +999,13 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
     map.addLayer({ id: 'admin-line', type: 'line', source: 'admin_regions', minzoom: 5.5, paint: { 'line-color': '#4b3f8c', 'line-width': 1.5, 'line-dasharray': [3, 2], 'line-opacity': ['case', ['==', ['get', 'confidence'], 'low'], 0.45, 0.9] as any } }, before);
     // 묶음 사선(R59, `<묶음>-hatch`): 삼두 분할·알렉산드리아의 기증·황제/원로원 속주. 속주(admin_regions)와 폴리티(territory) 두 소스에
     // 같은 규칙으로 얹는다. 기하를 새로 만들지 않고 이름만 가리키는 것은 client-hatch와 같다. 채움 무늬·필터는 apply()의 syncPackHatch가 해마다.
+    const under = map.getLayer('ocean-mask') ? 'ocean-mask' : before;   // 사선이 바다(마르마라)까지 덮지 않게 바다 마스크 밑에, 도시 축척에서는 끈다
     for (const [id, src] of [['pack-hatch-admin', 'admin_regions'], ['pack-hatch-terr', 'territory']] as const) {
-      map.addLayer({ id: id.replace('hatch', 'tint'), type: 'fill', source: src, filter: ['in', ['get', 'name'], ['literal', []]] as any,
-        paint: { 'fill-color': '#333', 'fill-opacity': 0 } } as any, before);   // 사람 색 모드에서만 칠한다(syncPackHatch)
-      map.addLayer({ id, type: 'fill', source: src, filter: ['in', ['get', 'name'], ['literal', []]] as any,
-        paint: { 'fill-pattern': 'hatch-client', 'fill-opacity': 0.95 } } as any, before);
-      map.addLayer({ id: `${id}-edge`, type: 'line', source: src, filter: ['in', ['get', 'name'], ['literal', []]] as any,
+      map.addLayer({ id: id.replace('hatch', 'tint'), type: 'fill', source: src, maxzoom: 9, filter: ['in', ['get', 'name'], ['literal', []]] as any,
+        paint: { 'fill-color': '#333', 'fill-opacity': 0 } } as any, under);   // 사람 색 모드에서만 칠한다(syncPackHatch)
+      map.addLayer({ id, type: 'fill', source: src, maxzoom: 9, filter: ['in', ['get', 'name'], ['literal', []]] as any,
+        paint: { 'fill-pattern': 'hatch-client', 'fill-opacity': 0.95 } } as any, under);
+      map.addLayer({ id: `${id}-edge`, type: 'line', source: src, maxzoom: 9, filter: ['in', ['get', 'name'], ['literal', []]] as any,
         paint: { 'line-color': '#333', 'line-width': 1.4, 'line-opacity': 0.8 } as any }, before);
     }
     map.addSource('pack-hatch-lbl', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } as any });
@@ -1302,10 +1335,18 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
     if (!tb) return;
     const b = Math.max(tb.from, Math.min(tb.to - tb.bucket, Math.floor((year - tb.from) / tb.bucket) * tb.bucket + tb.from));
     if (b === curBucket) return; curBucket = b;
-    if (!bucketCache.has(b)) bucketCache.set(b, fetch(`${root}datasets/${ds}/layers/territory/${b}.geojson`).then(r => r.ok ? r.json() : { type: 'FeatureCollection', features: [] }));
-    bucketCache.get(b)!.then(fc => { if (curBucket !== b) return; d.territory.features = fc.features; (map.getSource('territory') as maplibregl.GeoJSONSource | undefined)?.setData(fc); onData?.(); });
+    if (!bucketCache.has(b)) bucketCache.set(b, fetch(`${root}datasets/${ds}/layers/territory/${b}.geojson`).then(r => { if (!r.ok) throw new Error(`territory ${b}: ${r.status}`); return r.json(); }).then(koreanize));
+    bucketCache.get(b)!.then(fc => { if (curBucket !== b) return; d.territory.features = fc.features; (map.getSource('territory') as maplibregl.GeoJSONSource | undefined)?.setData(fc); onData?.(); },
+      err => { bucketCache.delete(b); if (curBucket === b) curBucket = null; console.warn(err); });   // 실패는 캐시하지 않는다
   }
   let onData: (() => void) | null = null;
+  // 한글 이름 없는 세력명(Satavahana Dynasty 등)을 표로 채운다. 원문은 name_en에 남겨 세리프 윗줄이 산다. 표는 지연 청크.
+  let koNames: Promise<Record<string, string>> | null = null;
+  const koreanize = (fc: { features?: { properties: Record<string, any> }[] }) =>
+    (koNames ??= import('../../data/overlays/polity-ko.json').then(m => m.default as Record<string, string>, (): Record<string, string> => { koNames = null; return {}; })).then(ko => {
+      for (const { properties: p } of fc.features ?? []) if (ko[p.name]) { p.name_en ||= p.name; p.name = ko[p.name]; }
+      return fc;
+    });
 
   // 지형지물 상세(1.2MB)는 인스펙터에서만 쓴다. 지도는 style.ts가 같은 파일을 URL 소스로 따로 받아 그린다.
   // 첫 페인트에서 빼고 지형지물을 처음 고른 순간에만 받는다(대개 한 번도 안 받는다). 받아지면 onData로 패널을 다시 그린다.
@@ -1370,15 +1411,20 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
       syncPeopleTokens(peopleLayerOn ? peopleFc : EMPTY_FC);
     }
     if (s.board !== lastBoard || s.phase !== lastPhase) {
+      const entering = s.board !== lastBoard;
+      const framed = entering ? boards.find(x => x.id === s.board) : undefined;
+      if (entering) stopFraming();
+      // 부팅 때는 s0를 본다: 첫 resize의 moveend가 이미 상태의 줌을 실제 카메라로 덮어썼을 수 있다
+      const wantFit = !!framed && isPreset(lastBoard === undefined ? s0 : s, framed);
       lastBoard = s.board; lastPhase = s.phase;
       const b = boards.find(x => x.id === s.board) ?? null;
       map.setMaxZoom(b ? BOARD_MAX_ZOOM : MAP_MAX_ZOOM);
       // 전투 재생(말판 v2, OVERHAUL §3.6): 렌더러는 지연 청크다. 처음 말판이 켜질 때 싣는다.
-      const apply = () => { if (!battle) return; if (!b) battle.setBoard(null); else if (!battle.playing() || Math.floor(battle.t()) !== s.phase) battle.setBoard(b, s.phase); };
+      const apply = () => { if (!battle) return; if (!b) battle.setBoard(null); else if (!battle.playing() || Math.floor(battle.t()) !== s.phase) battle.setBoard(b, s.phase); if (wantFit) frameBoard(framed!.id); };
       if (battle || !b) apply();
       else import('./battle').then(m => {
         if (battle) { apply(); return; }
-        battle = m.createBattle(map, { palette: Object.fromEntries(d.actors.map(a => [a.id, a.color])), before: () => map.getLayer('label-marine') ? 'label-marine' : undefined, onSelect: sel => store.set({ sel }) });
+        battle = m.createBattle(map, { palette: Object.fromEntries(d.actors.map(a => [a.id, a.color])), before: () => map.getLayer('label-marine') ? 'label-marine' : undefined, onSelect: sel => store.set({ sel }), hideLabels: names => micro.hideLabels(names) });
         battle.onPhase(i => { if (store.get().phase !== i) store.set({ phase: i }); });
         battleFns.forEach(fn => fn(battle!)); apply();
         if (!linesOn) syncLines(false);           // 말판 화살표·블록 테두리가 방금 들어왔다
@@ -1405,7 +1451,9 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
     const camKey = `${s.center?.join(',') ?? ''}|${s.zoom ?? ''}|${s.pitch ?? ''}|${s.bearing ?? ''}`;
     if (camKey !== lastCam) {
       const wasEcho = echo; lastCam = camKey;
-      if (!wasEcho && s.center) map.easeTo({ center: s.center, zoom: s.zoom ?? map.getZoom(),
+      // 되돌아온 화면(뒤로 가기·북마크)은 이미 창에 맞춘 값이라 다시 깎지 않는다
+      const z = !s.center ? 0 : s.zoom != null ? honorZoom(s.center, s.zoom, bb, container.clientWidth) : map.getZoom();
+      if (!wasEcho && s.center) map.easeTo({ center: s.center, zoom: z,
         pitch: s.view === '2d' ? 0 : (s.pitch ?? map.getPitch()), bearing: s.view === '2d' ? 0 : (s.bearing ?? map.getBearing()), duration: dur(600) });
     }
     // 평면/입체 토글은 '눕히기 전 각도'로 돌아간다. 부팅 장면(cam)이 아니라 마지막으로 세워 뒀던 각도다.
@@ -1479,7 +1527,11 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
     // 좁은 화면에서는 줌을 깎는다 — 장면은 데스크톱 프레임으로 잡혀 있다(present.fitZoom).
     /** 장면 설정이 바뀌었다. 강조면·강 강조를 지금 설정으로 다시 얹는다. */
     rescene() { lastScene = undefined; apply(store.get()); },
-    flyTo(sc: Scene) { if (sc.center) map.flyTo({ center: sc.center, zoom: sc.zoom != null ? fitZoom(sc.zoom, container.clientWidth) : undefined, pitch: store.get().view === '2d' ? 0 : (sc.pitch ?? pitch3d), bearing: store.get().view === '2d' ? 0 : (sc.bearing ?? bearing3d), duration: dur(1400), essential: true }); },
+    flyTo(sc: Scene) {
+      if (sc.board && boards.some(b => b.id === sc.board)) { frameBoard(sc.board); return; }   // 말판 장면의 카메라는 부대 범위가 정한다
+      stopFraming();
+      const z = sc.center && sc.zoom != null ? camZoom(sc.center, sc.zoom, store.get().view === '2d' ? 0 : (sc.bearing ?? bearing3d)) : undefined;
+      if (sc.center) map.flyTo({ center: sc.center, zoom: z, pitch: store.get().view === '2d' ? 0 : (sc.pitch ?? pitch3d), bearing: store.get().view === '2d' ? 0 : (sc.bearing ?? bearing3d), duration: dur(1400), essential: true }); },
     // 패널 관계 행 hover → 지도 위 상대 객체 펄스(feature-state hover). id 없으면 해제.
     pulse(id: string | null) {
       const source = id?.startsWith('event:') ? 'battles' : id?.startsWith('place:') ? 'settlements' : null;

@@ -17,7 +17,7 @@ describe('영역 마감', () => {
       expect(polys.length, f).toBeGreaterThan(0);
       for (const p of polys) expect(String(p.properties.finish ?? ''), `${f} ${p.properties.id}`).toMatch(/^chaikin/);
     }
-  });
+  }, 30_000); // 버킷 전부를 읽는다. 빌드와 겹치면 기본 5초를 넘긴다
   it('바다 마스크가 있고 육지 파일에 작은 섬이 덧붙어 있다', () => {
     expect(existsSync(join(LAYERS, 'ocean.geojson'))).toBe(true);
     const ocean = rd(join(LAYERS, 'ocean.geojson'));

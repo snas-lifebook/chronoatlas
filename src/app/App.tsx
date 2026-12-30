@@ -1,6 +1,6 @@
 // 앱 셸 (DESIGN v3 §2, TASKS 1.8): 풀블리드 지도 위에 떠 있는 astryx 카드 5 + 타임라인 띠 + 각주 줄. 상태는 store 하나.
-import { useEffect, useRef, useSyncExternalStore, useState, useMemo, useCallback, lazy, Suspense } from 'react';
-import { Card, SegmentedControl, SegmentedControlItem, Switch, Text, Badge, Button, IconButton, Tooltip, Kbd } from '@astryxdesign/core';
+import { useEffect, useRef, useSyncExternalStore, useState, useMemo, useCallback, lazy } from 'react';
+import { Card, SegmentedControl, SegmentedControlItem, Switch, Text, Badge, Button, IconButton, Kbd } from '@astryxdesign/core';
 import type { Dataset } from '../schema';
 import { type Store, type Scene, type HudMode, applyScene, bookmarkOf } from '../state';
 import { scenePrefs, setScenePref } from '../scenePrefs';
@@ -36,6 +36,8 @@ const DEV = new URLSearchParams(location.search).get('dev') === '1';
 const Tetrarchy = lazy(() => import('./Tetrarchy').then(m => ({ default: m.Tetrarchy })));
 const ReignStrip = lazy(() => import('./ReignStrip').then(m => ({ default: m.ReignStrip })));
 const Qc = lazy(() => import('./Qc').then(m => ({ default: m.Qc })));
+import { captionAt } from './caption';
+import { Safe, Notice } from './Safe';
 import './shell.css';
 
 const fmt = (y: number) => (y < 0 ? `BC ${-y}` : `AD ${y}`);
@@ -56,7 +58,9 @@ type Theme = 'system' | 'light' | 'dark';
 const readTheme = (): Theme => { try { return (localStorage.getItem('theme') as Theme) || 'system'; } catch { return 'system'; } };
 const isDark = (t: Theme) => t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
 
-export function App({ d, store, root, ds, scenes, boards, landing = false }: { d: Dataset; store: Store; root: string; ds: string; scenes: Scene[]; boards: BoardData[]; landing?: boolean }) {
+const MAP_KIND: Record<string, string> = { roma: '도시 지도', alexandria: '도시 지도', athens: '도시 지도', constantinople: '도시 지도', rubicon: '장소 지도', capri: '장소 지도' };
+
+export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store: Store; root: string; ds: string; scenes: Scene[]; boards: BoardData[] }) {
   const s = useSyncExternalStore(store.subscribe, store.get);
   const mapRef = useRef<HTMLDivElement>(null);
   const engRef = useRef<Engine | null>(null);
@@ -77,8 +81,10 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
   useEffect(() => { loadSceneText().then(() => setTextTick(t => t + 1)); }, []);   // 발표 설명문이 오면 HUD를 다시 그린다
   useEffect(() => { loadLegions().then(() => setDataTick(t => t + 1)); }, []);     // 군단 표가 오면 말의 병력 줄을 다시 세운다(자산 URL, R46)
   const [theme, setTheme] = useState<Theme>(readTheme);
-  const [tab, setTab] = useState('objects');
-  const [explorerOpen, setExplorerOpen] = useState(() => !landing && matchMedia('(min-width: 1024px)').matches); // 좁은 화면은 접힌 채 시작(P14b). 맨 주소로 온 사람도 접힌 채(지도가 먼저)
+  const [tab, setTab] = useState('maps');
+  const [explorerOpen, setExplorerOpen] = useState(false);   // 지도가 주인공: 객체 목록은 부를 때만
+  const [notice, setNotice] = useState<string | null>(null);
+  const exportFailed = () => setNotice('내보내기를 하지 못했어요.');
   // 발표 설명창. **지도를 가린다는 지적**(River)에 세 단계와 좌우 전환을 붙였다.
   // slim에서도 연도와 말 이름은 남는다 — 「가려도 년도나 핵심 인물 정도는 뜨게」.
   // 좁은 화면에서는 **간략으로 시작한다.** 전체 설명창은 실측 620px이라 390px 폰에서
@@ -157,7 +163,7 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
   useEffect(() => {
     const map = engRef.current?.map; if (!s.slide || !map) return;
     let off: (() => void) | undefined, dead = false;
-    import('./slide').then(m => { if (!dead) off = m.keepSlideScale(map, 1.6); });
+    import('./slide').then(m => { if (!dead) off = m.keepSlideScale(map, 1.6); }).catch(() => setNotice('슬라이드 글자 크기를 불러오지 못했어요.'));
     return () => { dead = true; off?.(); };
   }, [s.slide]);
   const firstTheme = useRef(true);
@@ -185,7 +191,7 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
       if (e.key === 'ArrowLeft') store.set({ year: Math.max(d.manifest.time.from, st.year - step) });
       else if (e.key === 'ArrowRight') store.set({ year: Math.min(d.manifest.time.to, st.year + step) });
       else if (e.key === ' ') { e.preventDefault(); setPlaying(p => !p); }
-      else if (e.key === 'Escape') store.set({ sel: null });
+      else if (e.key === 'Escape') { if (!document.querySelector(':popover-open')) store.set({ sel: null }); }
       else if (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); setSearching('find'); }
       else if (e.key === 'v' || e.key === 'V') store.set({ view: st.view === '2d' ? '3d' : '2d' }); // '3'은 레이어 3(도시)와 충돌해 V로
       else if (e.key === 'l' || e.key === 'L') store.set({ lines: !st.lines });   // 선 토글(2026-09-18)
@@ -225,6 +231,8 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
   useEffect(() => {
     for (const id of packsFor(s.year, s.scene)) loadPack(id).then(fresh => { if (fresh) { engRef.current?.refreshPack(); setDataTick(t => t + 1); } });
   }, [s.year, s.scene]);
+  // 말판·세부 지도에 들어서면 목록을 접는다
+  useEffect(() => { if (s.board || micro) setExplorerOpen(false); }, [s.board, micro]);
   // dataTick: 영토 버킷이 바뀌면 d.territory.features가 통째로 갈린다 — 그때 다시 센다.
   const brief = useMemo(() => yearBrief(s.year, { graph, territory: d.territory.features, events: d.events, battles: [...d.battles.features, ...PACK_BATTLES] }),
     [s.year, graph, dataTick]);
@@ -237,7 +245,7 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
     const st = store.get();
     return `${st.sel ? st.sel.split(':').slice(1).join(':') : 'view'}-${st.year < 0 ? `bc${-st.year}` : `ad${st.year}`}`;
   };
-  const bookmarkTitle = () => `${fmtKo(store.get().year)}${nearest(d, store.get().year)?.label ? ` · ${nearest(d, store.get().year)!.label}` : ''}`;
+  const bookmarkTitle = () => [fmtKo(store.get().year), captionAt(d.events, store.get().year)].filter(Boolean).join(' · ');
   // 장면 탭은 프로젝트(발표자)별로 묶는다. group이 없으면 「장면」 한 덩어리(R35).
   const sceneGroups = useMemo(() => {
     const m = new Map<string, Scene[]>();
@@ -245,6 +253,19 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
     return [...m];
   }, [allScenes]);
   const curScene = useMemo(() => allScenes.find(sc => sc.id === s.scene) ?? null, [allScenes, s.scene]);
+
+  // 「지도·전투」 탭(River 2026-12-30): 세부 지도를 가진 장면을 전투·도시·장소로, 그 아래 정본 전투를 연대순으로.
+  const detailGroups = useMemo(() => {
+    const inMap = scenes.filter(sc => sc.micro).sort((a, b) => a.year - b.year);
+    return ['전투 지도', '도시 지도', '장소 지도'].map(k => [k, inMap.filter(sc => (MAP_KIND[sc.micro!] ?? '전투 지도') === k)] as const).filter(g => g[1].length);
+  }, [scenes]);
+  // 여러 곳에서 치른 전쟁은 점이 여럿(#2…)이다. 첫 점만 올린다.
+  const battleList = useMemo(() => d.battles.features.filter(f => !String(f.properties.id).includes('#'))
+    .sort((a, b) => a.properties.year - b.properties.year), [d]);
+  const goBattle = (f: (typeof battleList)[number]) => {
+    store.set({ year: f.properties.year, sel: f.properties.id, scene: null, board: null });
+    engRef.current?.map.easeTo({ center: (f.geometry as { coordinates: [number, number] }).coordinates, zoom: 6, duration: 600, padding: { right: 380 } });
+  };
 
   // 객체 목록(1.8 최소판): 도시 rank≤2 + 전투. 2.3 검색에서 people·전체로.
   const objects = useMemo(() => [
@@ -315,9 +336,11 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
     // 경로 국면(여정) 색. **지금 화면에 있는 국면만** — 일곱을 다 늘어놓으면 범례가 화면을 먹는다.
     // 색만 갈라 놓고 범례를 안 주면 무슨 색이 무슨 원정인지 알 길이 없다(레퍼런스 지도도 범례를 단다).
     if (on.has('movements')) {
-      const seen = new Set([...d.movements.features, ...PACK_MOVEMENTS]
-        .filter(f => (((f.properties as any).to_year ?? (f.properties as any).valid_from ?? -1e6)) <= s.year)
-        .map(f => legPhase(f.properties as any)));
+      const seen = new Set<string>();
+      try {
+        const mp = engRef.current?.map;
+        if (mp?.getLayer('movement')) for (const f of mp.queryRenderedFeatures({ layers: ['movement'] })) seen.add(legPhase(f.properties as any));
+      } catch { /* 스타일 전환 중 */ }
       for (const ph of ROUTE_PHASES) if (seen.has(ph.id)) items.push({ swatch: { background: ph.color, height: 3, alignSelf: 'center' }, label: ph.label });
     }
     if (on.has('people')) items.push({ swatch: { background: '#A4243B', borderRadius: '50%', border: '1.5px solid #fff' }, label: '인물 위치' });
@@ -351,7 +374,7 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
       const map = m.personColorMap(data); if (!map) return;
       setHatchOverride(map); setPersonTokenColors(id => { const k = m.personKey(id); return map[k] ?? null; });
       engRef.current?.resyncHatch(); setDataTick(t => t + 1);
-    });
+    }).catch(() => setNotice('인물 색 자료를 불러오지 못했어요.'));
   }, [hatchScene, tetLoaded]);
   useEffect(() => { engRef.current?.setTerritoryDim(hatchScene ? 0.12 : 1); }, [hatchScene, s.skin, dataTick]);
   const liveBoard = useMemo(() => {
@@ -368,34 +391,34 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
   const auto = !s.slide && s.year >= 293 && s.year <= 306 && curScene?.panel !== 'none';
   const showTet = s.present && !!tetData && s.panel !== 'off' && (s.panel === 'tetrarchy' || s.panel === 'strip' || auto);
   const showStrip = s.present && !!reignData && s.panel !== 'off' && (s.strip ?? !s.slide) && !!s.scene?.startsWith('p1820-');
+  // 장군 배너 카드(OVERHAUL-II §3.4): 고른 인물이 그 해 지도에 말로 서 있을 때만. 발표 때는 말 옆, 평소엔 왼쪽 열(지도를 안 가리게)
+  const banner = !narrow && s.sel?.startsWith('person:') && (() => {
+        const p = people.find(x => x.id === s.sel); if (!p || !engRef.current) return null;
+        const node = graph?.nodes.get(p.id);
+        const latin = node?.aliases?.find(a => /^[A-Za-z][A-Za-z .'-]+$/.test(a)) ?? null;
+        const line = brief.happenings.find(h => h.id === p.id)?.label ?? null;
+        return <Safe><BannerCard map={engRef.current.map} at={p.at} name={p.name} latin={latin} color={d.actors.find(a => a.id === p.faction)?.color ?? '#6B6F76'}
+          portrait={p.asset ? `${root}${p.asset}` : null} emblem={p.faction && PACK_EMBLEMS.has(p.faction) ? `${root}assets/emblems/${p.faction}.png` : null}
+          legion={legionsAt(p.id, s.year)} line={line} dock={!s.present} onClose={() => store.set({ sel: null })} /></Safe>;
+      })();
   // 판 없이 지도 위에 얹는 글자(연도·제목·각주·「그 해」)의 색은 **스킨**에서 온다.
   // OS 테마를 따라가면 밝은 스킨 위에 흰 글씨가 얹혀 1.2:1이 된다 — style.ts chromeTone.
   return (
     <main className={`shell${s.present ? ' is-present' : ''}${s.slide ? ' is-slide' : ''}${showStrip ? ' has-strip' : ''}${s.slide && hud === 'off' ? ' no-nav' : ''}${s.slide && s.panel === 'tetrarchy' ? ' has-p20-split' : ''}`} style={chromeTone(s.skin) as React.CSSProperties}>
       <div ref={mapRef} className="shell-map" />
       {/* 미시 지도 콜아웃. 줌으로 켜진다 — 「로마로 들어가면 보여지겠지」(River). C로 토글. */}
-      <Suspense fallback={null}><Callouts map={engRef.current?.map ?? null} engine={engRef.current} root={root} ds={ds} narrow={narrow} year={s.year} onResolved={setMicroCallouts} onPin={setFocusCallout} /></Suspense>
-      {/* 장군 배너 카드(OVERHAUL-II §3.4): 고른 인물이 그 해 지도에 말로 서 있을 때만. 「선택했을 때만」(River). 좁은 화면은 시트가 맡는다 */}
-      {!narrow && s.sel?.startsWith('person:') && (() => {
-        const p = people.find(x => x.id === s.sel); if (!p || !engRef.current) return null;
-        const node = graph?.nodes.get(p.id);
-        const latin = node?.aliases?.find(a => /^[A-Za-z][A-Za-z .'-]+$/.test(a)) ?? null;
-        const line = brief.happenings.find(h => h.id === p.id)?.label ?? null;
-        return <Suspense fallback={null}><BannerCard map={engRef.current.map} at={p.at} name={p.name} latin={latin} color={d.actors.find(a => a.id === p.faction)?.color ?? '#6B6F76'}
-          portrait={p.asset ? `${root}${p.asset}` : null} emblem={p.faction && PACK_EMBLEMS.has(p.faction) ? `${root}assets/emblems/${p.faction}.png` : null}
-          legion={legionsAt(p.id, s.year)} line={line} onClose={() => store.set({ sel: null })} /></Suspense>;
-      })()}
-      {narrow && <Suspense fallback={null}><MobileSheet scene={curScene} brief={sceneBrief(s.scene)} callouts={microCallouts} board={liveBoard?.board ?? null} engine={engRef.current} focus={focusCallout}
+      <Safe><Callouts map={engRef.current?.map ?? null} engine={engRef.current} root={root} ds={ds} narrow={narrow} year={s.year} onResolved={setMicroCallouts} onPin={setFocusCallout} /></Safe>
+      {narrow && <Safe><MobileSheet sel={s.sel} scene={curScene} brief={sceneBrief(s.scene)} callouts={microCallouts} board={liveBoard?.board ?? null} engine={engRef.current} focus={focusCallout}
         onPick={id => { const c = microCallouts.find(x => x.id === id); if (c) engRef.current?.map.easeTo({ center: c.at, duration: 400 }); }}
-        selNode={s.sel ? <Suspense fallback={null}><Inspector d={d} store={store} sel={s.sel} year={s.year} base={`${root}datasets/${ds}`} root={root} dark={isDark(theme)} boards={boards} scenesOf={scenesOf} onScene={goScene} onHoverNeighbor={() => {}} onLocate={locate} /></Suspense> : null} /></Suspense>}
+        selNode={s.sel ? <Safe><Inspector d={d} store={store} sel={s.sel} year={s.year} base={`${root}datasets/${ds}`} root={root} dark={isDark(theme)} boards={boards} scenesOf={scenesOf} onScene={goScene} onHoverNeighbor={() => {}} onLocate={locate} /></Safe> : null} /></Safe>}
 
-      {promo && <Suspense fallback={null}><Promo root={root} onClose={() => setPromo(false)} /></Suspense>}
-      {searching && <Suspense fallback={null}><Search base={`${root}datasets/${ds}`} placeholder={searching === 'path' ? '어디까지? 이름 · 이명 · 초성' : undefined} onPick={id => { if (searching === 'path') setPathTo(id); else locate(id); setSearching(false); }} onClose={() => setSearching(false)} /></Suspense>}
+      {promo && <Safe><Promo root={root} onClose={() => setPromo(false)} /></Safe>}
+      {searching && <Safe><Search base={`${root}datasets/${ds}`} placeholder={searching === 'path' ? '어디까지? 이름 · 이명 · 초성' : undefined} onPick={id => { if (searching === 'path') setPathTo(id); else locate(id); setSearching(false); }} onClose={() => setSearching(false)} /></Safe>}
 
       {/* 「그 해에 누가·어디가·무엇이」(R36). 규칙은 src/year.ts 머리에 적어 놨다 — 중요도를 지어내지 않는다.
           자리는 타이틀 옆이다. 탐색 카드(top 116)·툴바(bottom 120 중앙)·인스펙터(right 360)를 피하면 여기뿐이다. */}
       {(brief.people.length > 0 || brief.nations.length > 0 || brief.happenings.length > 0) && (
-        <div className="shell-year-brief">
+        <div className="shell-year-brief" data-map-cover="top">
           {brief.people.length > 0 && (
             <div className="yb-row"><span className="yb-k">인물</span>
               <span className="yb-v">{brief.people.map(p => (
@@ -479,14 +502,14 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
       })()}
 
       {/* 사두정치 도식: 설명창의 반대쪽 위. 압축형(?panel=strip)은 위 가운데 출연진 띠 */}
-      {showTet && <Suspense fallback={null}>
+      {showTet && <Safe>
         <div className={s.panel === 'strip' ? 'p20-cast-wrap' : `p20-panel is-${s.slide ? 'right' : hudSide === 'left' ? 'right' : 'left'}${s.sel ? ' has-sel' : ''}`}>
           <Tetrarchy data={tetData} year={tetYear} sel={s.sel} onSelect={id => store.set({ sel: id })} compact={s.panel === 'strip'} />
         </div>
-      </Suspense>}
-      {showStrip && <Suspense fallback={null}>
+      </Safe>}
+      {showStrip && <Safe>
         <ReignStrip colors={tetData?.personColors} data={reignData} year={s.year} sel={s.sel} slide={s.slide} onYear={y => store.set({ year: y })} onSelect={id => store.set({ sel: id })} />
-      </Suspense>}
+      </Safe>}
 
       {/* 바탕 도판 고지 · 시대 불일치 한 줄.
           **JSON에만 적어 두면 발표자가 모른다.** 로마 도판은 아우렐리아누스 성벽(서기 271년)과
@@ -532,21 +555,52 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
         );
       })()}
 
-      <header className="shell-title">
+      <header className="shell-title" data-map-cover="top">
         <Text size="sm" color="secondary">크로노아틀라스 · 온톨로지 지도</Text>
         <div className="shell-year">{fmt(s.year)}</div>
         <Text size="sm" color="secondary">{d.manifest.title}</Text>
       </header>
 
+      <div className="shell-left">
       {!explorerOpen && !narrow && <button className="shell-explorer-pill" onClick={() => setExplorerOpen(true)}>탐색 ▸</button>}
       {explorerOpen && !narrow && <Card padding={3} elevation="low" className="shell-explorer">
         <div className="shell-explorer-head">
         <div className="shell-tabs" role="tablist" aria-label="탐색">
-          {([['objects', '객체'], ['layers', '레이어'], ['scenes', '장면'], ...(DEV ? [['qc', '점검']] : [])] as [string, string][]).map(([v, l]) =>
+          {([['maps', '지도·전투'], ['scenes', '장면'], ['objects', '객체'], ['layers', '레이어'], ...(DEV ? [['qc', '점검']] : [])] as [string, string][]).map(([v, l]) =>
             <button key={v} role="tab" aria-selected={tab === v} className={tab === v ? 'is-on' : ''} onClick={() => setTab(v)}>{l}</button>)}
         </div>
         <IconButton label="접기" size="sm" variant="ghost" icon={<span>◂</span>} onClick={() => setExplorerOpen(false)} />
         </div>
+        {tab === 'maps' && (
+          <div className="shell-scenes">
+            {detailGroups.map(([kind, list]) => (
+              <div key={kind} className="scene-group">
+                <Text size="sm" color="secondary">{kind}</Text>
+                <ol className="shell-list">
+                  {list.map((sc, i) => (
+                    <li key={sc.id} className={sc.id === s.scene ? 'is-sel' : ''} onClick={() => goScene(sc)}>
+                      <span className="num">{String(i + 1).padStart(2, '0')}</span>
+                      <span className="name">{sc.title}<small>{fmtKo(sc.year)}{boards.some(b => b.id === sc.board) ? ' · 전투 재생' : ''}</small></span>
+                      <span className="arrow">↗</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
+            <div className="scene-group">
+              <Text size="sm" color="secondary">전투·전쟁 연표</Text>
+              <ol className="shell-list">
+                {battleList.map((f, i) => (
+                  <li key={f.properties.id} className={f.properties.id === s.sel ? 'is-sel' : ''} onClick={() => goBattle(f)}>
+                    <span className="num">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="name">{f.properties.name_ko}<small>{fmtKo(f.properties.year)}</small></span>
+                    <span className="arrow">↗</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        )}
         {tab === 'objects' && (
           <ol className="shell-list">
             {objects.slice(0, 40).map((o, i) => (
@@ -582,7 +636,7 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
             <div className="row layers-empty"><Text size="sm" color="secondary">바람·해류·기후 층은 아직 준비 중이에요.</Text></div>
           </div>
         )}
-        {DEV && tab === 'qc' && <Suspense fallback={null}><Qc base={`${root}datasets/${ds}`} onLocate={locate} /></Suspense>}
+        {DEV && tab === 'qc' && <Safe><Qc base={`${root}datasets/${ds}`} onLocate={locate} /></Safe>}
         {tab === 'scenes' && (
           <div className="shell-scenes">
             {sceneGroups.map(([group, list]) => (
@@ -624,19 +678,18 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
           </div>
         )}
       </Card>}
+      {!s.present && banner}
+      {liveBoard && engRef.current && !narrow && <Safe><BattleBar engine={engRef.current} store={store} board={liveBoard.board} /></Safe>}
+      </div>
+      {s.present && banner}
 
       {s.sel && !narrow && <div className="shell-right">
-        <Suspense fallback={null}><Inspector d={d} store={store} sel={s.sel} year={s.year} base={`${root}datasets/${ds}`} root={root} dark={isDark(theme)} boards={boards} scenesOf={scenesOf} onScene={goScene} getMapCanvas={() => engRef.current?.map.getCanvas() ?? null}
-          onHoverNeighbor={id => engRef.current?.pulse(id)} onLocate={locate} pathTo={pathTo} onAskPath={() => setSearching('path')} onClearPath={() => setPathTo(null)} /></Suspense>
-        {graph?.nodes.has(s.sel) && on.has('graph') && <Suspense fallback={null}><GraphPanel graph={graph} sel={s.sel} year={s.year} onSelect={locate} onHover={id => engRef.current?.pulse(id)} /></Suspense>}
+        <Safe><Inspector d={d} store={store} sel={s.sel} year={s.year} base={`${root}datasets/${ds}`} root={root} dark={isDark(theme)} boards={boards} scenesOf={scenesOf} onScene={goScene} getMapCanvas={() => engRef.current?.map.getCanvas() ?? null}
+          onHoverNeighbor={id => engRef.current?.pulse(id)} onLocate={locate} pathTo={pathTo} onAskPath={() => setSearching('path')} onClearPath={() => setPathTo(null)} /></Safe>
+        {graph?.nodes.has(s.sel) && on.has('graph') && neighborsOf(graph, s.sel, s.year).length > 0 && <Safe><GraphPanel graph={graph} sel={s.sel} year={s.year} onSelect={locate} onHover={id => engRef.current?.pulse(id)} /></Safe>}
       </div>}
 
       <div className="shell-env">
-        <SegmentedControl label="테마" value={theme} onChange={v => setTheme(v as Theme)} size="sm">
-          <SegmentedControlItem value="light" label="밝게" />
-          <SegmentedControlItem value="dark" label="어둡게" />
-          <SegmentedControlItem value="system" label="시스템" />
-        </SegmentedControl>
         <div className="shell-zoom">
           <IconButton label="확대" size="sm" variant="secondary" icon={<span>+</span>} onClick={() => engRef.current?.zoom(1)} />
           <IconButton label="축소" size="sm" variant="secondary" icon={<span>−</span>} onClick={() => engRef.current?.zoom(-1)} />
@@ -644,25 +697,33 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
       </div>
 
       <nav className="shell-toolbar">
-        <Tool label="전체 보기" sub="overview" onClick={() => engRef.current?.home()}>⌂</Tool>
-        <Tool label={playing ? '정지' : '재생'} sub="play" active={playing} onClick={() => setPlaying(p => !p)}>{playing ? '❚❚' : '▶'}</Tool>
-        <Tool label={s.view === '2d' ? '입체 보기' : '평면 보기'} sub={s.view === '2d' ? '3d' : '2d'} onClick={() => store.set({ view: s.view === '2d' ? '3d' : '2d' })}>◈</Tool>
-        <Tool label="지명" sub="labels" active={on.has('labels')} onClick={() => toggleLayer('labels')}>⌖</Tool>
-        <Tool label="검색" sub="⌘K" onClick={() => setSearching('find')}>⌕</Tool>
-        <Tool label="PNG" sub="export" onClick={async () => {
+        <Tool label="전체 보기" onClick={() => engRef.current?.home()}>⌂</Tool>
+        <Tool label={playing ? '정지' : '재생'} active={playing} onClick={() => setPlaying(p => !p)}>{playing ? '❚❚' : '▶'}</Tool>
+        <Tool label={s.view === '2d' ? '입체' : '평면'} onClick={() => store.set({ view: s.view === '2d' ? '3d' : '2d' })}>◈</Tool>
+        <Tool label="검색" onClick={() => setSearching('find')}>⌕</Tool>
+        <button type="button" className="shell-tool" popoverTarget="shell-more">{exporting != null ? `${Math.round(exporting * 100)}%` : '더 보기'} <span aria-hidden="true">⋯</span></button>
+      </nav>
+      <div id="shell-more" className="shell-more" popover="auto">
+        <div className="shell-more-tools">
+        <Tool label="지명" active={on.has('labels')} onClick={() => toggleLayer('labels')}>⌖</Tool>
+        <Tool label="PNG" onClick={async () => {
           const eng = engRef.current; if (!eng) return;
+          try {
           const { renderPng, download } = await import('../export/png');
-          const blob = await withSkin(() => renderPng(eng.map.getCanvas(), { year: fmt(s.year), subtitle: nearest(d, s.year)?.label, dark: skin === 'dark',
+          const blob = await withSkin(() => renderPng(eng.map.getCanvas(), { year: fmt(s.year), subtitle: captionAt(d.events, s.year), dark: skin === 'dark',
             legend: legend.map(l => ({ color: String(l.swatch.background ?? '#888'), label: l.label })), credit: `크로노아틀라스 · Natural Earth(PD) · Pleiades(CC BY) · Cliopatria/Seshat(CC BY)${skin === 'satellite' ? ' · NASA Blue Marble(PD)' : ''} · 정본 온톨로지` }));
           download(blob, `chronoatlas_${fmt(s.year).replace(' ', '')}${s.sel ? '_' + s.sel.split(':')[1] : ''}.png`);
+          } catch (e) { console.error(e); exportFailed(); }
         }}>⤓</Tool>
-        <Tool label="데이터" sub="geojson·csv" onClick={async () => {
+        <Tool label="데이터" onClick={async () => {
+          try {
           const [{ download }, { timeSlice, pointsCsv }] = await Promise.all([import('../export/png'), import('../export/data')]);
           const tag = fmt(s.year).replace(' ', '');
           download(new Blob([JSON.stringify(timeSlice(d, s.year))], { type: 'application/geo+json' }), `chronoatlas_${ds}_${tag}.geojson`);
           setTimeout(() => download(new Blob([pointsCsv(d, s.year)], { type: 'text/csv;charset=utf-8' }), `chronoatlas_${ds}_${tag}_points.csv`), 300);
+          } catch (e) { console.error(e); exportFailed(); }
         }}>⛁</Tool>
-        <Tool label={exporting != null ? `${Math.round(exporting * 100)}%` : 'MP4'} sub="scene" onClick={async () => {
+        <Tool label={exporting != null ? `${Math.round(exporting * 100)}%` : 'MP4'} onClick={async () => {
           const eng = engRef.current; if (!eng || exporting != null) return;
           // 현재 장면 구간(없으면 현재 연도 ±20) 을 1년/프레임 12fps로. 끝나면 원래 연도로.
           const sc = curScene; const from = sc ? sc.year : s.year - 20, to = sc ? (sc.to ?? Math.min(d.manifest.time.to, sc.year + 20)) : Math.min(d.manifest.time.to, s.year + 20);
@@ -670,15 +731,23 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
           try {
             const [{ renderMp4 }, { download }] = await Promise.all([import('../export/mp4'), import('../export/png')]);
             const blob = await withSkin(() => renderMp4({ from, to, mapCanvas: eng.map.getCanvas(), setYear: y => store.set({ year: y }), onProgress: setExporting,
-              overlay: y => ({ year: fmt(y), subtitle: nearest(d, y)?.label, dark: skin === 'dark', legend: legend.map(l => ({ color: String(l.swatch.background ?? '#888'), label: l.label })), credit: `크로노아틀라스 · Natural Earth(PD) · Pleiades(CC BY) · Cliopatria/Seshat(CC BY)${skin === 'satellite' ? ' · NASA Blue Marble(PD)' : ''} · 정본 온톨로지` }) }));
+              overlay: y => ({ year: fmt(y), subtitle: captionAt(d.events, y), dark: skin === 'dark', legend: legend.map(l => ({ color: String(l.swatch.background ?? '#888'), label: l.label })), credit: `크로노아틀라스 · Natural Earth(PD) · Pleiades(CC BY) · Cliopatria/Seshat(CC BY)${skin === 'satellite' ? ' · NASA Blue Marble(PD)' : ''} · 정본 온톨로지` }) }));
             download(blob, `chronoatlas_${fmt(from).replace(' ', '')}-${fmt(to).replace(' ', '')}.mp4`);
-          } catch (e: any) { console.error(e); } finally { store.set({ year: y0 }); setExporting(null); }
+          } catch (e) { console.error(e); exportFailed(); } finally { store.set({ year: y0 }); setExporting(null); }
         }}>▣</Tool>
-        <Tool label="전체 화면" sub="fullscreen" onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()}>⛶</Tool>
+        <Tool label="전체 화면" onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()}>⛶</Tool>
         {/* 자료실로(River 2026-09-18 「크로노아틀라스에서도 로마쇠망사 자료실로 갈 수 있어야」): 객체가 골라져 있으면 그 객체 화면, 아니면 첫 화면. 새 탭 */}
-        <Tool label="소개" sub="about" onClick={() => open(`${root}about.html`, '_blank', 'noopener')}>?</Tool>
-        <Tool label="자료실" sub="library" onClick={() => { const n = s.sel ? graph?.nodes.get(s.sel) : null; open(n ? libraryObject(s.sel!, n.name) : LIBRARY, '_blank', 'noopener'); }}>▤</Tool>
-      </nav>
+        <Tool label="소개" onClick={() => open(`${root}about.html`, '_blank', 'noopener')}>?</Tool>
+        <Tool label="자료실" onClick={() => { const n = s.sel ? graph?.nodes.get(s.sel) : null; open(n ? libraryObject(s.sel!, n.name) : LIBRARY, '_blank', 'noopener'); }}>▤</Tool>
+        </div>
+        <SegmentedControl label="테마" value={theme} onChange={v => setTheme(v as Theme)} size="sm">
+          <SegmentedControlItem value="light" label="밝게" />
+          <SegmentedControlItem value="dark" label="어둡게" />
+          <SegmentedControlItem value="system" label="시스템" />
+        </SegmentedControl>
+        <Text size="sm" color="secondary"><Kbd keys="left" /><Kbd keys="right" /> 연도 <Kbd keys="space" /> 재생 <Kbd keys="v" /> 평면/입체 · 정본 온톨로지 {d.manifest.counts?.entities ?? ''}객체</Text>
+      </div>
+      {notice && <Notice text={notice} />}
 
       <footer className="shell-timeline">
         <div className="shell-eras" aria-hidden>
@@ -692,29 +761,25 @@ export function App({ d, store, root, ds, scenes, boards, landing = false }: { d
         </div>
         <input type="range" className="shell-slider" min={d.manifest.time.from} max={d.manifest.time.to} value={s.year} onChange={e => store.set({ year: Number(e.currentTarget.value) })} aria-label="연도" />
         <div className="shell-tl-meta">
-          <Text size="sm" color="secondary">{fmtKo(s.year)} · {nearest(d, s.year)?.label ?? ''}</Text>
+          <Text size="sm" color="secondary">{[fmtKo(s.year), captionAt(d.events, s.year)].filter(Boolean).join(' · ')}</Text>
           <div className="shell-legend">{legend.map(l => <span key={l.label}><i style={l.swatch} />{l.label}</span>)}</div>
+          {legend.length > 0 && <button type="button" className="shell-legend-btn" popoverTarget="shell-legend-all">범례 더 보기</button>}
+          <div id="shell-legend-all" className="shell-legend is-all" popover="auto">{legend.map(l => <span key={l.label}><i style={l.swatch} />{l.label}</span>)}</div>
         </div>
       </footer>
 
-      {liveBoard && engRef.current && !narrow && <Suspense fallback={null}><BattleBar engine={engRef.current} store={store} board={liveBoard.board} shift={explorerOpen} /></Suspense>}
-
       <div className="shell-footnote">
-        <Text size="sm" color="secondary">{d.manifest.basemap?.length ? '실제 지리 기반 · Natural Earth 10m(PD) · Pleiades(CC BY) · 영토 Cliopatria(CC BY) · ' : ''}정본 온톨로지 {d.manifest.counts?.entities ?? ''}객체 · <a className="lib-link" href={LIBRARY} target="_blank" rel="noreferrer">자료실 ↗</a> · <a className="lib-link" href={`${root}credits.html`} target="_blank" rel="noreferrer">출처와 라이선스 ↗</a> · <Kbd keys="left" /><Kbd keys="right" /> 연도 <Kbd keys="space" /> 재생 <Kbd keys="v" /> 평면/입체</Text>
+        <Text size="sm" color="secondary"><a className="lib-link" href={`${root}credits.html`} target="_blank" rel="noreferrer">출처와 라이선스 ↗</a>{d.manifest.basemap?.length ? ' · Natural Earth(PD) · Pleiades·Cliopatria(CC BY)' : ''}</Text>
       </div>
     </main>
   );
 }
 
-function Tool({ label, sub, active, onClick, children }: { label: string; sub: string; active?: boolean; onClick: () => void; children: React.ReactNode }) {
+function Tool({ label, active, onClick, children }: { label: string; active?: boolean; onClick: () => void; children: React.ReactNode }) {
+  // 보이는 글자가 곧 접근명(WCAG 2.5.3). 아이콘은 장식이라 숨긴다.
   return (
-    <Tooltip content={label}>
-      {/* aria-label을 주면 접근명("전체 보기")이 보이는 글자("전체 보기 overview")를 다 담지 못해 WCAG 2.5.3 위반이 된다.
-          내용이 곧 이름이 되게 두고, 장식인 아이콘만 숨긴다. */}
-      <button className={`shell-tool${active ? ' is-active' : ''}`} onClick={onClick} aria-pressed={active}>
-        <span className="ico" aria-hidden="true">{children}</span><span className="lbl">{label}</span><span className="sub">{sub}</span>
-      </button>
-    </Tooltip>
+    <button type="button" className={`shell-tool${active ? ' is-active' : ''}`} onClick={onClick} aria-pressed={active}>
+      <span className="ico" aria-hidden="true">{children}</span><span>{label}</span>
+    </button>
   );
 }
-const nearest = (d: Dataset, y: number) => d.events.reduce<Dataset['events'][number] | null>((b, e) => (!b || Math.abs(e.year - y) < Math.abs(b.year - y)) ? e : b, null);

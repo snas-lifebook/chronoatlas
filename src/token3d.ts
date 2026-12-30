@@ -21,7 +21,8 @@ const MIN_M = 120, MAX_M = 145000;
  *  지중해 줌(z4.2)이 정확히 그 상한에 걸리는 자리라, 순서를 바꾸면 차등이 통째로 사라진다. */
 export function tokenMeters(zoom: number, scale = 1): number {
   const m = (M_PER_PX_Z0 / Math.pow(2, zoom)) * SCREEN_PX;
-  return Math.max(MIN_M, Math.min(MAX_M, m)) * scale;
+  // 도시·전장 축척(미시지도)에서는 말이 건물·언덕을 덮는다. 절반 남짓으로 줄인다.
+  return Math.max(MIN_M, Math.min(MAX_M, m)) * scale * (zoom >= 11.5 ? 0.7 : 1);
 }
 
 function easeOutCubic(t: number) {

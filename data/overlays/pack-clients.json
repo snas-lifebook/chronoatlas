@@ -147,7 +147,7 @@
       "confidence": "medium"
     },
     {
-      "name": "Caucasian Iberia",
+      "name": "캅카스 이베리아",
       "from": -65,
       "to": -26,
       "kind": "ally",
@@ -156,7 +156,7 @@
       "confidence": "low"
     },
     {
-      "name": "Caucasian Albania",
+      "name": "캅카스 알바니아",
       "from": -65,
       "to": -26,
       "kind": "ally",
@@ -182,7 +182,7 @@
       "confidence": "high"
     },
     {
-      "name": "Kingdom of Osroene",
+      "name": "오스로에네 왕국",
       "recommendation": "제외",
       "why": "이 구간의 오스로에네(에데사, 아브가르 2세)는 로마 쪽이 아니라 파르티아 쪽이다. 플루타르코스는 크라수스를 사막으로 끌고 들어가 파르티아 기병에게 넘긴 현지 왕을 배신자로 그린다. 오스로에네가 로마의 속국이 되는 것은 트라야누스·세베루스 시대로 한참 뒤다. 폴리곤 위치(동경 38~42, 북위 36~38)도 파르티아 접경이다.",
       "source": "플루타르코스 『크라수스』 (아리암네스라는 이름으로 나오는 현지 왕의 배신. 절 미확인)",

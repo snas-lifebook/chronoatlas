@@ -9,6 +9,7 @@ html, body, #app { margin: 0; height: 100%; overflow: hidden; }
 .shell.is-present .shell-explorer-pill,
 .shell.is-present .shell-env,
 .shell.is-present .shell-toolbar,
+.shell.is-present .shell-more,
 .shell.is-present .shell-timeline,
 .shell.is-present .shell-footnote,
 .shell.is-present .shell-board .bd-source, .shell.is-present .shell-board .bd-ticks { display: none; }   /* 발표 때는 재생 바만. 출처·눈금은 교보재 */
@@ -36,13 +37,15 @@ html, body, #app { margin: 0; height: 100%; overflow: hidden; }
 .shell-map { position: absolute; inset: 0; }
 .shell > *:not(.shell-map) { z-index: 2; }
 
-.shell-title { position: absolute; top: 20px; left: 24px; pointer-events: none; display: grid; gap: 2px; }
+.shell-title { position: absolute; top: 16px; left: 24px; pointer-events: none; display: grid; gap: 2px; }
+.shell-title, .shell-year-brief { padding: 8px 12px; border-radius: 12px; border: 1px solid var(--color-border); color: var(--color-text-primary);
+  background: color-mix(in srgb, var(--color-background-surface) 90%, transparent); backdrop-filter: blur(8px); }
 /* 색은 아래 「지도 위 맨글씨」 절이 스킨에서 받아 온다 — 여기서 다시 박으면 OS 테마로 되돌아간다. */
 .shell-year { font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 
 /* 「그 해에 누가·어디가·무엇이」(R36). 타이틀 옆 — 탐색 카드(top 116)·툴바(bottom 120)·인스펙터(right 360)를 피한 유일한 자리다.
    카드가 아니라 글자만 얹는다(P14b 면적을 먹지 않게). 좁은 화면에서는 숨긴다. */
-.shell-year-brief { position: absolute; top: 22px; left: 300px; right: 404px; display: grid; gap: 3px; align-content: start; }
+.shell-year-brief { position: absolute; top: 16px; left: 312px; width: fit-content; max-width: calc(100% - 312px - 408px); display: grid; gap: 3px; align-content: start; }
 .shell-year-brief .yb-row { display: grid; grid-template-columns: 30px 1fr; gap: 8px; align-items: baseline; }
 .shell-year-brief .yb-k { font-size: 11px; letter-spacing: 0.04em; }
 .shell-year-brief .yb-v { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 13px; line-height: 1.35; }
@@ -55,14 +58,17 @@ html, body, #app { margin: 0; height: 100%; overflow: hidden; }
 
 .shell-explorer-head { display: flex; align-items: center; gap: 6px; }
 .shell-explorer-head > :first-child { flex: 1; }
-.shell-explorer-pill { position: absolute; top: 116px; left: 24px; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-background-surface); color: var(--color-text-primary); font: 600 13px var(--font-family-body); cursor: pointer; box-shadow: var(--shadow-med, 0 4px 16px rgba(0,0,0,.08)); }
-.shell-explorer { position: absolute; top: 116px; left: 24px; width: 300px; max-height: calc(100% - 116px - 140px); display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
-.shell-right { position: absolute; top: 20px; right: 24px; width: 360px; max-height: calc(100% - 250px); display: flex; flex-direction: column; gap: 8px; }
+.shell-left { position: absolute; left: 24px; top: 128px; bottom: 166px; width: 340px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; pointer-events: none; }
+.shell > .shell-left { z-index: auto; }   /* 인용 카드(.bt-quote)가 콜아웃 위에 서게 */
+.shell-left > * { pointer-events: auto; position: relative; z-index: 2; }
+.shell-explorer-pill { flex: none; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-background-surface); color: var(--color-text-primary); font: 600 13px var(--font-family-body); cursor: pointer; box-shadow: var(--shadow-med, 0 4px 16px rgba(0,0,0,.08)); }
+.shell-explorer { flex: 0 1 auto; min-height: 120px; width: 300px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+.shell-right { position: absolute; top: 20px; right: 24px; width: 360px; max-height: calc(100% - 220px); display: flex; flex-direction: column; gap: 8px; }
 .shell-inspector { display: grid; gap: 6px; }
 .shell-graph { flex: 0 0 auto; display: grid; gap: 6px; }
 .shell-graph-toggle { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; }
 .shell-graph-canvas { width: 100%; height: 200px; display: block; touch-action: none; border-radius: var(--radius-element, 8px); background: var(--color-background-muted); }
-.shell-env { position: absolute; right: 24px; bottom: 120px; display: grid; gap: 8px; justify-items: end; }
+.shell-env { position: absolute; right: 24px; bottom: 116px; display: grid; gap: 8px; justify-items: end; }
 .shell-zoom { display: grid; gap: 4px; }
 .shell-actions { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
 
@@ -87,17 +93,18 @@ html, body, #app { margin: 0; height: 100%; overflow: hidden; }
 .shell-layers .skin-block { display: grid; gap: 6px; padding: 2px 4px 10px; border-bottom: 1px solid var(--color-border); margin-bottom: 4px; }
 .shell-layers .skin-block .astryx-segmented-control { width: 100%; }
 
-.shell-toolbar { position: absolute; left: 50%; bottom: 140px; transform: translateX(-50%); display: flex; gap: 2px; padding: 4px;
-  background: var(--color-background-surface); border: 1px solid var(--color-border); border-radius: 14px; box-shadow: var(--shadow-med, 0 4px 16px rgba(0,0,0,.08)); }
-.shell-tool { display: grid; justify-items: center; gap: 1px; min-width: 76px; padding: 8px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--color-text-primary); cursor: pointer; font: inherit; }
+.shell-toolbar { position: absolute; left: 50%; bottom: 116px; transform: translateX(-50%); display: flex; gap: 2px; padding: 3px; white-space: nowrap;
+  background: var(--color-background-surface); border: 1px solid var(--color-border); border-radius: 12px; box-shadow: var(--shadow-med, 0 4px 16px rgba(0,0,0,.08)); }
+.shell-tool { display: flex; align-items: center; justify-content: center; gap: 5px; height: 32px; padding: 0 9px; border: 0; border-radius: 9px; background: transparent; color: var(--color-text-primary); cursor: pointer; font: 600 12px var(--font-family-body); }
 .shell-tool:hover { background: var(--color-background-muted); }
 .shell-tool.is-active { background: var(--color-accent); color: var(--color-on-accent, #fff); }
-.shell-tool .ico { font-size: 16px; line-height: 1.2; }
-.shell-tool .lbl { font-size: 12px; font-weight: 600; }
-/* opacity 0.7이던 것: 10px 글자라 4.5:1을 못 넘겨 Lighthouse 대비 감사에 걸렸다. 토큰 색으로 낮추되 투명도는 쓰지 않는다. */
-.shell-tool .sub { font-size: 10px; letter-spacing: 0.04em; color: var(--color-text-secondary); }
-/* 강조색 위에서는 opacity를 더 주면 안 된다. 0.85만 줘도 #d9e8fa/#0064e0 = 4.32로 4.5:1을 못 넘겼다. */
-.shell-tool.is-active .sub { color: inherit; }
+.shell-tool .ico { font-size: 15px; }
+.shell-more, .shell-legend.is-all { position: fixed; inset: auto; margin: 0; padding: 10px; border: 1px solid var(--color-border); border-radius: 12px; color: var(--color-text-primary); background: var(--color-background-surface); box-shadow: var(--shadow-med, 0 4px 16px rgba(0,0,0,.08)); }
+.shell-more { left: 50%; bottom: 160px; transform: translateX(-50%); width: 340px; }
+.shell-more:popover-open { display: grid; gap: 10px; }
+.shell-more-tools { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2px; }
+.shell-notice { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 20; padding: 8px 14px; border-radius: 10px; font-size: 13px; white-space: nowrap; color: var(--color-text-primary); background: var(--color-background-surface); border: 1px solid var(--color-border); box-shadow: var(--shadow-med, 0 4px 16px rgba(0,0,0,.12)); }
+.shell-notice button { margin-left: 8px; font: inherit; cursor: pointer; border: 0; background: none; color: inherit; text-decoration: underline; }
 
 .shell-timeline { position: absolute; left: 0; right: 0; bottom: 0; height: 108px; padding: 8px 24px 8px; display: grid; grid-template-rows: 16px 12px 20px 1fr; gap: 2px;
   background: color-mix(in srgb, var(--color-background-surface) 82%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--color-border); }
@@ -109,12 +116,17 @@ html, body, #app { margin: 0; height: 100%; overflow: hidden; }
 .shell-ticks i { position: absolute; top: 2px; width: 2px; height: 10px; background: var(--color-text-secondary); opacity: 0.55; cursor: pointer; }
 .shell-ticks i:hover { opacity: 1; width: 3px; }
 .shell-slider { width: 100%; margin: 0; accent-color: var(--color-text-primary); }
-.shell-tl-meta { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.shell-legend { display: flex; gap: 10px; font-size: 12px; color: var(--color-text-secondary); flex-wrap: wrap; justify-content: flex-end; }
-.shell-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.shell-tl-meta { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.shell-tl-meta > :first-child { flex: none; white-space: nowrap; }
+.shell-legend { display: flex; gap: 2px 10px; font-size: 12px; line-height: 18px; color: var(--color-text-secondary); flex-wrap: wrap; }
+.shell-tl-meta > .shell-legend:not(.is-all) { flex: 1; min-width: 0; height: 18px; overflow: hidden; justify-content: flex-end; }   /* 한 줄. 넘친 항목은 「더 보기」에 */
+.shell-legend span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .shell-legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.shell-legend-btn { flex: none; border: 0; background: none; padding: 0; font: 600 12px var(--font-family-body); color: var(--color-text-primary); cursor: pointer; text-decoration: underline; }
+.shell-legend.is-all { display: none; right: 16px; bottom: 60px; max-width: min(520px, calc(100% - 48px)); max-height: 50vh; overflow: auto; }
+.shell-legend.is-all:popover-open { display: flex; }
 
-.shell-footnote { position: absolute; left: 24px; bottom: 114px; pointer-events: none; }
+.shell-footnote { position: absolute; left: 24px; bottom: 114px; max-width: calc(50% - 230px); overflow: hidden; white-space: nowrap; pointer-events: none; }
 .shell-footnote a { pointer-events: auto; }
 
 /* ── 지도 위 맨글씨 ────────────────────────────────────────────────────────────
@@ -127,39 +139,42 @@ html, body, #app { margin: 0; height: 100%; overflow: hidden; }
      App이 셸에 `--map-ink`(스킨 label)·`--map-halo`(스킨 halo)를 얹고, 이 세 덩어리와 그
      자손이 그것만 쓴다. 테두리를 같이 두르는 것은 바탕이 단색이 아니라서다(음영·수심·영토).
      토큰 폴백을 남긴 이유: 이름이 틀리면 CSS는 경고 없이 색을 잃는다(파일 머리 P1). */
-.shell-title,
-.shell-year-brief,
 .shell-footnote {
   color: var(--map-ink, var(--color-text-primary));
   text-shadow: 0 0 2px var(--map-halo, transparent), 0 0 5px var(--map-halo, transparent);
 }
 /* astryx Text는 `.astryx-text.secondary`로 색을 박는다(0,2,0) — 셸을 하나 더 얹어 이긴다. */
-.shell .shell-title .astryx-text,
 .shell .shell-footnote .astryx-text { color: inherit; }
 /* 각주의 키캡(astryx Kbd = <kbd>)은 자기 판을 갖고 있다. 판 위 글자에 테두리까지 두르면 탁해진다.
    클래스가 아니라 요소로 고른다 — Kbd는 stylex 원자 클래스만 달고 나와 붙잡을 이름이 없다. */
 .shell-footnote kbd { text-shadow: none; }
 
-/* 말판 페이즈 카드(R37). 탐색(top 116)·툴바(bottom 120 중앙)·타임라인(bottom 0)을 피한 왼쪽 아래. */
-.shell-board { position: absolute; left: 24px; bottom: 140px; width: 340px; display: grid; gap: 8px; }
-.shell-board.is-shift { left: 340px; }
+/* 말판 페이즈 카드(R37). 왼쪽 열(.shell-left) 아래쪽에 쌓인다 */
+.shell-board { flex: 0 0 auto; margin-top: auto; width: 340px; box-sizing: border-box; display: grid; gap: 8px; }
+.shell.is-present .shell-left { bottom: 140px; }
+/* 세부 지도: 왼쪽 위는 콜아웃 칸 자리다. 목록 단추만 위로 올리고 그 밑에서 칸이 시작한다 */
+html[data-micro] .shell:not(.is-present) .shell-left { top: 12px; }
+html[data-micro] .shell:not(.is-present) .ca-callout-col.is-left { padding-top: 36px; box-sizing: border-box; }
+html[data-micro] .banner-card.is-dock { display: none; }
+@media (min-width: 1024px) { html[data-micro] .shell:not(.is-present) .shell-right { top: 48px; max-height: calc(100% - 248px); } }   /* 「설명 ×」 단추 밑에서 */
 .shell-board .bd-title { font-size: 14px; font-weight: 600; line-height: 1.3; }
 .shell-board .bd-phase { font-size: 13px; }
 .shell-board .bd-note { font-size: 12px; line-height: 1.45; color: var(--color-text-secondary); max-height: 4.4em; overflow: auto; }
 .shell-board .bd-source { font-size: 11px; line-height: 1.4; color: var(--color-text-secondary); max-height: 3.2em; overflow: auto; }
 .shell-board .bd-slider { width: 100%; margin: 0; accent-color: var(--color-text-primary); }
 .shell-board .bd-ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--color-text-secondary); }
-@media (max-width: 1023px) { .shell-board, .shell-board.is-shift { display: none; } }
+@media (max-width: 1023px) { .shell-board { display: none; } }
 
 /* 낮은 화면(노트북 반쪽·패널)에선 그래프 카드가 환경 세그먼트를 덮는다 — 접는다. 인스펙터의 관계 목록이 대신한다 */
 @media (max-height: 640px) { .shell-graph { display: none; } }
 
 @media (max-width: 1023px) {
-  .shell-explorer { top: auto; bottom: 200px; left: 12px; right: 12px; width: auto; max-height: 40%; }
-  .shell-explorer-pill { top: auto; bottom: 200px; left: 12px; }
-  .shell-right { top: 12px; left: 12px; right: 12px; width: auto; }
+  .shell-left { left: 12px; right: 12px; width: auto; top: 40%; bottom: 164px; justify-content: flex-end; }
+  .shell-explorer { width: 100%; }
+  .shell-right { top: 12px; left: 12px; right: 12px; width: auto; max-height: 36%; }
   .shell-graph { display: none; }
-  .shell-env { right: 12px; bottom: 100px; }
+  .shell-env { right: 12px; bottom: 116px; }
+  .shell:has(.shell-right) .shell-title { visibility: hidden; }
   .shell-title { left: 12px; top: 12px; }
   .shell-footnote { display: none; }
 }
@@ -333,7 +348,7 @@ html[data-micro] .shell-year-brief { display: none; }
 
 /* 콜아웃 칸이 인스펙터·범례와 겹치지 않게. 칸 top은 Callouts.tsx가 실측으로 넣고,
    여기서는 아래쪽만 잡는다 — 일반 모드는 타임라인·툴바가 아래 200px을 먹는다. */
-.shell:not(.is-present) .ca-callout-col { bottom: 210px; }
+.shell:not(.is-present) .ca-callout-col { bottom: 192px; }
 /* 카드가 화면보다 길면 잘리는 대신 굴러간다. 알레시아는 콜아웃이 아홉이라 900px
    창에서 828px을 쓰고 마지막 카드가 `overflow: hidden`에 잘렸다(River 화면). */
 .ca-callout-col { overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; scrollbar-width: thin; }
@@ -409,7 +424,7 @@ html[data-micro] .shell-year-brief { display: none; }
 .bt-controls { display: flex; gap: 6px; align-items: center; }
 .bt-count { margin-left: auto; font-size: 12px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 .shell-board .bd-cite { font-size: 11px; color: var(--color-text-secondary); }
-.bt-quote { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 5; max-width: min(640px, 80vw); padding: 20px 28px; text-align: center;
+.bt-quote { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 5; max-width: min(640px, 80vw); padding: 20px 28px; text-align: center;
   background: color-mix(in srgb, var(--color-background-surface) 88%, transparent); border: 1px solid var(--color-border); border-radius: var(--radius-element, 8px); box-shadow: var(--shadow-med, 0 4px 16px rgba(0,0,0,.12)); }
 .bt-quote p { margin: 0 0 8px; font-size: 20px; line-height: 1.5; font-weight: 600; color: var(--color-text-primary); word-break: keep-all; }
 .bt-quote footer { font-size: 12px; color: var(--color-text-secondary); }
@@ -445,7 +460,7 @@ button.chip:hover { border-color: var(--color-text-primary); }
 .mobile-sheet .shell-right { position: static; width: auto; max-height: none; }   /* 시트 안의 인스펙터는 흐름 배치 */
 .ca-callouts.is-narrow .ca-callout-lines { pointer-events: none; } .ca-callouts.is-narrow .ca-tap { pointer-events: auto; cursor: pointer; }
 @media (max-width: 620px) {
-  .shell-explorer, .shell-explorer-pill, .shell-legend, .shell-env, .shell-footnote, .shell-scan-note, .shell-board, .shell-toolbar, .shell-timeline, .shell-year-brief, .shell-title { display: none !important; }
+  .shell-left, .shell-more, .shell-explorer, .shell-explorer-pill, .shell-legend, .shell-env, .shell-footnote, .shell-scan-note, .shell-board, .shell-toolbar, .shell-timeline, .shell-year-brief, .shell-title { display: none !important; }
   .shell-scene-nav { bottom: 76px; }          /* 시트(peek 68px) 위 */
   .shell-scene-nav .sn-jump { min-height: 44px; }
   .mobile-sheet.is-half ~ .shell-scene-nav, .mobile-sheet.is-full ~ .shell-scene-nav { display: none; }   /* 시트를 펼치면 장면 알약은 시트 밑에 깔린다. 손잡이로 접으면 돌아온다 */
@@ -484,6 +499,10 @@ html[data-skin="satellite"] .shell-year, html[data-skin="satellite"] .shell-pres
 .bc-line { font-size: 12px; color: #6B6353; line-height: 1.4; }
 .bc-flag { width: 34px; height: 44px; background: var(--faction); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); display: grid; place-items: start center; padding-top: 4px; }
 .bc-flag img { width: 24px; height: 24px; object-fit: contain; }
+.banner-card.is-dock { position: relative; margin-top: auto; flex: none; box-sizing: border-box; }
+.banner-card.is-dock::before { display: none; }
+.banner-card.is-dock + .shell-board { margin-top: 0; }
+.mobile-sheet .ins { min-height: 0; overflow: visible; }
 .bc-close { position: absolute; right: 6px; top: 4px; border: 0; background: none; font-size: 16px; color: #6B6353; cursor: pointer; line-height: 1; }
 
 /* 콜아웃 칸 넘침 대응(Callouts.tsx compact). 1: 글자·여백, 2: 사진·링크 접음 */

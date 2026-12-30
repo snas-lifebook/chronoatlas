@@ -97,11 +97,15 @@ function towerIcon(color: string): ImageData {
   return g.getImageData(0, 0, S, S);
 }
 
-/** 대푯점 소스: 면·선 피처 중 점 표식(진영·사건 자리)이 필요한 것만. 폴리곤 소스에 circle을 얹으면 정점마다 점이 찍힌다. */
-function markPoints(def: MicroMapDef) {
+/** 대푯점 소스: 점 표식(진영·사건 자리)과 이름표 자리(mark=name). 폴리곤 소스에 circle·symbol을 얹으면 정점·타일마다 찍힌다.
+ *  `skip`은 정착지 층이 이미 찍는 이름. */
+export function markPoints(def: MicroMapDef, skip: ReadonlySet<string> = new Set()) {
   const out: object[] = [];
   for (const f of def.features) {
     const p = f.properties as Record<string, unknown>;
+    const name = p.name_ko as string | undefined;
+    const spot = name && KIND_PAINT[p.kind as string]?.label && !skip.has(name) ? representativePoint(f.geometry) : null;
+    if (spot) out.push({ type: 'Feature', properties: { ...p, mark: 'name' }, geometry: { type: 'Point', coordinates: spot } });
     const flagged = MARK_FLAGS.some(k => p[k] === true);
     const rep = p.kind === 'gaul_camp' || (p.kind === 'hill' && f.geometry.type !== 'Point');
     if (!flagged && !rep) continue;
@@ -113,7 +117,7 @@ function markPoints(def: MicroMapDef) {
 
 export function createMicro(map: maplibregl.Map, opts: {
   root: string; ds: string; palette: Record<string, string>; halo: () => string;
-  before?: () => string | undefined; onEnter?: (def: MicroMapDef) => void; onLeave?: () => void;
+  before?: () => string | undefined; skipNames?: (def: MicroMapDef) => ReadonlySet<string>; onEnter?: (def: MicroMapDef) => void; onLeave?: () => void;
 }) {
   let active: MicroMapDef | null = null;
   const color = (c: string) => c === 'rome' ? (opts.palette['로마'] ?? '#A4243B') : c === 'gaul' ? (opts.palette['갈리아'] ?? '#3E7C4F') : c;
@@ -154,10 +158,10 @@ export function createMicro(map: maplibregl.Map, opts: {
     map.addLayer({ id: 'micro-point', type: 'circle', source: 'micro', filter: ['all', ['==', ['geometry-type'], 'Point'], ['in', ['get', 'kind'], kinds(p => !!p.point)]],
       paint: { 'circle-radius': matchExpr(p => p.point?.radius, 5), 'circle-color': matchExpr(p => p.point?.color, '#b8860b'), 'circle-stroke-color': matchExpr(p => p.point?.stroke, '#3a2f22'), 'circle-stroke-width': matchExpr(p => p.point?.strokeWidth, 1.4) } }, before);
     // 대푯점: 진영(면)과 사건 자리(플래그). 사건 자리는 크게, 세력색.
-    map.addLayer({ id: 'micro-mark', type: 'circle', source: 'micro-pt',
+    map.addLayer({ id: 'micro-mark', type: 'circle', source: 'micro-pt', filter: ['!=', ['get', 'mark'], 'name'],
       paint: { 'circle-radius': ['case', ['==', ['get', 'mark'], 'event'], 11, matchExpr(p => p.point?.radius, 6)], 'circle-color': ['case', ['==', ['get', 'mark'], 'event'], rome, matchExpr(p => p.point?.color, '#9C8C63')],
         'circle-stroke-color': '#fff', 'circle-stroke-width': ['case', ['==', ['get', 'mark'], 'event'], 3, 2], 'circle-opacity': 0.9 } }, before);
-    map.addLayer({ id: 'micro-label', type: 'symbol', source: 'micro', filter: ['in', ['get', 'kind'], kinds(p => !!p.label)],
+    map.addLayer({ id: 'micro-label', type: 'symbol', source: 'micro-pt', filter: ['==', ['get', 'mark'], 'name'],
       // 3단 위계: 지역(자간 넓게·크게·옅게) > 랜드마크(굵게) > 보조(작게). symbol-sort-key가 낮을수록 먼저 자리를 잡아 충돌 때 위계 순으로 살아남는다.
       layout: { 'text-field': ['get', 'name_ko'], 'text-font': ['KlokanTech Noto Sans CJK Bold'],
         'text-size': ['case', ['in', ['get', 'kind'], ['literal', LABEL_TIER1]], 15, ['in', ['get', 'kind'], ['literal', LABEL_TIER3]], 11, 13],
@@ -178,27 +182,30 @@ export function createMicro(map: maplibregl.Map, opts: {
   /** 그 해에 아직 안 세워진 건물을 가린다(옛 엔진 hideUnbuilt). 피처의 `built_year`가 해보다 크면 숨긴다. 연도 없는 피처는 늘 보인다.
    *  카이사레움(BC 30년대 착수)이 BC 47 알렉산드리아 판에, 폼페이우스 극장(BC 55 봉헌)이 BC 60 로마 판에 서 있던 구멍이다. */
   const BASE = new Map<string, unknown>();
-  let year: number | null = null;
+  let year: number | null = null, hidden: string[] = [];
   function applyYear() {
-    if (year == null || !map.getSource('micro')) return;
+    if (!map.getSource('micro')) return;
     // built_year: 그 해보다 앞이면 숨김 · gone_year: 그 해부터 숨김(R59, 로마 시내 BC 44/AD 41 겸용)
-    const f: any = ['all',
+    const f: any = year == null ? ['all'] : ['all',
       ['any', ['!', ['has', 'built_year']], ['<=', ['get', 'built_year'], year]],
       ['any', ['!', ['has', 'gone_year']], ['>', ['get', 'gone_year'], year]]];
     for (const id of MICRO_LAYERS) {
       if (id === 'micro-basemap' || !map.getLayer(id)) continue;
       if (!BASE.has(id)) BASE.set(id, map.getFilter(id) ?? null);
       const base = BASE.get(id);
-      map.setFilter(id, (base ? ['all', base, f] : f) as any);
+      const g = id === 'micro-label' && hidden.length ? ['all', f, ['!', ['in', ['get', 'name_ko'], ['literal', hidden]]]] : f;
+      map.setFilter(id, (base ? ['all', base, g] : g) as any);
     }
     // 도판도 시기를 가진다(basemap.from_year). 그 해보다 앞이면 안 깐다, 로마 도판은 제정기 도시라 BC 753 밑에 두면 없던 것이 비친다.
     const bm = active?.basemap;
-    if (map.getLayer('micro-basemap')) map.setLayoutProperty('micro-basemap', 'visibility', bm?.from_year != null && year < bm.from_year ? 'none' : 'visible');
+    if (map.getLayer('micro-basemap')) map.setLayoutProperty('micro-basemap', 'visibility', bm?.from_year != null && year != null && year < bm.from_year ? 'none' : 'visible');
   }
   return {
     active: () => active,
     /** 연도가 바뀌면 부른다. 건물의 built_year를 본다. */
     setYear(y: number) { year = y; applyYear(); },
+    /** 말판이 같은 이름을 이미 찍을 때 지도 이름표를 뺀다. */
+    hideLabels(names: string[]) { if (names.join() !== hidden.join()) { hidden = names; applyYear(); } },
     /** setStyle이 소스를 지운 뒤 다시 들어오게 한다(같은 id면 enter가 조기 반환하므로). */
     reset() { active = null; BASE.clear(); },
     enter(def: MicroMapDef) {
@@ -206,7 +213,7 @@ export function createMicro(map: maplibregl.Map, opts: {
       ensureLayers();
       active = def;
       (map.getSource('micro') as maplibregl.GeoJSONSource).setData({ type: 'FeatureCollection', features: def.features } as any);
-      (map.getSource('micro-pt') as maplibregl.GeoJSONSource).setData(markPoints(def) as any);
+      (map.getSource('micro-pt') as maplibregl.GeoJSONSource).setData(markPoints(def, opts.skipNames?.(def)) as any);
       setBasemap(def);
       // 도판이 깔리면 채움을 씻어 내린다(옛 SCAN_WASH). 도판이 없으면 원래 값.
       map.setPaintProperty('micro-fill', 'fill-opacity', fillOpacity(def.basemap ? 0.45 : 1));
