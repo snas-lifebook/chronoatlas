@@ -622,3 +622,9 @@ button.p20-chip { cursor: pointer; }
 .shell.has-p20-split .p20-panel { top: 0; right: 0; bottom: 0; width: 46vw; display: flex; flex-direction: column; justify-content: center;
   padding: 24px 28px; box-sizing: border-box; background: #EDEADF; border-left: 1px solid #4A4538; }
 .shell.has-p20-split .p20-panel .p20-tet { width: 100%; }
+/* 전투 자막 띠. data-map-cover라 카메라가 비켜 선다 */
+.bt-caption { position: fixed; left: 50%; bottom: 168px; transform: translateX(-50%); z-index: 3; width: min(620px, 44vw); box-sizing: border-box; padding: 12px 18px; border-radius: 12px; pointer-events: auto;
+  background: var(--color-background-surface); border: 1px solid var(--color-border); color: var(--color-text-primary); word-break: keep-all; }
+.bt-caption-head { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
+.bt-caption-head span { color: var(--color-text-secondary); }
+.bt-caption p { margin: 6px 0 0; font-size: 17px; line-height: 1.5; font-weight: 600; }
