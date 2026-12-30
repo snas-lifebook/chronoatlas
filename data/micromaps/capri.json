@@ -13,19 +13,18 @@
   "span": 0.25
  },
  "view": {
-  "center": [
-   14.262628,
-   40.55823
-  ],
-  "zoom": 13,
+  "center": [14.2405, 40.5525],
+  "zoom": 13.4,
   "pitch": 0,
   "bearing": 0
  },
- "hide": [
-  "movements"
+ "demCoast": true,
+  "hide": [
+  "movements",
+  "territory"
  ],
  "basemap": null,
- "dem": {
+  "dem": {
   "dir": "terrain-capri",
   "minzoom": 8,
   "maxzoom": 12

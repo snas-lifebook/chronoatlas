@@ -68,6 +68,8 @@ export const MicroMap = z.object({
   source: z.string().min(10),
   home: z.object({ at: LonLat, minZoom: z.number().min(8).max(14), span: z.number().positive().max(2) }),
   view: z.object({ center: LonLat, zoom: z.number().min(8).max(16), pitch: z.number().min(0).max(85).default(0), bearing: z.number().default(0) }),
+  // 일반화 해안선(NE 10m)이 섬·만을 틀리게 그리는 곳: 바다 마스크를 끄고 실측 DEM의 해발 0을 바다로 칠한다. 저지대·석호가 많은 곳은 켜지 않는다.
+  demCoast: z.boolean().default(false),
   hide: z.array(z.string()).default(['movements']),
   basemap: Basemap.nullable().default(null),
   dem: z.object({ dir: z.string().regex(/^terrain-[a-z0-9-]+$/), minzoom: z.number().int().default(8), maxzoom: z.number().int().default(12) }).nullable().default(null),

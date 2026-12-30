@@ -140,6 +140,7 @@ classDiagram
     +string source
     +MicroMapHome home
     +MicroMapView view
+    +boolean demCoast?
     +string[] hide?
     +Basemap basemap?
     +MicroMapDem dem?

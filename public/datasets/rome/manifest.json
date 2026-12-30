@@ -143,7 +143,6 @@
    "id": "cannae-board",
    "title": "칸나이: 자루가 닫히는 세 장면",
    "year": -216,
-   "sel": "event:칸나이전투",
    "center": [
     16.1305,
     41.3034
@@ -440,10 +439,10 @@
    "year": -42,
    "micro": "philippi",
    "center": [
-    24.3387,
-    41.0251
+    24.308,
+    41.022
    ],
-   "zoom": 11,
+   "zoom": 12.4,
    "pitch": 0,
    "bearing": 0,
    "view": "2d",
@@ -495,10 +494,10 @@
    "year": 27,
    "micro": "capri",
    "center": [
-    14.262628,
-    40.55823
+    14.2405,
+    40.5525
    ],
-   "zoom": 13,
+   "zoom": 13.4,
    "pitch": 0,
    "bearing": 0,
    "view": "2d",
@@ -1623,7 +1622,7 @@
     12.47,
     41.9
    ],
-   "zoom": 10.8,
+   "zoom": 13.2,
    "pitch": 0,
    "bearing": 0,
    "view": "2d",
@@ -1638,7 +1637,8 @@
     "story_battles"
    ],
    "group": "포인트 12·13·14 · 네로에서 콘스탄티누스까지",
-   "note": "대화재의 누명을 쓴 기독교인이 로마에서 처형된다. 베드로와 바울로도 이 무렵 로마에서 죽는다(전승)."
+   "note": "대화재의 누명을 쓴 기독교인이 로마에서 처형된다. 베드로와 바울로도 이 무렵 로마에서 죽는다(전승).",
+   "micro": "roma"
   },
   {
    "id": "p1214-grain-66",
@@ -2405,7 +2405,7 @@
  ],
  "library": "https://roma-library.pages.dev",
  "source": "정본 entities.jsonl/links.jsonl → scripts/adapt.ts",
- "generated": "2026-12-14",
+ "generated": "2026-12-30",
  "counts": {
   "entities": 672,
   "links": 730,

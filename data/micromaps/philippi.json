@@ -13,20 +13,17 @@
   "span": 0.4
  },
  "view": {
-  "center": [
-   24.3387,
-   41.0251
-  ],
-  "zoom": 11,
+  "center": [24.308, 41.022],
+  "zoom": 12.4,
   "pitch": 0,
   "bearing": 0
  },
  "hide": [
   "movements",
-  "people"
- ],
+  "people", "territory"],
  "basemap": null,
- "dem": {
+ "demCoast": true,
+  "dem": {
   "dir": "terrain-philippi",
   "minzoom": 8,
   "maxzoom": 12
