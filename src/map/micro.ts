@@ -170,12 +170,31 @@ export function createMicro(map: maplibregl.Map, opts: {
         'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.9, 'text-max-width': 9, 'text-optional': true, 'text-allow-overlap': false },
       paint: { 'text-color': ['case', ['in', ['get', 'kind'], ['literal', LABEL_TIER1]], '#5A4E38', '#2B2721'], 'text-halo-color': opts.halo(), 'text-halo-width': 2.2 } }, before);
   }
+  /** 스캔 도판의 네모난 가장자리를 풀어 바탕에 녹인다. 실패하면 원본 그대로. */
+  function feather(url: string) {
+    const img = new Image();
+    img.onload = () => {
+      const src = map.getSource('micro-basemap') as { url?: string; updateImage(o: { url: string }): void } | undefined;
+      if (!src || src.url !== url) return;   // 그 사이 다른 지도로 옮겼다
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const g = c.getContext('2d')!; g.drawImage(img, 0, 0); g.globalCompositeOperation = 'destination-in';
+      for (const [x, y] of [[c.width, 0], [0, c.height]]) {
+        const grad = g.createLinearGradient(0, 0, x, y);
+        for (const [at, a] of [[0, 0], [0.07, 1], [0.93, 1], [1, 0]]) grad.addColorStop(at, `rgba(0,0,0,${a})`);
+        g.fillStyle = grad; g.fillRect(0, 0, c.width, c.height);
+      }
+      src.updateImage({ url: c.toDataURL('image/webp', 0.85) });
+    };
+    img.src = url;
+  }
   function setBasemap(def: MicroMapDef | null) {
     if (map.getLayer('micro-basemap')) map.removeLayer('micro-basemap');
     if (map.getSource('micro-basemap')) map.removeSource('micro-basemap');
     const bm = def?.basemap; if (!bm) return;
     const { w, e, n, s } = bm.corners;
-    map.addSource('micro-basemap', { type: 'image', url: `${opts.root}datasets/${opts.ds}/rasters/${bm.file}`, coordinates: [[w, n], [e, n], [e, s], [w, s]] });
+    const url = `${opts.root}datasets/${opts.ds}/rasters/${bm.file}`;
+    map.addSource('micro-basemap', { type: 'image', url, coordinates: [[w, n], [e, n], [e, s], [w, s]] });
+    feather(url);
     // 도판은 배경이고 우리 마킹이 주인공이다: 미시 채움 층 아래에 깐다.
     map.addLayer({ id: 'micro-basemap', type: 'raster', source: 'micro-basemap', minzoom: bm.min_zoom ?? 11, paint: { 'raster-opacity': bm.opacity ?? 0.85, 'raster-fade-duration': 0 } }, 'micro-fill');
   }

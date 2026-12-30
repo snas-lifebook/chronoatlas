@@ -19,7 +19,7 @@ import { peopleAtYear, peopleGeoJSON } from '../people';
 import { PACK_EXTRA, PACK_BATTLES, PACK_CAST, PACK_EMBLEMS, PACK_MOVEMENTS, PACK_POLITY_COLORS, clientsAt, hiddenIds, legionsAt, packHatchAt, sceneBrief, loadSceneText, loadLegions, loadPack, packsFor, setHatchOverride } from '../packData';
 import { setPersonTokenColors } from '../tokenColor';
 import type { TetData, ReignData } from '../p20panels';
-import { scenesInGroup, stepScene, presentGroupOf, isPresentGroup, PRESENT_GROUP, DETAIL_GROUP } from '../present';
+import { scenesInGroup, stepScene, presentGroupOf, presentGroups, isPresentGroup, PRESENT_GROUP, DETAIL_GROUP } from '../present';
 import { legPhase, ROUTE_PHASES } from '../routes';
 import { createBookmarks, BOOKMARK_GROUP } from '../bookmarks';
 import { LIBRARY, libraryObject } from '../links';
@@ -184,6 +184,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
   }, [playing]);
 
   // 키보드 전부(DESIGN §2)
+  const startPresentRef = useRef(() => {});
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).tagName === 'INPUT') return;
@@ -195,7 +196,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
       else if (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); setSearching('find'); }
       else if (e.key === 'v' || e.key === 'V') store.set({ view: st.view === '2d' ? '3d' : '2d' }); // '3'은 레이어 3(도시)와 충돌해 V로
       else if (e.key === 'l' || e.key === 'L') store.set({ lines: !st.lines });   // 선 토글(2026-09-18)
-      else if (e.key === 'f' || e.key === 'F') store.set({ present: !st.present });
+      else if (e.key === 'f' || e.key === 'F') { if (st.present) store.set({ present: false, slide: false }); else startPresentRef.current(); }
       // H 설명창 접기(전체 → 간략 → 숨김 → 전체) · M 좌우 옮기기. 발표 중에 손이 가는 키다.
       else if (e.key === 'h' || e.key === 'H') setHud(x => (x === 'full' ? 'slim' : x === 'slim' ? 'off' : 'full'));
       else if (e.key === 'm' || e.key === 'M') setHudSide(x => (x === 'left' ? 'right' : 'left'));
@@ -227,6 +228,13 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
   // 세부 지도에서 「↩ 발표」가 돌아갈 그룹. 발표 그룹이 하나(카이사르 팩)일 때는 상수였는데 포인트 묶음이 생겨 **왔던 그룹**을 기억한다(R59).
   const lastPresentRef = useRef(PRESENT_GROUP);
   useEffect(() => { const g = presentGroupOf(allScenes, s.scene); if (isPresentGroup(g)) lastPresentRef.current = g; }, [s.scene, allScenes]);
+  // 발표 시작: 보던 장면이 발표·세부 장면이면 그 자리에서, 아니면 마지막 발표 그룹의 첫 장부터(HUD 제목과 지도가 어긋나지 않게).
+  const startPresent = () => {
+    const g = curScene?.group;
+    if (!g || !(isPresentGroup(g) || g === DETAIL_GROUP || g === BOOKMARK_GROUP)) { const first = scenesInGroup(allScenes, lastPresentRef.current)[0]; if (first) goScene(first); }
+    store.set({ present: true });
+  };
+  startPresentRef.current = startPresent;
   // 포인트 묶음 교보재(p12·p345·p911)는 그 해나 그 장면에 들어설 때 받는다(R59). 처음 받은 묶음만 엔진을 다시 싣고 말·범례를 다시 센다.
   useEffect(() => {
     for (const id of packsFor(s.year, s.scene)) loadPack(id).then(fresh => { if (fresh) { engRef.current?.refreshPack(); setDataTick(t => t + 1); } });
@@ -526,7 +534,6 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
       {s.present && (() => {
         const group = presentGroupOf(allScenes, s.scene);
         const list = scenesInGroup(allScenes, group);
-        if (list.length < 2) return null;
         const i = Math.max(0, list.findIndex(sc => sc.id === s.scene));
         const go = (dir: -1 | 1) => { const n = stepScene(list, s.scene, dir); if (n) goScene(n); };
         // 두 그룹을 오간다. 세부 지도는 본 발표 여덟 장과 따로 걸어야 흐름이 안 끊기는데,
@@ -542,8 +549,9 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
             <button onClick={() => go(1)} title="다음 장면 (])" aria-label="다음 장면">▶</button>
             {/* 장면 고르기: 핵심(●)이 아닌 장도 화살표 없이 바로 간다(2026-10-25 River) */}
             <select className="sn-t sn-pick" aria-label="장면 고르기" value={list[i]?.id ?? ''}
-                    onChange={e => { const n = list.find(sc => sc.id === e.target.value); if (n) goScene(n); }}>
-              {list.map(sc => <option key={sc.id} value={sc.id}>{list.some(x => x.core) ? (sc.core ? '● ' : '· ') : ''}{sc.title}</option>)}
+                    onChange={e => { const n = allScenes.find(sc => sc.id === e.target.value); if (n) goScene(n); }}>
+              {[...new Set([...presentGroups(allScenes), DETAIL_GROUP, BOOKMARK_GROUP, group])].map(g => { const l = scenesInGroup(allScenes, g); if (!l.length) return null; const core = l.some(x => x.core);
+                return <optgroup key={g} label={g}>{l.map(sc => <option key={sc.id} value={sc.id}>{core ? (sc.core ? '● ' : '· ') : ''}{sc.title}</option>)}</optgroup>; })}
             </select>
             {otherList.length > 0 && (
               <button className="sn-jump" onClick={() => goScene(otherList[0])}
@@ -551,6 +559,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
                 {inDetail ? '↩ 발표' : `세부 ${otherList.length} ▸`}
               </button>
             )}
+            <button className="sn-jump" onClick={() => store.set({ present: false, slide: false })} title="발표 끝내기 (F)">끝내기</button>
           </nav>
         );
       })()}
@@ -696,11 +705,13 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
         </div>
       </div>
 
+      {narrow && !s.present && <button type="button" className="shell-present-start" onClick={startPresent}>▷ 발표</button>}
       <nav className="shell-toolbar">
         <Tool label="전체 보기" onClick={() => engRef.current?.home()}>⌂</Tool>
         <Tool label={playing ? '정지' : '재생'} active={playing} onClick={() => setPlaying(p => !p)}>{playing ? '❚❚' : '▶'}</Tool>
         <Tool label={s.view === '2d' ? '입체' : '평면'} onClick={() => store.set({ view: s.view === '2d' ? '3d' : '2d' })}>◈</Tool>
         <Tool label="검색" onClick={() => setSearching('find')}>⌕</Tool>
+        <Tool label="발표" onClick={startPresent}>▷</Tool>
         <button type="button" className="shell-tool" popoverTarget="shell-more">{exporting != null ? `${Math.round(exporting * 100)}%` : '더 보기'} <span aria-hidden="true">⋯</span></button>
       </nav>
       <div id="shell-more" className="shell-more" popover="auto">

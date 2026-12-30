@@ -22,10 +22,10 @@
   "bearing": 0
  },
  "hide": [
-  "movements"
- ],
+  "movements", "territory"],
  "basemap": null,
- "dem": {
+ "demCoast": true,
+  "dem": {
   "dir": "terrain-rubicon",
   "minzoom": 8,
   "maxzoom": 12

@@ -23,10 +23,10 @@
  },
  "hide": [
   "movements",
-  "people"
- ],
+  "people", "territory"],
  "basemap": null,
- "dem": null,
+ "demCoast": true,
+  "dem": { "dir": "terrain-aegates", "minzoom": 8, "maxzoom": 12 },
  "landcover": null,
  "board": "aegates-241",
  "features": [

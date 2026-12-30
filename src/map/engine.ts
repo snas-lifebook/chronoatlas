@@ -517,7 +517,7 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
       if (def.dem && map.getLayer('coast')) map.setLayoutProperty('coast', 'visibility', 'none');   // 실측 지형이 있으면 일반화된 해안선(NE 10m)이 틀린 선으로 겹쳐 보인다
       // 미시지도의 home은 자동으로 인셋이다(OVERHAUL §3.6b ③). DEM·토지피복 부착은 insets.json 인셋과 같은 길로
       const [lon, lat] = def.home.at, sp = def.home.span;
-      attachInset({ id: def.id, bounds: [lon - sp, lat - sp, lon + sp, lat + sp], dem: def.dem ? { dir: def.dem.dir, minzoom: def.dem.minzoom, maxzoom: def.dem.maxzoom } : null,
+      attachInset({ id: def.id, demCoast: def.demCoast, bounds: [lon - sp, lat - sp, lon + sp, lat + sp], dem: def.dem ? { dir: def.dem.dir, minzoom: def.dem.minzoom, maxzoom: def.dem.maxzoom } : null,
         landcover: def.landcover ? { dir: def.landcover.dir, minzoom: def.landcover.minzoom, maxzoom: def.landcover.maxzoom, opacity: def.landcover.opacity } : null });
       microFns.forEach(fn => fn(def));
       if (!linesOn) syncLines(false);          // 미시지도 선 층이 방금 들어왔다
@@ -531,7 +531,7 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
       syncInset();                           // 미시지도를 나왔지만 insets.json 인셋 안일 수 있다
     } });
   // ── 인셋 DEM·토지피복 (OVERHAUL §3.6b, R56): 미시지도 home과 data/insets.json 둘 다 이 둘로 붙인다 ──
-  type InsetSpec = { id: string; bounds: [number, number, number, number]; dem: { dir: string; minzoom: number; maxzoom: number } | null; landcover: { dir: string; minzoom: number; maxzoom: number; opacity: number } | null };
+  type InsetSpec = { id: string; demCoast?: boolean; bounds: [number, number, number, number]; dem: { dir: string; minzoom: number; maxzoom: number } | null; landcover: { dir: string; minzoom: number; maxzoom: number; opacity: number } | null };
   let activeInset: string | null = null;
   function attachInset(spec: InsetSpec) {
     if (activeInset === spec.id) return;
@@ -540,6 +540,9 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
       const id = `dem-${spec.id}`;   // 범위(bounds)·minzoom이 있어 밖에서는 요청이 안 나간다
       if (!map.getSource(id)) map.addSource(id, { type: 'raster-dem', tiles: [`${root}datasets/${ds}/${spec.dem.dir}/{z}/{x}/{y}.png`], encoding: 'terrarium', tileSize: 256, minzoom: spec.dem.minzoom, maxzoom: spec.dem.maxzoom, bounds: spec.bounds });
       useTerrain(id);
+      // 실측 해안: DEM 해발 0은 바다, 그 위는 땅. 토지피복·음영보다 밑에 깐다.
+      if (spec.demCoast && !map.getLayer('micro-coast')) map.addLayer({ id: 'micro-coast', type: 'color-relief', source: id,
+        paint: { 'color-relief-color': ['interpolate', ['linear'], ['elevation'], 0.4, MAP[activeSkin].sea, 0.9, MAP[activeSkin].land] } }, map.getLayer('elev-tint') ? 'elev-tint' : (map.getLayer('hillshade') ? 'hillshade' : undefined));
     }
     if (spec.landcover) {
       const id = `landcover-${spec.id}`;   // 토지피복은 음영 **밑에**: 색은 피복이, 굴곡은 음영이 말한다. River: 「자연 환경이라도」
@@ -553,6 +556,7 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
   function detachInset() {
     if (!activeInset) return;
     if (map.getSource('dem')) useTerrain('dem');
+    if (map.getLayer('micro-coast')) map.removeLayer('micro-coast');
     if (landcoverLayer && map.getLayer(landcoverLayer)) map.removeLayer(landcoverLayer);
     landcoverLayer = null; activeInset = null;
   }
@@ -633,6 +637,14 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
   map.on('zoomend', () => syncDetailMaps(store.get().scene)); // 스킨 전환(setStyle)마다 addTerrain이 다시 불려서, 리스너는 여기 한 번만 건다
   map.on('moveend', () => syncDetailMaps(store.get().scene)); // 이동만으로 지도를 벗어나는 경우
   map.on('zoomend', syncInset); map.on('moveend', syncInset);
+  // demCoast 지도: 바다 마스크는 데이터 층과 함께 늦게 붙으므로 idle에서 맞춘다.
+  let coastOff = false;
+  map.on('idle', () => {
+    const off = !!micro.active()?.demCoast;
+    if (!off && !coastOff) return;
+    coastOff = off;
+    for (const l of ['ocean-mask', 'bathy-over', 'lakes-over', 'coast-ink']) if (map.getLayer(l) && (map.getLayoutProperty(l, 'visibility') === 'none') !== off) map.setLayoutProperty(l, 'visibility', off ? 'none' : 'visible');
+  });
 
   function addTerrain(before?: string) {
     const t = terrainMeta; if (!t) return;
