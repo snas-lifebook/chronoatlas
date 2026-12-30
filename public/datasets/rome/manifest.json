@@ -2143,10 +2143,10 @@
    "title": "콘스탄티노폴리스 · 니카의 반란 532",
    "year": 532,
    "center": [
-    28.9775,
-    41.0062
+    28.9795,
+    41.0058
    ],
-   "zoom": 14.4,
+   "zoom": 15.3,
    "pitch": 0,
    "bearing": 0,
    "view": "2d",
@@ -2405,7 +2405,7 @@
  ],
  "library": "https://roma-library.pages.dev",
  "source": "정본 entities.jsonl/links.jsonl → scripts/adapt.ts",
- "generated": "2026-12-13",
+ "generated": "2026-12-14",
  "counts": {
   "entities": 672,
   "links": 730,
