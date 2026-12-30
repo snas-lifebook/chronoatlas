@@ -76,7 +76,7 @@ export function Inspector({ d, store, sel, year, base, root, onHoverNeighbor, on
           <div className="ins-badges">{actor && <Badge label={actor.label} variant={'blue' as any} />}<Badge label={`신뢰도 ${t.confidence ?? 'medium'}`} />{t.fixes?.length ? <Badge label="손보정 적용" /> : null}</div>
           <dl className="ins-kv"><div><dt>기간</dt><dd>{fmtYear(t.valid_from)} – {fmtYear(t.valid_to - 1)}</dd></div><div><dt>면적</dt><dd>{Math.round(t.area / 1000).toLocaleString()}천 km²</dd></div></dl>
           <Text size="sm" color="secondary">경계는 한 견해다(Seshat). 정본 세력색은 팔레트 매핑, 회색은 팔레트 밖.</Text>
-          {t.fixes?.length ? <Text size="sm" color="secondary">이 면은 원본의 빈틈을 Natural Earth 육지(공공)로 메웠다({t.fixes.join(', ')}). 근거는 docs/TERRITORY-QA.md.</Text> : null}
+          {t.fixes?.length ? <Text size="sm" color="secondary">이 면은 원본의 빈틈을 Natural Earth 육지(공공)로 메웠다({t.fixes.join(', ')}). </Text> : null}
         </div>}
         <div className="shell-actions">{t?.wikidata && <Button label="Wikidata ↗" size="sm" variant="secondary" onClick={() => open(`https://www.wikidata.org/wiki/${t.wikidata}`, '_blank')} />}</div>
       </Card>
@@ -120,7 +120,7 @@ export function Inspector({ d, store, sel, year, base, root, onHoverNeighbor, on
           {lm.elev != null && <dl className="ins-kv"><div><dt>고도</dt><dd>{lm.elev.toLocaleString()} m</dd></div></dl>}
           <Text size="sm" color="secondary">좌표 {lm.precision === 'rough' ? '대략(rough) — 범위의 중심점' : '정밀(precise)'} · {lm.kind}</Text>
         </div>}
-        <Text size="sm" color="secondary">정본 place 제안 대상 — 한글 이름·설명을 붙이면 온톨로지 객체가 된다.</Text>
+        <Text size="sm" color="secondary">아직 한글 이름과 설명이 없는 곳이다.</Text>
         <div className="shell-actions">
           {lm?.uri && <Button label={lm.src === 'ne' ? 'Wikidata ↗' : 'Pleiades ↗'} size="sm" variant="secondary" onClick={() => open(lm.uri, '_blank')} />}
           <IconButton label="닫기" size="sm" variant="ghost" icon={<span>✕</span>} onClick={close} />
@@ -165,7 +165,7 @@ export function Inspector({ d, store, sel, year, base, root, onHoverNeighbor, on
       <div className="ins-body">
       {graph && pathTo && pathTo !== sel && (
         <section className="ins-sec">
-          <div className="ins-label">경로 → {graph.nodes.get(pathTo)?.name ?? pathTo}{path ? <span className="ins-muted"> · {path.length}홉</span> : null}</div>
+          <div className="ins-label">경로 → {graph.nodes.get(pathTo)?.name ?? pathTo}{path ? <span className="ins-muted"> · {path.length}단계</span> : null}</div>
           {path ? (
             <ol className="ins-path">
               {path.map((st, i) => (
@@ -174,8 +174,8 @@ export function Inspector({ d, store, sel, year, base, root, onHoverNeighbor, on
                 </li>
               ))}
             </ol>
-          ) : <div className="ins-empty"><Text size="sm" color="secondary">6홉 안에 이어지지 않는다.</Text></div>}
-          <div className="shell-actions"><Button label="다른 객체까지" size="sm" variant="ghost" onClick={onAskPath} /><Button label="지우기" size="sm" variant="ghost" onClick={onClearPath} /></div>
+          ) : <div className="ins-empty"><Text size="sm" color="secondary">여섯 단계 안에 이어지지 않는다.</Text></div>}
+          <div className="shell-actions"><Button label="다른 대상까지" size="sm" variant="ghost" onClick={onAskPath} /><Button label="지우기" size="sm" variant="ghost" onClick={onClearPath} /></div>
         </section>
       )}
 
@@ -185,7 +185,7 @@ export function Inspector({ d, store, sel, year, base, root, onHoverNeighbor, on
           <dl className="ins-kv">
             {here.placeName && <div><dt>장소</dt><dd>{here.placeName}</dd></div>}
             {here.polityName && <div><dt>소속</dt><dd>{here.polityName}</dd></div>}
-            <div><dt>근거</dt><dd>{here.via === 'located_in' ? '위치 관계' : here.via === 'movement' ? '이동 경로' : here.via === 'teaching' ? '교보재' : '관계'}</dd></div>
+            <div><dt>확인 방법</dt><dd>{here.via === 'located_in' ? '위치 관계' : here.via === 'movement' ? '이동 경로' : here.via === 'teaching' ? '교보재' : '관계'}</dd></div>
           </dl>
           {withThem.length > 0 && <Text size="sm" color="secondary">같이: {withThem.map(p => p.name).join(' · ')}</Text>}
         </section>

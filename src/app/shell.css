@@ -97,7 +97,7 @@ html, body, #app { margin: 0; height: 100%; overflow: hidden; }
   background: var(--color-background-surface); border: 1px solid var(--color-border); border-radius: 12px; box-shadow: var(--shadow-med, 0 4px 16px rgba(0,0,0,.08)); }
 .shell-tool { display: flex; align-items: center; justify-content: center; gap: 5px; height: 32px; padding: 0 9px; border: 0; border-radius: 9px; background: transparent; color: var(--color-text-primary); cursor: pointer; font: 600 12px var(--font-family-body); }
 .shell-tool:hover { background: var(--color-background-muted); }
-.shell-tool.is-active { background: var(--color-accent); color: var(--color-on-accent, #fff); }
+.shell-tool.is-active { background: var(--color-background-muted); color: var(--color-text-primary); font-weight: 600; }
 .shell-tool .ico { font-size: 15px; }
 .shell-more, .shell-legend.is-all { position: fixed; inset: auto; margin: 0; padding: 10px; border: 1px solid var(--color-border); border-radius: 12px; color: var(--color-text-primary); background: var(--color-background-surface); box-shadow: var(--shadow-med, 0 4px 16px rgba(0,0,0,.08)); }
 .shell-more { left: 50%; bottom: 160px; transform: translateX(-50%); width: 340px; }
