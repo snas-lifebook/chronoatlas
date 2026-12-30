@@ -80,12 +80,15 @@ export function Callouts({ map, engine, root, ds, narrow = false, year = null, o
 
   useEffect(() => {
     if (!map) return;
+    // 발표 설명창은 카드가 선 뒤에도 좌우를 바꾸거나 커진다(지도는 안 움직인다). 그것도 따라간다.
+    let ro: ResizeObserver | null = null, mo: MutationObserver | null = null;
     const sync = () => {
       const cv = map.getCanvas();
       setSize([cv.clientWidth, cv.clientHeight]);
       // 설명창은 M으로 좌우를 바꾼다. **어느 쪽에 있는지 읽어서** 그 쪽 칸만 밀어낸다 —
       // 예전엔 왼쪽으로 못 박아서, 설명창을 오른쪽으로 옮기면 오른쪽 카드가 그 밑에 깔렸다.
       const hud = document.querySelector('.shell-present-hud, .shell-hud-peek') as HTMLElement | null;
+      if (hud) { ro?.observe(hud); mo?.observe(hud, { attributes: true, attributeFilter: ['class'] }); }
       setHud(hud ? { side: hud.classList.contains('is-right') ? 'right' : 'left',
                      bottom: hud.getBoundingClientRect().bottom } : { side: 'left', bottom: 0 });
       // 앱 패널을 실측해서 비킨다. 높이를 예측하지 않는 것과 같은 원칙 —
@@ -111,9 +114,10 @@ export function Callouts({ map, engine, root, ds, narrow = false, year = null, o
     map.on('move', sync); map.on('zoom', sync); map.on('resize', sync);
     // 탐색 패널이 늦게 열리거나 재생 바 높이가 페이즈마다 바뀌어도 따라간다(지도는 안 움직이므로)
     const left = document.querySelector('.shell-left');
-    const ro = new ResizeObserver(sync), mo = new MutationObserver(() => { if (left) for (const el of left.children) ro.observe(el); sync(); });
+    ro = new ResizeObserver(sync); mo = new MutationObserver(() => { if (left) for (const el of left.children) ro!.observe(el); sync(); });
     if (left) { mo.observe(left, { childList: true, subtree: true }); for (const el of left.children) ro.observe(el); }
-    return () => { map.off('move', sync); map.off('zoom', sync); map.off('resize', sync); ro.disconnect(); mo.disconnect(); };
+    sync();
+    return () => { map.off('move', sync); map.off('zoom', sync); map.off('resize', sync); ro?.disconnect(); mo?.disconnect(); };
   }, [map, resolved, which]);
 
   // 미시 지도에 들어왔음을 문서 루트에 적는다. 발표 HUD가 그걸 보고 **본문을 접는다** —

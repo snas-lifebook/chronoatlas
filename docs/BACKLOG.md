@@ -504,7 +504,7 @@ River 대기(`proposals/`, 승인은 사람이 한다 — CONSTITUTION 0-3):
 - 버그: 자막 거리 상한(`caption.ts`, `test/caption.test.ts`), fetch 재시도·「다시 시도」 화면(`main.tsx`, `Safe.tsx`), 실패한 영토·묶음 캐시 제거.
 - 지도: 말판 카메라를 부대 범위+패널 여백에 맞춤(`test/camera.test.ts`), 넓은 창에서 링크 중심 유지, 영문 세력명 한글화(`data/overlays/polity-ko.json`).
 - 검증: vitest 299, 초기 JS 395.7 kB, 장면 88개 발표 모드 순회.
-- 남은 것: 3D에서 도시 지도로 날아갈 때 MapLibre `shaderPreludeCode` 오류(라이브에도 있던 것), `roma-41`·`p911-caligula-41` 카드 2장이 화면 밖·`p1214-fire-64` 설명창 겹침(라이브와 동일), 악티움 해안선이 거침(인셋 지형 없음), 표기가 불확실한 세력명은 영문 유지.
+- 남은 것: 3D에서 도시 지도로 날아갈 때 MapLibre `shaderPreludeCode` 오류(라이브에도 있다). 발표 모드 `roma-41`·`p911-caligula-41` 카드 2장 화면 밖, `p1820-dyarchy-286`·`tetrarchy-293` 말 하나가 장면 넘김 단추 밑(셋 다 라이브와 동일). `pharsalus-48` 왼쪽 넷째 카드 아래 10px가 칸 스크롤에 잘린다(1600×900). 넓은 창에서 왼쪽 위 지도 범위 가장자리가 비스듬히 보인다. 좁은 화면에는 탐색(「지도·전투」 포함)이 없다. 악티움 해안선이 거칠다. 표기가 불확실한 세력명은 영문 유지.
 
 ## 함께 가는 것
 

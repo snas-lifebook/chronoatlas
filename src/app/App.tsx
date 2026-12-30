@@ -259,7 +259,8 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
     const inMap = scenes.filter(sc => sc.micro).sort((a, b) => a.year - b.year);
     return ['전투 지도', '도시 지도', '장소 지도'].map(k => [k, inMap.filter(sc => (MAP_KIND[sc.micro!] ?? '전투 지도') === k)] as const).filter(g => g[1].length);
   }, [scenes]);
-  const battleList = useMemo(() => [...new Map(d.battles.features.map(f => [f.properties.entity ?? f.properties.id, f])).values()]
+  // 여러 곳에서 치른 전쟁은 점이 여럿(#2…)이다. 첫 점만 올린다.
+  const battleList = useMemo(() => d.battles.features.filter(f => !String(f.properties.id).includes('#'))
     .sort((a, b) => a.properties.year - b.properties.year), [d]);
   const goBattle = (f: (typeof battleList)[number]) => {
     store.set({ year: f.properties.year, sel: f.properties.id, scene: null, board: null });
