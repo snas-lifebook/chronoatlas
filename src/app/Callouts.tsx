@@ -59,7 +59,9 @@ export function Callouts({ map, engine, root, ds, narrow = false, year = null, o
   // 카드는 번호 1~3만 펼친다. 나머지는 제목 줄만 두고 누르면 펼친다(한 화면이 글로 덮이던 것).
   const [flipped, setFlipped] = useState<Set<string>>(() => new Set());
   useEffect(() => { setFlipped(new Set()); }, [which]);
-  const isOpen = (c: Callout) => (c.num <= 3) !== flipped.has(c.id);
+  // 그 시기에만 뜨는 카드(to_year)를 먼저 편다: 로마 시내 AD 41이 BC 44 카드를 펼치던 것.
+  const first = new Set([...resolved].sort((a, b) => Number(b.to_year != null) - Number(a.to_year != null) || a.num - b.num).slice(0, 3).map(c => c.id));
+  const isOpen = (c: Callout) => first.has(c.id) !== flipped.has(c.id);
   const flip = (id: string) => { setCompact({ left: 0, right: 0 }); setFlipped(prev => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; }); };
   const [hudBox, setHud] = useState<{ side: 'left' | 'right'; bottom: number }>({ side: 'left', bottom: 0 });
   // 일반 모드에서 왼쪽·오른쪽에 앱 패널이 서 있다. 그 폭만큼 칸을 밀어 넣는다 —

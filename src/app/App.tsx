@@ -184,6 +184,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
   }, [playing]);
 
   // 키보드 전부(DESIGN §2)
+  const startPresentRef = useRef(() => {});
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).tagName === 'INPUT') return;
@@ -195,7 +196,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
       else if (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); setSearching('find'); }
       else if (e.key === 'v' || e.key === 'V') store.set({ view: st.view === '2d' ? '3d' : '2d' }); // '3'은 레이어 3(도시)와 충돌해 V로
       else if (e.key === 'l' || e.key === 'L') store.set({ lines: !st.lines });   // 선 토글(2026-09-18)
-      else if (e.key === 'f' || e.key === 'F') store.set({ present: !st.present });
+      else if (e.key === 'f' || e.key === 'F') { if (st.present) store.set({ present: false, slide: false }); else startPresentRef.current(); }
       // H 설명창 접기(전체 → 간략 → 숨김 → 전체) · M 좌우 옮기기. 발표 중에 손이 가는 키다.
       else if (e.key === 'h' || e.key === 'H') setHud(x => (x === 'full' ? 'slim' : x === 'slim' ? 'off' : 'full'));
       else if (e.key === 'm' || e.key === 'M') setHudSide(x => (x === 'left' ? 'right' : 'left'));
@@ -230,9 +231,10 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
   // 발표 시작: 보던 장면이 발표·세부 장면이면 그 자리에서, 아니면 마지막 발표 그룹의 첫 장부터(HUD 제목과 지도가 어긋나지 않게).
   const startPresent = () => {
     const g = curScene?.group;
-    if (!g || !(isPresentGroup(g) || g === DETAIL_GROUP)) { const first = scenesInGroup(allScenes, lastPresentRef.current)[0]; if (first) goScene(first); }
+    if (!g || !(isPresentGroup(g) || g === DETAIL_GROUP || g === BOOKMARK_GROUP)) { const first = scenesInGroup(allScenes, lastPresentRef.current)[0]; if (first) goScene(first); }
     store.set({ present: true });
   };
+  startPresentRef.current = startPresent;
   // 포인트 묶음 교보재(p12·p345·p911)는 그 해나 그 장면에 들어설 때 받는다(R59). 처음 받은 묶음만 엔진을 다시 싣고 말·범례를 다시 센다.
   useEffect(() => {
     for (const id of packsFor(s.year, s.scene)) loadPack(id).then(fresh => { if (fresh) { engRef.current?.refreshPack(); setDataTick(t => t + 1); } });
@@ -548,7 +550,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
             {/* 장면 고르기: 핵심(●)이 아닌 장도 화살표 없이 바로 간다(2026-10-25 River) */}
             <select className="sn-t sn-pick" aria-label="장면 고르기" value={list[i]?.id ?? ''}
                     onChange={e => { const n = allScenes.find(sc => sc.id === e.target.value); if (n) goScene(n); }}>
-              {[...presentGroups(allScenes), DETAIL_GROUP].map(g => { const l = scenesInGroup(allScenes, g); const core = l.some(x => x.core);
+              {[...new Set([...presentGroups(allScenes), DETAIL_GROUP, BOOKMARK_GROUP, group])].map(g => { const l = scenesInGroup(allScenes, g); if (!l.length) return null; const core = l.some(x => x.core);
                 return <optgroup key={g} label={g}>{l.map(sc => <option key={sc.id} value={sc.id}>{core ? (sc.core ? '● ' : '· ') : ''}{sc.title}</option>)}</optgroup>; })}
             </select>
             {otherList.length > 0 && (
