@@ -79,6 +79,7 @@ export interface BoardUnit {
   id: string; at: LonLat; actor: string; arm: Arm; label: string;
   strength?: number; facing?: number; entity?: string;
   status?: UnitStatus; path?: LonLat[] | null;   // v2 (아래)
+  shape?: Shape;                                  // 휘거나 눌리는 대형(schema/board.ts)
 }
 export interface BoardPhase { t: number; title: string; note?: string; units: BoardUnit[]; caption?: string; cite?: string; quote?: BoardQuote | null; arrows?: BoardArrow[]; clashes?: BoardClash[] }
 export interface BoardData {
@@ -134,7 +135,7 @@ export interface BoardArrow { from: LonLat; to: LonLat; via?: LonLat | null; act
 export interface BoardClash { at: LonLat; label?: string }
 export interface BoardQuote { text: string; who: string; cite: string }
 export interface FrameUnit extends BoardUnit { opacity: number }
-export interface Frame { i: number; frac: number; phase: BoardPhase; next: BoardPhase | null; units: FrameUnit[]; arrows: BoardArrow[]; clashes: BoardClash[]; caption?: string; cite?: string; quote: BoardQuote | null }
+export interface Frame { at: number; i: number; frac: number; phase: BoardPhase; next: BoardPhase | null; units: FrameUnit[]; arrows: BoardArrow[]; clashes: BoardClash[]; caption?: string; cite?: string; quote: BoardQuote | null }
 
 const opacityOf = (s?: UnitStatus) => s === 'destroyed' ? 0 : s === 'routed' ? 0.45 : 1;
 const lerpAngle = (a: number, b: number, f: number) => { const d = ((b - a + 540) % 360) - 180; return (a + d * f + 360) % 360; };
@@ -164,12 +165,13 @@ export function interpolate(board: BoardData, t: number): Frame {
     const at: LonLat = u.path && u.path.length >= 2 ? alongPath(u.path, frac) : [u.at[0] + (v.at[0] - u.at[0]) * frac, u.at[1] + (v.at[1] - u.at[1]) * frac];
     const facing = u.facing != null && v.facing != null ? lerpAngle(u.facing, v.facing, frac) : (v.facing ?? u.facing);
     const o0 = opacityOf(u.status), o1 = opacityOf(v.status);
-    units.push({ ...v, at, facing, opacity: o0 + (o1 - o0) * frac });
+    const shape = u.shape || v.shape ? mixShape(shapeOf(u), shapeOf(v), frac) : undefined;
+    units.push({ ...v, at, facing, shape, opacity: o0 + (o1 - o0) * frac });
   }
   if (b && frac > 0) for (const v of b.units) if (!a.units.some(x => x.id === v.id)) units.push({ ...v, opacity: opacityOf(v.status) * frac });
-  // 화살표·교전은 「그 페이즈로 들어가는 기동」이다. 사이를 지나는 동안은 다음 페이즈의 것을 보여 블록과 화살표가 같이 움직인다.
+  // 화살표·교전·캡션은 「그 페이즈로 들어가는 기동」이다. 사이를 지나는 동안은 다음 페이즈의 것을 보여 블록과 글이 같이 움직인다.
   const m = b && frac > 0 ? b : a;
-  return { i, frac, phase: a, next: b, units, arrows: m.arrows ?? [], clashes: m.clashes ?? [], caption: a.caption, cite: a.cite, quote: a.quote ?? null };
+  return { at: m === a ? i : i + 1, i, frac, phase: a, next: b, units, arrows: m.arrows ?? [], clashes: m.clashes ?? [], caption: m.caption, cite: m.cite, quote: a.quote ?? null };
 }
 
 /** 병종별 블록 크기(m). 보병은 넓고 얕게, 기병은 좁고 깊게 (Epic History 전투전술 문법, A_공간지도). */
@@ -189,6 +191,27 @@ export function unitPolygon(u: { at: LonLat; arm: Arm; facing?: number; strength
   const ring = local.map(([x, y]) => [u.at[0] + (x * Math.cos(th) + y * Math.sin(th)) * mLon, u.at[1] + (-x * Math.sin(th) + y * Math.cos(th)) * mLat] as LonLat);
   return [...ring, ring[0]];
 }
+export interface Shape { front: LonLat[]; back: LonLat[] }
+/** 대형의 앞줄·뒷줄. shape가 없으면 사각형의 앞변·뒷변. */
+export function shapeOf(u: { at: LonLat; arm: Arm; facing?: number; strength?: number; shape?: Shape }, zoom = 12, minPx = 0): Shape {
+  if (u.shape) return u.shape;
+  const [bl, br, fr, fl] = unitPolygon(u, false, minPx, zoom);
+  return { front: [fl, fr], back: [bl, br] };
+}
+const mix = (a: LonLat, b: LonLat, f: number): LonLat => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+const resample = (line: LonLat[], n: number) => Array.from({ length: n }, (_, k) => alongPath(line, k / (n - 1)));
+function mixShape(a: Shape, b: Shape, f: number): Shape {
+  const line = (x: LonLat[], y: LonLat[]) => { const q = resample(y, 9); return resample(x, 9).map((p, k) => mix(p, q[k], f)); };
+  return { front: line(a.front, b.front), back: line(a.back, b.back) };
+}
+/** 병사 점 = 100명. 대형 안의 같은 (가로, 세로) 자리를 지키므로 대형이 휘고 눌리면 점도 따라 모인다. 사상자를 세지 않는다. */
+export function dotsOf(s: Shape, strength = 4000): LonLat[] {
+  const n = Math.min(700, Math.max(16, Math.round(strength / 100))), last = (l: LonLat[]) => l[l.length - 1];
+  const w = distanceKm(s.front[0], last(s.front)), d = (distanceKm(s.front[0], s.back[0]) + distanceKm(last(s.front), last(s.back))) / 2;
+  const cols = Math.max(2, Math.round(Math.sqrt((n * w) / (d || w || 1)))), rows = Math.max(1, Math.round(n / cols));
+  return Array.from({ length: cols * rows }, (_, k) => { const x = ((k % cols) + 0.5) / cols; return mix(alongPath(s.front, x), alongPath(s.back, x), (Math.floor(k / cols) + 0.5) / rows); });
+}
+const DOTTED: Arm[] = ['infantry', 'cavalry', 'light'];
 export function bearingDeg(a: LonLat, b: LonLat): number {
   const dx = (b[0] - a[0]) * Math.cos((((a[1] + b[1]) / 2) * Math.PI) / 180), dy = b[1] - a[1];
   return ((Math.atan2(dx, dy) * 180) / Math.PI + 360) % 360;
@@ -230,8 +253,11 @@ export function battleGeoJSON(frame: Frame, palette: Record<string, string>, boa
   for (const u of frame.units) {
     if (u.opacity <= 0.01) continue;
     const base = { id: u.id, board: boardId, actor: u.actor, color: color(u.actor), label: u.label, arm: u.arm, pattern: `bt-${u.arm}`, armKo: ARM_KO[u.arm], strength: u.strength ?? null, entity: u.entity ?? null, opacity: +u.opacity.toFixed(3), status: u.status ?? 'active' };
-    units.features.push({ type: 'Feature', id: `${u.id}#body`, properties: { ...base, kind: 'body' }, geometry: { type: 'Polygon', coordinates: [unitPolygon(u, false, minPx, zoom)] } });
-    units.features.push({ type: 'Feature', id: `${u.id}#front`, properties: { ...base, kind: 'front' }, geometry: { type: 'Polygon', coordinates: [unitPolygon(u, true, minPx, zoom)] } });
+    const s = shapeOf(u, zoom, minPx), n = Math.max(s.front.length, s.back.length), front = resample(s.front, n), back = resample(s.back, n), dotted = DOTTED.includes(u.arm);
+    const ring = (b: LonLat[]) => [[...front, ...[...b].reverse(), front[0]]];
+    units.features.push({ type: 'Feature', id: `${u.id}#body`, properties: { ...base, kind: 'body', dotted }, geometry: { type: 'Polygon', coordinates: ring(back) } });
+    units.features.push({ type: 'Feature', id: `${u.id}#front`, properties: { ...base, kind: 'front', dotted }, geometry: { type: 'Polygon', coordinates: ring(front.map((p, k) => mix(p, back[k], dotted ? 0.1 : 0.3))) } });
+    if (dotted) units.features.push({ type: 'Feature', id: `${u.id}#dots`, properties: { ...base, kind: 'dots' }, geometry: { type: 'MultiPoint', coordinates: dotsOf({ front, back }, u.strength) } });
     units.features.push({ type: 'Feature', id: `${u.id}#label`, properties: { ...base, kind: 'label' }, geometry: { type: 'Point', coordinates: u.at } });
     if (u.strength) units.features.push({ type: 'Feature', id: `${u.id}#flag`, properties: { ...base, kind: 'flag', str: strengthLabel(u.strength) }, geometry: { type: 'Point', coordinates: u.at } });
   }

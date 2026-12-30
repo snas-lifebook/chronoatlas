@@ -12,7 +12,7 @@ html, body, #app { margin: 0; height: 100%; overflow: hidden; }
 .shell.is-present .shell-more,
 .shell.is-present .shell-timeline,
 .shell.is-present .shell-footnote,
-.shell.is-present .shell-board .bd-source, .shell.is-present .shell-board .bd-ticks { display: none; }   /* 발표 때는 재생 바만. 출처·눈금은 교보재 */
+.shell.is-present .shell-board .bd-source { display: none; }   /* 발표 때는 재생 바만. 출처·눈금은 교보재 */
 .shell.is-present .shell-year-brief { display: none !important; } /* HUD에 합침 */
 .shell.is-present .shell-graph { display: none !important; }
 .shell.is-present .shell-right { top: 20px; left: auto; right: 24px; width: 360px; max-height: calc(100% - 48px); }
@@ -158,11 +158,8 @@ html[data-micro] .shell:not(.is-present) .ca-callout-col.is-left { padding-top: 
 html[data-micro] .banner-card.is-dock { display: none; }
 @media (min-width: 1024px) { html[data-micro] .shell:not(.is-present) .shell-right { top: 48px; max-height: calc(100% - 248px); } }   /* 「설명 ×」 단추 밑에서 */
 .shell-board .bd-title { font-size: 14px; font-weight: 600; line-height: 1.3; }
-.shell-board .bd-phase { font-size: 13px; }
-.shell-board .bd-note { font-size: 12px; line-height: 1.45; color: var(--color-text-secondary); max-height: 4.4em; overflow: auto; }
 .shell-board .bd-source { font-size: 11px; line-height: 1.4; color: var(--color-text-secondary); max-height: 3.2em; overflow: auto; }
 .shell-board .bd-slider { width: 100%; margin: 0; accent-color: var(--color-text-primary); }
-.shell-board .bd-ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--color-text-secondary); }
 @media (max-width: 1023px) { .shell-board { display: none; } }
 
 /* 낮은 화면(노트북 반쪽·패널)에선 그래프 카드가 환경 세그먼트를 덮는다 — 접는다. 인스펙터의 관계 목록이 대신한다 */
@@ -431,7 +428,6 @@ html[data-micro] .shell-year-brief { display: none; }
 /* 전투 재생 바·인용 카드·콜아웃 주제 칩 (R54, BattleBar.tsx·Callouts.tsx) */
 .bt-controls { display: flex; gap: 6px; align-items: center; }
 .bt-count { margin-left: auto; font-size: 12px; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
-.shell-board .bd-cite { font-size: 11px; color: var(--color-text-secondary); }
 .bt-quote { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 5; max-width: min(640px, 80vw); padding: 20px 28px; text-align: center;
   background: color-mix(in srgb, var(--color-background-surface) 88%, transparent); border: 1px solid var(--color-border); border-radius: var(--radius-element, 8px); box-shadow: var(--shadow-med, 0 4px 16px rgba(0,0,0,.12)); }
 .bt-quote p { margin: 0 0 8px; font-size: 20px; line-height: 1.5; font-weight: 600; color: var(--color-text-primary); word-break: keep-all; }

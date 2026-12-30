@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import { Board, lintBoard, ARMS } from '../schema/board';
-import { inPolygon, nearestSettlement, containingPolity, distanceKm, snap, phaseOf, clampPhase, unitsGeoJSON, pickBoard, ARM_KO, interpolate, unitPolygon, arrowLine, arrowPolygon, bearingDeg, battleGeoJSON } from '../src/board';
+import { inPolygon, nearestSettlement, containingPolity, distanceKm, snap, phaseOf, clampPhase, unitsGeoJSON, pickBoard, ARM_KO, interpolate, unitPolygon, arrowLine, arrowPolygon, bearingDeg, battleGeoJSON, dotsOf, shapeOf } from '../src/board';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const rd = (p: string) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
@@ -31,20 +31,15 @@ describe('말판 계약 (R37, BACKLOG 라운드 G)', () => {
     for (const k of ['"src"', '"confidence"']) expect(flat).not.toContain(k);
   });
 
-  it('페이즈가 셋이고 t가 오름차순, 각 페이즈는 그 순간의 전체 배치다', () => {
-    expect(board.phases.map(p => p.t)).toEqual([0, 1, 2]);
-    for (const p of board.phases) expect(p.units.length).toBeGreaterThan(8);
+  it('t가 오름차순이고 각 페이즈는 그 순간의 전체 배치다. 병력은 배치 값 그대로다(사상자를 세지 않는다)', () => {
+    expect(board.phases.map(p => p.t)).toEqual(board.phases.map((_, i) => i));
+    const first = board.phases[0].units.map(u => `${u.id}:${u.strength}`);
+    for (const p of board.phases) expect(p.units.map(u => `${u.id}:${u.strength}`)).toEqual(first);
   });
-  it('유닛이 빠진 페이즈는 note로 설명한다 (린트가 강제)', () => {
-    const t0 = new Set(board.phases[0].units.map(u => u.id));
-    const t2 = new Set(board.phases[2].units.map(u => u.id));
-    expect([...t0].filter(id => !t2.has(id))).toEqual(['rom-cav-r', 'rom-cav-l']); // 양익 기병이 궤멸된다
-    expect(board.phases[2].note).toBeTruthy();
-    // 설명이 없으면 린트가 잡는다
-    // v2: 둘째 페이즈의 status(routed·destroyed)도 설명이다. 둘 다 지워야 잡힌다
-    const broken = { ...board, phases: board.phases.map((p, i) => (i === 2 ? { ...p, note: undefined } : i === 1 ? { ...p, units: p.units.map(u => ({ ...u, status: 'active' as const })) } : p)) };
+  it('설명 없이 유닛이 빠지면 린트가 잡는다', () => {
+    const broken = { ...board, phases: board.phases.map((p, i) => (i === 1 ? { ...p, note: undefined, units: p.units.slice(1) } : p)) };
     expect(lintBoard(broken as any).some(e => e.includes('note도 없다'))).toBe(true);
-    const explained = { ...board, phases: board.phases.map((p, i) => (i === 2 ? { ...p, note: undefined } : p)) };
+    const explained = { ...broken, phases: broken.phases.map((p, i) => (i === 1 ? { ...p, note: '전장 밖' } : p)) };
     expect(lintBoard(explained as any).some(e => e.includes('note도 없다'))).toBe(false);
   });
   it('병종은 정해진 것만 쓴다', () => {
@@ -75,19 +70,18 @@ describe('말판 렌더 (R37)', () => {
 
   it('phaseOf: t로 그 순간의 전체 배치를 고른다. 없는 t는 가장 가까운 페이즈', () => {
     expect(phaseOf(board, 0).title).toBe('배치');
-    expect(phaseOf(board, 1).units).toHaveLength(14);   // v2: 궤멸된 로마 시민 기병이 status destroyed 로 남아 있다
-    expect(phaseOf(board, 2).units.map(u => u.id)).not.toContain('rom-cav-r');
-    expect(clampPhase(board, 99)).toBe(2);
+    expect(phaseOf(board, 3).units.find(u => u.id === 'rom-cav-r')!.status).toBe('destroyed');   // 궤멸은 status로 남는다
+    expect(clampPhase(board, 99)).toBe(7);
     expect(clampPhase(board, -3)).toBe(0);
-    expect(phaseOf(board, 99).t).toBe(2);
+    expect(phaseOf(board, 99).t).toBe(7);
   });
 
   it('unitsGeoJSON: 좌표는 at 그대로, 색은 팔레트, 팔레트 밖은 회색. 지어내지 않는다', () => {
     const fc = unitsGeoJSON(phaseOf(board, 0), palette);
     expect(fc.type).toBe('FeatureCollection');
-    expect(fc.features).toHaveLength(14);
+    expect(fc.features).toHaveLength(11);
     const hannibal = fc.features.find(f => f.properties.id === 'car-cmd')!;
-    expect(hannibal.geometry).toEqual({ type: 'Point', coordinates: [16.1325, 41.2864] });
+    expect(hannibal.geometry).toEqual({ type: 'Point', coordinates: [16.1325, 41.2852] });
     expect(hannibal.properties.color).toBe('#5B2A86');
     expect(hannibal.properties.arm).toBe('command');
     expect(hannibal.properties.entity).toBe('person:한니발');
@@ -108,9 +102,9 @@ describe('말판 렌더 (R37)', () => {
 
   it('페이즈를 갈아끼우면 그 순간의 배치로 통째로 바뀐다 — 보간하지 않는다', () => {
     const a = unitsGeoJSON(phaseOf(board, 0), palette).features.find(f => f.properties.id === 'car-cen-2')!;
-    const b = unitsGeoJSON(phaseOf(board, 1), palette).features.find(f => f.properties.id === 'car-cen-2')!;
+    const b = unitsGeoJSON(phaseOf(board, 4), palette).features.find(f => f.properties.id === 'car-cen-2')!;
     expect(a.geometry.coordinates).not.toEqual(b.geometry.coordinates);
-    expect(b.geometry.coordinates).toEqual([16.1325, 41.2844]);
+    expect(b.geometry.coordinates).toEqual(board.phases[4].units.find(u => u.id === 'car-cen-2')!.at);
   });
 
   it('pickBoard: 그 해의 말판, 없으면 목록의 첫 것. 빈 목록은 null', () => {
@@ -177,14 +171,6 @@ describe('말판 v2 (OVERHAUL §3.2 전투 재생)', () => {
     const b = { ...raw, phases: raw.phases.map((p: any, i: number) => i ? p : { ...p, caption: '배치', cite: undefined }) };
     expect(lintBoard(Board.parse(b))).toContain('t0: caption이 있는데 cite가 없다');
   });
-  it('유닛이 사라질 때 status 나 note 가 있어야 한다', () => {
-    // 셋째 페이즈에서 note를 지우고 유닛 하나를 더 뺀다 → 잡힌다. 그 유닛에 둘째 페이즈에서 status를 달면 note 없이도 통과한다.
-    const b = { ...raw, phases: raw.phases.map((p: any, i: number) => i === 2 ? { ...p, note: undefined, units: p.units.slice(1) } : p) };
-    expect(lintBoard(Board.parse(b)).some(e => e.includes('빠졌는데'))).toBe(true);
-    const goneIds = raw.phases[1].units.map((u: any) => u.id).filter((id: string) => !b.phases[2].units.some((v: any) => v.id === id));
-    const ok = { ...b, phases: b.phases.map((p: any, i: number) => i === 1 ? { ...p, units: p.units.map((x: any) => goneIds.includes(x.id) ? { ...x, status: 'destroyed' } : x) } : p) };
-    expect(lintBoard(Board.parse(ok)).some(e => e.includes('빠졌는데'))).toBe(false);
-  });
   it('path 는 자기 위치에서 시작해 다음 페이즈 위치에서 끝난다', () => {
     const u0 = raw.phases[0].units.find((u: any) => raw.phases[1].units.some((v: any) => v.id === u.id));
     const u1 = raw.phases[1].units.find((u: any) => u.id === u0.id);
@@ -223,8 +209,25 @@ describe('프레임 보간 (전투 재생)', () => {
   it('battleGeoJSON 은 유닛마다 몸통·앞띠·이름표를 만들고 병력이 있으면 군기를 더한다', () => {
     const g = battleGeoJSON(interpolate(board, 0), { 로마: '#A4243B' }, 'cannae-216');
     const us = board.phases[0].units;
-    expect(g.units.features.length).toBe(us.length * 3 + us.filter(u => u.strength).length);
+    const dotted = us.filter(u => ['infantry', 'cavalry', 'light'].includes(u.arm));
+    expect(g.units.features.length).toBe(us.length * 3 + dotted.length + us.filter(u => u.strength).length);
     expect(g.units.features.filter(f => f.properties.kind === 'body').every(f => f.geometry.type === 'Polygon')).toBe(true);
+  });
+});
+describe('휘는 대형', () => {
+  const board = Board.parse(rd('data/boards/cannae-216.json')) as any;
+  it('사이 프레임의 앞줄은 두 페이즈 사이에 있고 캡션은 들어가는 국면의 것이다', () => {
+    const f = interpolate(board, 3.5), mid = (t: number) => interpolate(board, t).units.find(u => u.id === 'car-cen-2')!.shape!.front;
+    expect(f.at).toBe(4); expect(f.caption).toBe(board.phases[4].caption);
+    const y = f.units.find(u => u.id === 'car-cen-2')!.shape!.front[4][1];
+    expect(y).toBeLessThan(mid(3)[3][1]); expect(y).toBeGreaterThan(board.phases[4].units.find((u: any) => u.id === 'car-cen-2').shape.front[3][1]);
+  });
+  it('점은 100명에 하나쯤이고 대형 안에 있다', () => {
+    const s = { front: [[0, 0], [0.01, 0]], back: [[0, 0.005], [0.01, 0.005]] } as any;
+    const d = dotsOf(s, 20000);
+    expect(Math.abs(d.length - 200)).toBeLessThan(20);
+    expect(d.every(([x, y]) => x > 0 && x < 0.01 && y > 0 && y < 0.005)).toBe(true);
+    expect(shapeOf({ at: [0, 0], arm: 'infantry' }).front[0][1]).toBeGreaterThan(0);
   });
 });
 describe('블록 기하', () => {
