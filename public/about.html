@@ -21,25 +21,26 @@
 <link rel="canonical" href="https://snas-lifebook.github.io/chronoatlas/about.html" />
 <style>
   @font-face { font-family: Pretendard; src: url('fonts/Pretendard-Regular.subset.woff2') format('woff2'); font-weight: 100 900; }
-  :root { --ink: #16120f; --paper: #f5efe4; --muted: #6b6259; --line: #e4dccd; --acc: #b8651f; }
+  :root { --ink: #111418; --paper: #ffffff; --muted: #5f6873; --line: #e3e7ec; --acc: #111418; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.7 Pretendard, -apple-system, 'Apple SD Gothic Neo', system-ui, sans-serif; }
   main { max-width: 880px; margin: 0 auto; padding: 48px 24px 80px; }
-  .eyebrow { color: var(--acc); font-weight: 700; letter-spacing: .08em; font-size: 14px; }
+  .eyebrow { color: var(--muted); font-weight: 700; letter-spacing: .08em; font-size: 14px; }
   h1 { font-size: 40px; line-height: 1.25; margin: 8px 0 12px; letter-spacing: -.02em; }
   h2 { font-size: 22px; margin: 48px 0 12px; }
-  p.lead { font-size: 19px; color: #3a332c; margin: 0 0 28px; }
-  video { width: 100%; aspect-ratio: 16/9; border-radius: 12px; background: #000; display: block; box-shadow: 0 20px 60px rgba(40,25,10,.18); }
+  p.lead { font-size: 19px; color: #39414b; margin: 0 0 28px; }
+  video { width: 100%; aspect-ratio: 16/9; border-radius: 12px; background: #000; display: block; box-shadow: 0 20px 60px rgba(17,20,24,.12); }
   .cap { color: var(--muted); font-size: 14px; margin-top: 8px; }
   ul { padding-left: 1.2em; } li { margin: 6px 0; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-  .tile { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: #fffaf2; }
-  .tile b { display: block; font-size: 18px; margin-bottom: 4px; }
+  dl { display: grid; grid-template-columns: 180px 1fr; margin: 0; }
+  dt, dd { margin: 0; padding: 14px 0; border-top: 1px solid var(--line); }
+  dt { font-weight: 700; padding-right: 16px; }
+  @media (max-width: 560px) { dl { grid-template-columns: 1fr; } dd { border-top: 0; padding-top: 0; } }
   a { color: var(--acc); }
   .btns { display: flex; gap: 10px; flex-wrap: wrap; margin: 24px 0 8px; }
   .btn { display: inline-block; padding: 10px 18px; border-radius: 10px; background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 600; }
   .btn.alt { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
-  .sib { display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: #fffaf2; text-decoration: none; color: inherit; }
+  .sib { display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: #ffffff; text-decoration: none; color: inherit; }
   .sib img { width: 100%; border-radius: 8px; display: block; }
   @media (max-width: 560px) { .sib { grid-template-columns: 1fr; } h1 { font-size: 30px; } }
   footer { margin-top: 56px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 18px; }
@@ -55,12 +56,16 @@
   <div class="btns"><a class="btn" href="./">지도 열기</a><a class="btn alt" href="./?present=1&scene=p345-alps-218">발표 모드로 열기</a><a class="btn alt" href="updates.html">바뀐 것</a></div>
 
   <h2>무엇을 할 수 있나</h2>
-  <div class="grid">
-    <div class="tile"><b>연도를 끈다</b>아래 연도 막대를 끌면 로마의 판도와 그 해의 인물이 바뀝니다.</div>
-    <div class="tile"><b>발표 장면을 넘긴다</b>포인트별 발표 장면이 짜여 있습니다. 주소 하나로 열고 [ ] 키로 넘깁니다.</div>
-    <div class="tile"><b>전투를 부대 단위로 본다</b>세부 지도 13장. 설명 카드마다 사료 구절과 사진이 붙어 있습니다.</div>
-    <div class="tile"><b>초성으로 찾는다</b>⌘K 또는 /. ㅋㅇㅅㄹ만 쳐도 카이사르가 나오고, 누구와 어떤 사이였는지 보입니다.</div>
-  </div>
+  <dl>
+    <dt>연도 옮기기</dt><dd>아래 연도 막대를 끌거나 ← → 키를 누르면 로마의 판도와 그 해의 인물이 바뀝니다. 재생을 누르면 해가 흐릅니다.</dd>
+    <dt>장면</dt><dd>책의 30개 포인트 순서로 짜인 장면을 「탐색」의 장면 탭에서 엽니다. 아직 빠진 포인트가 있습니다.</dd>
+    <dt>지도와 전투</dt><dd>아이가테스, 칸나이, 자마, 알레시아, 파르살루스, 악티움 여섯 전투는 국면마다 자막과 함께 부대가 움직입니다. 로마, 아테네 같은 도시 지도도 따로 봅니다.</dd>
+    <dt>인물과 장소</dt><dd>그 해의 인물과 주요 도시를 목록에서 고르면 지도가 옮겨 가고 설명과 관계 그래프가 뜹니다.</dd>
+    <dt>발표</dt><dd>「발표」를 누르면 화면을 비우고 장면을 [ ] 키로 넘깁니다. 주소 하나로 바로 열 수도 있습니다.</dd>
+    <dt>검색</dt><dd>⌘K 또는 /. ㅋㅇㅅㄹ만 쳐도 카이사르가 나옵니다.</dd>
+    <dt>내보내기</dt><dd>지금 화면을 그림(PNG)이나 영상(MP4)으로 받고, 북마크로 남깁니다.</dd>
+    <dt>처음 왔다면</dt><dd>첫 방문 때 사용법 안내가 뜹니다. 「더 보기」의 「사용법」으로 다시 볼 수 있습니다. 왼쪽 위를 누르면 처음 화면입니다.</dd>
+  </dl>
 
   <h2>이렇게 씁니다</h2>
   <ul>
