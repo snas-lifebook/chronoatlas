@@ -52,7 +52,7 @@ npm run fetch-external && npm run finish         # 영토 버킷 재베이크(sp
 npm run adapt                                    # 정착지 rank(LOD 5단)·그래프. ONTOLOGY_DIR 또는 data/ontology-dir.txt
 ```
 
-- 대륙 DEM 위에는 모든 스킨에서 `color-relief` 고도색(0.15)과 hillshade가 깔린다(`style.ts ELEV_RAMP`). 「확대하면 빈 화면」의 완료 조건은 `scripts/blank-ratio.py`로 잰다.
+- 대륙 DEM 위에는 모든 스킨에서 hillshade가, z7부터는 `color-relief` 고도색(0.15)과 3D 지형이 깔린다(`style.ts ELEV_RAMP`, `engine.ts TERRAIN_MIN_ZOOM`). 그 아래 축척에서 켜면 끌기가 수 초씩 멎는다. 「확대하면 빈 화면」의 완료 조건은 `scripts/blank-ratio.py`로 잰다.
 - 인코딩은 terrarium이되 **대륙 2 m·인셋 1 m로 양자화하고 바다는 0**이다. 원 정밀도로 구우면 4배(600 MB)가 된다. 수심 색은 DEM이 아니라 NE 수심 벡터 몫.
 - 총량 상한 200 MB는 `test/terrain.test.ts`가 지킨다. 넘으면 인셋 `maxzoom`을 11로 내린다.
 - 크레딧은 `public/assets/CREDITS.md`, 원본 라이선스는 `data/external/LICENSES.md`. AWS Terrain Tiles(라이선스 혼합)는 2026-09-17에 걷어냈다.
