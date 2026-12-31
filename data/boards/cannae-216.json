@@ -50,7 +50,7 @@
     {
      "id": "rom-inf",
      "actor": "로마",
-     "arm": "light",
+     "arm": "infantry",
      "label": "로마 군단 중보병",
      "shape": {
       "front": [
@@ -389,7 +389,7 @@
     {
      "id": "rom-inf",
      "actor": "로마",
-     "arm": "light",
+     "arm": "infantry",
      "label": "로마 군단 중보병",
      "shape": {
       "front": [
@@ -735,7 +735,7 @@
     {
      "id": "rom-inf",
      "actor": "로마",
-     "arm": "light",
+     "arm": "infantry",
      "label": "로마 군단 중보병",
      "shape": {
       "front": [
@@ -1087,7 +1087,7 @@
     {
      "id": "rom-inf",
      "actor": "로마",
-     "arm": "light",
+     "arm": "infantry",
      "label": "로마 군단 중보병",
      "shape": {
       "front": [
@@ -1427,7 +1427,7 @@
     {
      "id": "rom-inf",
      "actor": "로마",
-     "arm": "light",
+     "arm": "infantry",
      "label": "로마 군단 중보병",
      "shape": {
       "front": [
@@ -1789,7 +1789,7 @@
     {
      "id": "rom-inf",
      "actor": "로마",
-     "arm": "light",
+     "arm": "infantry",
      "label": "로마 군단 중보병",
      "shape": {
       "front": [
@@ -2167,7 +2167,7 @@
     {
      "id": "rom-inf",
      "actor": "로마",
-     "arm": "light",
+     "arm": "infantry",
      "label": "로마 군단 중보병",
      "shape": {
       "front": [
@@ -2507,7 +2507,7 @@
     {
      "id": "rom-inf",
      "actor": "로마",
-     "arm": "light",
+     "arm": "infantry",
      "label": "로마 군단 중보병",
      "shape": {
       "front": [

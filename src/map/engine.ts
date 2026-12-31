@@ -4,8 +4,8 @@ import { type Dataset, dateWindow, MARCH_MAX_YEARS, OPEN_PAST, routeGeometry } f
 import { buildStyle, honorZoom, DEPTHS, MAP, type Skin, ELEV_RAMP, isImagery } from './style';
 import { rememberPitch3d, roundCam, type Store, type Scene, type State } from '../state';
 import type { Neighbor } from '../graph/data';
-import { ARM_KO, FALLBACK_COLOR, type BoardData } from '../board';
-import { BATTLE_LAYERS, type BattleCtl } from './battle';
+import { ARM_KO, BATTLE_LAYERS, FALLBACK_COLOR, type BoardData } from '../board';
+import type { BattleCtl } from './battle';
 import { insetAt } from '../insets';
 // 주변 민족 교보재(11 kB gz)는 첫 페인트에 필요 없다. 자산 URL로 두고 받아서 얹는다(R46).
 const peoplesUrl = new URL('../../data/overlays/pack-peoples.json', import.meta.url).href;
