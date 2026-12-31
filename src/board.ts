@@ -74,6 +74,18 @@ export function snap(at: LonLat, ctx: { settlements: Feat[]; territory: Feat[]; 
 export const ARM_KO = { infantry: '중보병', cavalry: '기병', light: '경보병', elephant: '전투코끼리', command: '지휘', fleet: '함대' } as const;
 export type Arm = keyof typeof ARM_KO;
 export const FALLBACK_COLOR = '#8A8F98'; // 팔레트 밖·기타중립. 지어낸 색이 아니다.
+export const BATTLE_LAYERS = [
+  'battle-trail',
+  'battle-arrow', 'battle-arrow-line', 'battle-arrow-dash',
+  'battle-body', 'battle-body-line', 'battle-body-dash',
+  'battle-front', 'battle-dots', 'battle-emblem',
+  'battle-fleet-wake', 'battle-fleet-ship', 'battle-fleet-detail', 'battle-fleet-wreck',
+  'battle-elephant', 'battle-elephant-howdah',
+  'battle-command-disc', 'battle-command',
+  'battle-destroyed',
+  'battle-clash-pulse', 'battle-clash',
+  'battle-label',
+] as const;
 
 export interface BoardUnit {
   id: string; at: LonLat; actor: string; arm: Arm; label: string;
@@ -86,6 +98,7 @@ export interface BoardData {
   id: string; title: string; year: number; event?: string;
   center: LonLat; zoom?: number; bearing?: number;
   teaching: true; source: string; phases: BoardPhase[];
+  dots?: { men?: number; unsized?: Partial<Record<Arm, number>> };
 }
 
 export function clampPhase(board: BoardData, t: number): number {
@@ -135,7 +148,7 @@ export interface BoardArrow { from: LonLat; to: LonLat; via?: LonLat | null; act
 export interface BoardClash { at: LonLat; label?: string }
 export interface BoardQuote { text: string; who: string; cite: string }
 export interface FrameUnit extends BoardUnit { opacity: number }
-export interface Frame { at: number; i: number; frac: number; phase: BoardPhase; next: BoardPhase | null; units: FrameUnit[]; arrows: BoardArrow[]; clashes: BoardClash[]; caption?: string; cite?: string; quote: BoardQuote | null }
+export interface Frame { at: number; i: number; frac: number; phase: BoardPhase; next: BoardPhase | null; dots?: BoardData['dots']; units: FrameUnit[]; arrows: BoardArrow[]; clashes: BoardClash[]; caption?: string; cite?: string; quote: BoardQuote | null }
 
 const opacityOf = (s?: UnitStatus) => s === 'destroyed' ? 0 : s === 'routed' ? 0.45 : 1;
 const lerpAngle = (a: number, b: number, f: number) => { const d = ((b - a + 540) % 360) - 180; return (a + d * f + 360) % 360; };
@@ -171,7 +184,7 @@ export function interpolate(board: BoardData, t: number): Frame {
   if (b && frac > 0) for (const v of b.units) if (!a.units.some(x => x.id === v.id)) units.push({ ...v, opacity: opacityOf(v.status) * frac });
   // 화살표·교전·캡션은 「그 페이즈로 들어가는 기동」이다. 사이를 지나는 동안은 다음 페이즈의 것을 보여 블록과 글이 같이 움직인다.
   const m = b && frac > 0 ? b : a;
-  return { at: m === a ? i : i + 1, i, frac, phase: a, next: b, units, arrows: m.arrows ?? [], clashes: m.clashes ?? [], caption: m.caption, cite: m.cite, quote: a.quote ?? null };
+  return { at: m === a ? i : i + 1, i, frac, phase: a, next: b, dots: board.dots, units, arrows: m.arrows ?? [], clashes: m.clashes ?? [], caption: m.caption, cite: m.cite, quote: a.quote ?? null };
 }
 
 /** 병종별 블록 크기(m). 보병은 넓고 얕게, 기병은 좁고 깊게 (Epic History 전투전술 문법, A_공간지도). */
@@ -205,8 +218,8 @@ function mixShape(a: Shape, b: Shape, f: number): Shape {
   return { front: line(a.front, b.front), back: line(a.back, b.back) };
 }
 /** 병사 점 = 100명. 대형 안의 같은 (가로, 세로) 자리를 지키므로 대형이 휘고 눌리면 점도 따라 모인다. 사상자를 세지 않는다. */
-export function dotsOf(s: Shape, strength = 4000): LonLat[] {
-  const n = Math.min(700, Math.max(16, Math.round(strength / 100))), last = (l: LonLat[]) => l[l.length - 1];
+export function dotsOf(s: Shape, strength = 4000, men = 100): LonLat[] {
+  const n = Math.min(700, Math.max(16, Math.round(strength / men))), last = (l: LonLat[]) => l[l.length - 1];
   const w = distanceKm(s.front[0], last(s.front)), d = (distanceKm(s.front[0], s.back[0]) + distanceKm(last(s.front), last(s.back))) / 2;
   const cols = Math.max(2, Math.round(Math.sqrt((n * w) / (d || w || 1)))), rows = Math.max(1, Math.round(n / cols));
   return Array.from({ length: cols * rows }, (_, k) => { const x = ((k % cols) + 0.5) / cols; return mix(alongPath(s.front, x), alongPath(s.back, x), (Math.floor(k / cols) + 0.5) / rows); });
@@ -244,22 +257,22 @@ export function arrowPolygon(line: LonLat[], zoom = 12, tailPx = 3, bodyPx = 9, 
   return [...ring, ring[0]];
 }
 type FC = { type: 'FeatureCollection'; features: { type: 'Feature'; id?: string; properties: Record<string, unknown>; geometry: { type: string; coordinates: unknown } }[] };
-/** 군기 깃발에 적는 병력. 1000 미만은 그대로, 이상은 천 단위(소수 한 자리). */
-export const strengthLabel = (n: number) => n < 1000 ? String(n) : `${+(n / 1000).toFixed(1)}천`;
+/** 군기 깃발에 적는 병력. 1000 미만은 그대로, 1000~9999는 천 단위, 10000 이상은 만 단위(소수 한 자리). */
+export const strengthLabel = (n: number) => n >= 10000 ? `${+(n / 10000).toFixed(1)}만` : n >= 1000 ? `${+(n / 1000).toFixed(1)}천` : String(n);
 /** 프레임 → 소스 셋. units: 몸통·앞띠(면)+이름표(점) · arrows: 선+화살촉(점) · marks: 교전(점). */
 export function battleGeoJSON(frame: Frame, palette: Record<string, string>, boardId: string, zoom = 12, minPx = 28): { units: FC; arrows: FC; marks: FC } {
   const color = (actor: string) => palette[actor] ?? FALLBACK_COLOR;
   const units: FC = { type: 'FeatureCollection', features: [] };
   for (const u of frame.units) {
     if (u.opacity <= 0.01) continue;
-    const base = { id: u.id, board: boardId, actor: u.actor, color: color(u.actor), label: u.label, arm: u.arm, pattern: `bt-${u.arm}`, armKo: ARM_KO[u.arm], strength: u.strength ?? null, entity: u.entity ?? null, opacity: +u.opacity.toFixed(3), status: u.status ?? 'active' };
+    const base = { id: u.id, board: boardId, actor: u.actor, color: color(u.actor), label: u.label, arm: u.arm, pattern: `bt-${u.arm}`, armKo: ARM_KO[u.arm], strength: u.strength ?? null, facing: u.facing ?? 0, entity: u.entity ?? null, opacity: +u.opacity.toFixed(3), status: u.status ?? 'active' };
     const s = shapeOf(u, zoom, minPx), n = Math.max(s.front.length, s.back.length), front = resample(s.front, n), back = resample(s.back, n), dotted = DOTTED.includes(u.arm);
     const ring = (b: LonLat[]) => [[...front, ...[...b].reverse(), front[0]]];
     units.features.push({ type: 'Feature', id: `${u.id}#body`, properties: { ...base, kind: 'body', dotted }, geometry: { type: 'Polygon', coordinates: ring(back) } });
     units.features.push({ type: 'Feature', id: `${u.id}#front`, properties: { ...base, kind: 'front', dotted }, geometry: { type: 'Polygon', coordinates: ring(front.map((p, k) => mix(p, back[k], dotted ? 0.1 : 0.3))) } });
-    if (dotted) units.features.push({ type: 'Feature', id: `${u.id}#dots`, properties: { ...base, kind: 'dots' }, geometry: { type: 'MultiPoint', coordinates: dotsOf({ front, back }, u.strength) } });
+    if (dotted) units.features.push({ type: 'Feature', id: `${u.id}#dots`, properties: { ...base, kind: 'dots' }, geometry: { type: 'MultiPoint', coordinates: dotsOf({ front, back }, u.strength ?? frame.dots?.unsized?.[u.arm], frame.dots?.men) } });
     units.features.push({ type: 'Feature', id: `${u.id}#label`, properties: { ...base, kind: 'label' }, geometry: { type: 'Point', coordinates: u.at } });
-    if (u.strength) units.features.push({ type: 'Feature', id: `${u.id}#flag`, properties: { ...base, kind: 'flag', str: strengthLabel(u.strength) }, geometry: { type: 'Point', coordinates: u.at } });
+    if (u.strength) units.features.push({ type: 'Feature', id: `${u.id}#flag`, properties: { ...base, kind: 'flag', str: u.arm === 'fleet' ? `${strengthLabel(u.strength)}척` : strengthLabel(u.strength) }, geometry: { type: 'Point', coordinates: u.at } });
   }
   const arrows: FC = { type: 'FeatureCollection', features: [] };
   for (const [k, a] of frame.arrows.entries()) {
