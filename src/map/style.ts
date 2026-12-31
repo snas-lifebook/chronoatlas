@@ -152,5 +152,13 @@ export function buildStyle(m: BasemapManifest, root: string, ds: string, opt: { 
       'text-size': ['interpolate', ['linear'], ['zoom'], 3, 11, 7, 14] },
     { 'text-color': c.label2, 'text-halo-color': c.halo, 'text-halo-width': 1.6, 'text-opacity': 0.9 },
     { minzoom: 3, filter: ['all', ['==', ['get', 'kind'], 'sea'], ['<=', ['get', 'rank'], ['step', ['zoom'], 1, 5, 3]]] as any }));
+  // 자료는 bbox까지만 있는데 DEM 타일은 그 밖으로 삐져나와 북쪽 땅(스칸디나비아)이 흐릿하게 반만 보였다. 밖을 덮어 지도를 반듯하게 끝낸다.
+  if (m.bbox) {
+    const [w, s, e, n] = m.bbox;
+    const box = [[w, s], [e, s], [e, n], [w, n], [w, s]];
+    sources.frame = { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]], box] } } };
+    layers.push({ id: 'frame', type: 'fill', source: 'frame', paint: { 'fill-color': c.halo } },
+      { id: 'frame-edge', type: 'line', source: 'frame', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'line-color': c.coast, 'line-width': 1 } });
+  }
   return { version: 8, glyphs: `${root}glyphs/{fontstack}/{range}.pbf`, sources, layers };
 }

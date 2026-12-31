@@ -14,7 +14,7 @@ describe('basemap style (TASKS 1.4)', () => {
   it('글리프는 자체 호스팅, 외부 호출 0', () => {
     expect(st.glyphs).toBe('/chronoatlas/glyphs/{fontstack}/{range}.pbf');
     for (const s of Object.values(st.sources) as any[]) if (s.url) expect(s.url.startsWith('/chronoatlas/')).toBe(true);
-    for (const s of Object.values(st.sources) as any[]) if (s.data) expect(String(s.data).startsWith('/chronoatlas/')).toBe(true);
+    for (const s of Object.values(st.sources) as any[]) if (typeof s.data === 'string') expect(s.data.startsWith('/chronoatlas/')).toBe(true);
   });
   it('relief 이미지 모서리 = bbox', () => {
     expect((st.sources.relief as any).coordinates).toEqual([[-15, 60], [65, 60], [65, 20], [-15, 20]]);
