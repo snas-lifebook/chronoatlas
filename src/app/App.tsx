@@ -11,6 +11,7 @@ import { GROUP_LABEL } from '../graph/data';
 // 검색·내보내기·콜아웃·그래프·QC·인스펙터·재생 바는 첫 화면에 필요 없다. 동적 청크로 뗀다(OVERHAUL §3.4 P0, R46).
 const Search = lazy(() => import('./Search').then(m => ({ default: m.Search })));
 const Promo = lazy(() => import('./Promo').then(m => ({ default: m.Promo })));
+const Tour = lazy(() => import('./Tour').then(m => ({ default: m.Tour })));
 const Inspector = lazy(() => import('./Inspector').then(m => ({ default: m.Inspector })));
 const BattleBar = lazy(() => import('./BattleBar').then(m => ({ default: m.BattleBar })));
 import { loadGraph, neighborsOf, type Graph } from '../graph/data';
@@ -85,7 +86,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
   useEffect(() => { loadLegions().then(() => setDataTick(t => t + 1)); }, []);     // 군단 표가 오면 말의 병력 줄을 다시 세운다(자산 URL, R46)
   const [theme, setTheme] = useState<Theme>(readTheme);
   const [tab, setTab] = useState('maps');
-  const [explorerOpen, setExplorerOpen] = useState(false);   // 지도가 주인공: 객체 목록은 부를 때만
+  const [explorerOpen, setExplorerOpen] = useState(() => matchMedia('(min-width: 1024px)').matches);
   const [notice, setNotice] = useState<string | null>(null);
   const exportFailed = () => setNotice('내보내기를 하지 못했어요.');
   // 발표 설명창. **지도를 가린다는 지적**(River)에 세 단계와 좌우 전환을 붙였다.
@@ -122,6 +123,13 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
   // 선택 없이도 받는다 — 「그 해의 인물·일」이 연도만 바뀌어도 필요하기 때문이다.
   // 어차피 첫 진입 장면이 카이사르를 고르고 있어 예전에도 늘 받아 왔다.
   const [promo, setPromo] = useState(() => { try { return shouldShowPromo(location.search, localStorage.getItem(PROMO_KEY)); } catch { return false; } });
+  const [tour, setTour] = useState(() => {
+    try {
+      const q = new URLSearchParams(location.search);
+      if (q.get('promo') === '0' || store.get().present) return false;
+      return !localStorage.getItem('tour-seen-v1');
+    } catch { return false; }
+  });
   useEffect(() => { loadGraph(`${root}datasets/${ds}`).then(setGraph).catch(() => {}); }, []);
   // 자료실에서 ?sel=로 들어온 첫 진입(장면 없음): 그래프가 오면 그 객체로 카메라
   const centeredOnce = useRef(false);
@@ -424,6 +432,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
         selNode={s.sel ? <Safe><Inspector d={d} store={store} sel={s.sel} year={s.year} base={`${root}datasets/${ds}`} root={root} dark={isDark(theme)} boards={boards} scenesOf={scenesOf} onScene={goScene} onHoverNeighbor={() => {}} onLocate={locate} /></Safe> : null} /></Safe>}
 
       {promo && <Safe><Promo root={root} onClose={() => setPromo(false)} /></Safe>}
+      {tour && !promo && !s.present && <Safe><Tour narrow={narrow} onClose={() => setTour(false)} /></Safe>}
       {searching && <Safe><Search base={`${root}datasets/${ds}`} placeholder={searching === 'path' ? '어디까지? 이름 · 이명 · 초성' : undefined} onPick={id => { if (searching === 'path') setPathTo(id); else locate(id); setSearching(false); }} onClose={() => setSearching(false)} /></Safe>}
 
       {/* 「그 해에 누가·어디가·무엇이」(R36). 규칙은 src/year.ts 머리에 적어 놨다 — 중요도를 지어내지 않는다.
@@ -568,9 +577,11 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
       })()}
 
       <header className="shell-title" data-map-cover="top">
-        <Text size="sm" color="secondary">크로노아틀라스 · 로마사 지도</Text>
-        <div className="shell-year">{fmt(s.year)}</div>
-        <Text size="sm" color="secondary">{d.manifest.title}</Text>
+        <a className="shell-home" href={root} aria-label="처음 화면으로">
+          <Text size="sm" color="secondary">크로노아틀라스 · 로마사 지도</Text>
+          <div className="shell-year">{fmt(s.year)}</div>
+          <Text size="sm" color="secondary">{d.manifest.title}</Text>
+        </a>
       </header>
 
       <div className="shell-left">
@@ -708,6 +719,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
         </div>
       </div>
 
+      {narrow && !s.present && <a href={root} className="shell-home-btn" aria-label="처음 화면으로">{ICON.home}</a>}
       {narrow && !s.present && <button type="button" className="shell-present-start" onClick={startPresent}>▷ 발표</button>}
       <nav className="shell-toolbar">
         <Tool label="전체 보기" onClick={() => engRef.current?.home()}>{ICON.home}</Tool>
@@ -752,6 +764,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
         <Tool label="전체 화면" onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()}>{ICON.full}</Tool>
         {/* 자료실로(River 2026-09-18 「크로노아틀라스에서도 로마쇠망사 자료실로 갈 수 있어야」): 객체가 골라져 있으면 그 객체 화면, 아니면 첫 화면. 새 탭 */}
         <Tool label="소개" onClick={() => open(`${root}about.html`, '_blank', 'noopener')}>{ICON.help}</Tool>
+        <Tool label="사용법" onClick={() => { document.getElementById('shell-more')?.hidePopover?.(); setTour(true); }}>{ICON.help}</Tool>
         <Tool label="자료실" onClick={() => { const n = s.sel ? graph?.nodes.get(s.sel) : null; open(n ? libraryObject(s.sel!, n.name) : LIBRARY, '_blank', 'noopener'); }}>{ICON.book}</Tool>
         </div>
         <SegmentedControl label="테마" value={theme} onChange={v => setTheme(v as Theme)} size="sm">
