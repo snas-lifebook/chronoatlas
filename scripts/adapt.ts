@@ -46,6 +46,9 @@ if (REGISTRY_FILE) {
 // 레지스트리 asset(관계분석 components 상대경로) → 웹 경로. 원본 PNG는 public/assets/{portraits,icons}/*.webp로 축소 복사돼 있다(0.6).
 const webAsset = (a?: string) => !a ? null : a.includes('_초상_1x1/') ? `assets/portraits/${a.split('/').pop()!.replace(/\.png$/, '.webp')}` : `assets/icons/${a.split('/').pop()!.replace(/\.png$/, '.webp')}`;
 
+// 볼트 레지스트리에 아직 없는 인물의 초상(2026-12-31 생성). 레지스트리에 asset이 생기면 그쪽이 이긴다.
+const LOCAL_PORTRAITS = new Set('데모스테네스 마누엘2세 마리우스 마호메트 메메트2세 아그리콜라 유스티니아니 인게누스 콘스탄티누스11세 포카스 헤라클리우스 헤르시아 플로티나 필리푸스 가이우스두일리우스'.split(' ').map(n => `person:${n}`));
+
 // parseYear는 scripts/year.ts로 뺐다 — 테스트가 붙어야 하는 함수였다(정본이 멀쩡한데 연도를 지어내고 있었다).
 
 // ---- graph.json: 노드·엣지 원본 그대로 + 인접 인덱스. Sigma/Graphology·MCP·린트가 읽는다.
@@ -58,7 +61,7 @@ const nodes = entities.map(e => {
     died: e.type === 'person' ? parseYear(e.attrs.died ?? e.attrs.death) : null,
     year: e.type === 'event' ? parseYear(e.attrs.year ?? e.attrs.date ?? e.attrs.period) : null,
     lonlat: g ? [g.lon, g.lat] : (e.location ?? null),
-    faction: reg?.faction || null, asset: webAsset(reg?.asset), tier: reg?.tier || null,
+    faction: reg?.faction || null, asset: webAsset(reg?.asset) ?? (LOCAL_PORTRAITS.has(e.id) ? `assets/portraits/${e.id.slice(7)}.webp` : null), tier: reg?.tier || null,
     confidence: e.confidence ?? g?.confidence ?? null,
     desc: e.desc ?? e.descs[0]?.desc ?? '',
   };

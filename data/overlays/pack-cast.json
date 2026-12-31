@@ -2,6 +2,7 @@
  "teaching": true,
  "source": "정본 관계 + place lonlat. 좌표는 전부 정본 place의 lonlat이고, 이 파일이 하는 일은 **정본에 링크가 비어 있는 자리를 잇는 것**뿐이다. 어느 해 누구를 어디에 세우는지는 항목마다 note로 근거를 단다. 2026-09-22 정본 병합으로 event:알레시아포위전 occurred_at이 생겨 베르킹게토릭스 행은 걷어냈다(정본 rel이 같은 자리에 세운다).",
  "people": [
+  {"id": "person:메메트2세", "place": "place:콘스탄티노플", "from_year": 1453, "to_year": 1453, "source": "정본 `메메트2세 conquered place:콘스탄티노플 1453`. 위치 규칙이 conquered 관계는 보지 않아 함락의 해에 말이 서지 않았다."},
   {
    "id": "person:카이사르",
    "place": "place:로마",
