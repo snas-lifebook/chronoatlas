@@ -628,3 +628,6 @@ button.p20-chip { cursor: pointer; }
 .bt-caption-head { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
 .bt-caption-head span { color: var(--color-text-secondary); }
 .bt-caption p { margin: 6px 0 0; font-size: 17px; line-height: 1.5; font-weight: 600; }
+/* 발표는 툴바·타임라인이 없어 자막을 내려 지도를 넓힌다. 좁은 화면은 접힌 시트 위에 */
+.shell.is-present .bt-caption { bottom: 74px; }
+@media (max-width: 620px) { .bt-caption, .shell.is-present .bt-caption { left: 8px; right: 8px; width: auto; transform: none; bottom: 84px; padding: 8px 12px; } .bt-caption p { font-size: 14px; } }
