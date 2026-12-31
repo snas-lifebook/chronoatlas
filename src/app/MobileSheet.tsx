@@ -10,8 +10,8 @@ import type { Engine } from '../map/engine';
 type Tab = '설명' | '설명 카드' | '선택' | '재생';
 type Brief = { note?: string; event_ko?: string; look_for?: string } | null;
 
-export function MobileSheet({ scene, brief, callouts, selNode, board, engine, focus, onPick, sel }:
-  { scene: Scene | null; brief: Brief; callouts: ResolvedCallout[]; selNode: ReactNode; board: BoardData | null; engine: Engine | null; focus: string | null; onPick: (id: string) => void; sel: string | null }) {
+export function MobileSheet({ scene, brief, callouts, selNode, board, engine, focus, onPick, sel, years, year, yearLabel, onYear }:
+  { scene: Scene | null; brief: Brief; callouts: ResolvedCallout[]; selNode: ReactNode; board: BoardData | null; engine: Engine | null; focus: string | null; onPick: (id: string) => void; sel: string | null; years: [number, number]; year: number; yearLabel: string; onYear: (y: number) => void }) {
   const [snap, setSnap] = useState<'peek' | 'half' | 'full'>('peek');
   const [tab, setTab] = useState<Tab>('설명');
   const [, setTick] = useState(0);                          // 재생 프레임마다 캡션을 다시 읽는다
@@ -45,6 +45,8 @@ export function MobileSheet({ scene, brief, callouts, selNode, board, engine, fo
       <div className="ms-tabs" role="tablist">{tabs.map(t => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'is-on' : ''} onClick={() => { setTab(t); if (snap === 'peek') setSnap('half'); }}>{t}</button>)}</div>
       <div className="ms-body">
         {tab === '설명' && (<>
+          <Text size="sm" weight="semibold">{yearLabel}</Text>
+          <input type="range" className="ms-year" min={years[0]} max={years[1]} value={year} aria-label="연도" onChange={e => onYear(Number(e.currentTarget.value))} />
           <Text weight="semibold">{scene?.title ?? ''}</Text>
           {(brief?.event_ko || scene?.note) && <Text size="sm">{brief?.event_ko ?? scene?.note}</Text>}
           {brief?.look_for && <Text size="sm" color="secondary">볼 것 · {brief.look_for}</Text>}

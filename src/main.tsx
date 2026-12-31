@@ -56,6 +56,8 @@ Promise.all([load(), Promise.all(Object.values(BOARD_FILES).map(f => f().catch((
   const wanted = scenes.find(sc => sc.id === store.get().scene) ?? (q.has('y') || q.has('sel') || q.has('board') ? null : scenes[0]);
   // 맨 주소면 첫 장면의 연도·카메라만 쓰고 인물은 고르지 않는다(패널이 지도를 가리지 않게)
   if (wanted) applyScene(store, LANDING || !scenePrefs.focus ? { ...wanted, sel: undefined } : wanted, location.search); else if (!q.has('y') && !q.has('sel') && !q.has('board')) store.set({ year: d.manifest.time.to });
+  // 메인 지도는 장면 밖이다. 첫 장면의 연도·카메라만 쓰고 순번·화살표 같은 장면 표시는 켜지 않는다
+  if (LANDING) store.set({ scene: null });
   const b = boards.find(x => x.id === store.get().board);
   if (b && q.has('board') && !wanted) {
     store.set({
