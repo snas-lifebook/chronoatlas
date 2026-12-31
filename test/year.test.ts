@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
-import { parseYear } from '../scripts/year';
+import { parseYear, bcYear } from '../scripts/year';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const graph = JSON.parse(readFileSync(join(ROOT, 'public/datasets/rome/graph.json'), 'utf8'));
@@ -54,5 +54,14 @@ describe('산출물의 지어낸 연도 3건 — 정본 마이그레이션 대�
       const a: any = (byId.get(id) as any).attrs;
       expect(parseYear(a.year ?? a.date ?? a.period), id).toBe(null);
     }
+  });
+});
+
+describe('bcYear', () => {
+  it('세기는 해로 읽지 않는다', () => {
+    expect(bcYear('아이두이족 (기원전 1세기)')).toBeNull();
+    expect(bcYear('기원전 8~4세기 기준')).toBeNull();
+    expect(bcYear('기원전 12세기, 기원전 121년 정복')).toBe(-121);
+    expect(bcYear('기원전 55~54년')).toBe(-55);
   });
 });
