@@ -8,6 +8,7 @@
 | 도시·지역·강·바다·섬 등(장소) | `place:<이름>` | 정본 → `graph.json`, `settlements.geojson` kind | 정본 |
 | 나라 | `territory:<한글 이름>` | `layers/territory/`(Cliopatria) | `polity-entity.json`으로 이은 정본 객체의 것 |
 | 속주·지역 면 | `admin:…` | `admin_regions.geojson` | 아직 없음 |
+| 주변 민족 면 | `people-area:<이름>` | `data/overlays/*-peoples.json`(교보재) | 정본에 같은 이름이 있으면 그것 |
 | 원정로 | `<경로>@n` | `movements.geojson` | 아직 없음 |
 | 지형지물 | `landmark:…` | `landmarks.geojson`(외부) | 있으면 영어 원문 |
 

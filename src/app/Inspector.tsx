@@ -1,5 +1,5 @@
 // 인스펙터 (DESIGN v3 §3, TASKS 2.2): compact 스케일, 의미군별 접이식 관계, 빈 값은 행 자체가 사라진다. 자료실 객체 페이지와 같은 순서.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Card, Text, Heading, Badge, Button, IconButton, Collapsible } from '@astryxdesign/core';
 import type { Dataset } from '../schema';
 import type { Store, Scene } from '../state';
@@ -66,6 +66,7 @@ export function Inspector({ d, store, sel, year, base, root, onHoverNeighbor, on
   const [graph, setGraph] = useState<Graph | null>(null);
   useEffect(() => { loadGraph(base).then(setGraph).catch(() => setGraph(null)); }, [base]);
   const close = () => store.set({ sel: null });
+  const lastPolity = useRef<Record<string, any>>({}); // 영토는 100년 묶음으로 갈려서, 묶음에 없는 해에도 이름·기간·색이 남게 기억한다
   if (sel.startsWith('unit:')) {                     // 말판 부대 카드(R54). 블록을 누르면 battle.ts가 unit:<말판>:<부대>를 고른다
     const [, boardId, unitId] = sel.split(':');
     const b = boards.find(x => x.id === boardId); const phase = b ? phaseOf(b, store.get().phase) : null;
@@ -87,7 +88,8 @@ export function Inspector({ d, store, sel, year, base, root, onHoverNeighbor, on
   // 나라(Cliopatria). 정본 객체와 이어진 나라는 그 설명을 보여 주고 건너갈 수 있다(data/overlays/polity-entity.json)
   if (sel.startsWith('territory:')) {
     const hit = territoryAt(d.territory.features as any, sel, year);
-    const t = hit?.p; const name = t?.name ?? sel.split(':')[1];
+    if (hit) lastPolity.current[sel] = hit.p;
+    const t = hit?.p ?? lastPolity.current[sel]; const name = t?.name ?? sel.split(':')[1];
     const actor = d.actors.find(a => a.id === t?.actor);
     const eid = polityEntity(name); const entity = eid ? graph?.nodes.get(eid) : undefined;
     return (
@@ -97,7 +99,7 @@ export function Inspector({ d, store, sel, year, base, root, onHoverNeighbor, on
         <dl className="ins-kv">
           {hit?.live ? <div><dt>{fmtYear(year)} 면적</dt><dd>{Math.round(t!.area / 1000).toLocaleString()}천 km²</dd></div> : <div><dt>{fmtYear(year)}</dt><dd>이 해의 영토 자료가 없다</dd></div>}
           {actor && actor.id !== '기타중립' && <div><dt>세력</dt><dd>{actor.label}</dd></div>}
-          <div><dt>출처</dt><dd>Cliopatria(Seshat) · 신뢰도 {t?.confidence ?? 'medium'}{t?.fixes?.length ? ` · 손보정(${t.fixes.join(', ')})` : ''}</dd></div>
+          {t && <div><dt>출처</dt><dd>Cliopatria(Seshat){t.confidence ? ` · 신뢰도 ${t.confidence}` : ''}{t.fixes?.length ? ` · 손보정(${t.fixes.join(', ')})` : ''}</dd></div>}
         </dl>
         <Text size="sm" color="secondary">경계는 한 견해다.</Text>
       </Shell>
@@ -107,9 +109,21 @@ export function Inspector({ d, store, sel, year, base, root, onHoverNeighbor, on
   if (sel.startsWith('admin:')) {
     const a = d.admin_regions.features.find(f => f.properties.id === sel)?.properties;
     const name = a?.name_ko ?? sel.split(':').pop()!;
+    // shortcut: 기간은 숨긴다. adapt.ts bc()가 「기원전 1세기」를 BC 1년으로 읽는다. 고치면 when을 되살린다.
     return (
-      <Shell kind="속주·지역" glyph="▦" name={name} onClose={close} when={a ? span(a.valid_from, a.valid_to) : null}>
+      <Shell kind="속주·지역" glyph="▦" name={name} onClose={close}>
         <dl className="ins-kv"><div><dt>출처</dt><dd>정본 영역 도형 · 신뢰도 {a?.confidence ?? '미상'}</dd></div></dl>
+      </Shell>
+    );
+  }
+  // 주변 민족 면(교보재). 정본에 같은 이름의 장소·집단이 있을 때만 그 설명을 잇는다.
+  if (sel.startsWith('people-area:')) {
+    const name = sel.slice('people-area:'.length);
+    const entity = graph?.nodes.get(`place:${name.replace(/\s+/g, '')}`) ?? graph?.nodes.get(`group:${name.replace(/\s+/g, '')}`);
+    return (
+      <Shell kind="민족·지역" glyph={name.slice(0, 1)} name={name} onClose={close} desc={entity?.desc}
+        actions={entity ? <Button label="인물·관계 보기" size="sm" variant="secondary" onClick={() => store.set({ sel: entity.id })} /> : undefined}>
+        <dl className="ins-kv"><div><dt>출처</dt><dd>교보재 · 대략의 범위</dd></div></dl>
       </Shell>
     );
   }
