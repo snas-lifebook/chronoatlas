@@ -433,7 +433,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
           {brief.people.length > 0 && (
             <div className="yb-row"><span className="yb-k">인물</span>
               <span className="yb-v">{brief.people.map(p => (
-                <button key={p.id} onClick={() => locate(p.id)} title={`그 해에 활성인 관계 ${p.n}건`}>{p.name}<i>{p.n}</i></button>
+                <button key={p.id} onClick={() => locate(p.id)} title={`그 해에 활성인 관계 ${p.n}건`}>{p.name}</button>
               ))}</span></div>
           )}
           {brief.nations.length > 0 && (
