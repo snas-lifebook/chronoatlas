@@ -467,7 +467,9 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
   // 산이 화면에서 비슷한 높이로 보이도록 줌이 낮을수록 크게(z3 12배 → z9 1.4배). setTerrain은 표현식을 못 받아서 zoom 이벤트로 갱신.
   let lastEx = 0;
   let terrainSrc = 'dem';   // 지금 지형을 주는 소스. 미시지도 진입 때 인셋(dem-<id>)으로, 이탈 때 대륙(dem)으로 (OVERHAUL §3.7)
+  let noTerrain = false;   // 평면으로 보는 실측 해안 지도: 지형을 끈다. 언덕이 인물 초상을 가렸다.
   const syncTerrain = () => {
+    if (noTerrain) { if (map.getTerrain()) map.setTerrain(null); lastEx = 0; return; }
     if (!map.getSource(terrainSrc)) return;
     const base = terrainMeta?.exaggeration ?? 1.4;
     const ex = Math.round(base * Math.min(11, Math.max(1, 2 ** ((9 - map.getZoom()) * 0.62))) * 10) / 10;
@@ -641,6 +643,8 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
   let coastOff = false;
   map.on('idle', () => {
     const off = !!micro.active()?.demCoast;
+    const flat = off && store.get().view === '2d';
+    if (flat !== noTerrain) { noTerrain = flat; syncTerrain(); }
     if (!off && !coastOff) return;
     coastOff = off;
     for (const l of ['ocean-mask', 'bathy-over', 'lakes-over', 'coast-ink']) if (map.getLayer(l) && (map.getLayoutProperty(l, 'visibility') === 'none') !== off) map.setLayoutProperty(l, 'visibility', off ? 'none' : 'visible');
@@ -1552,11 +1556,12 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
     home() { if (bb) map.fitBounds([[bb[0] + 12, bb[1] + 8], [bb[2] - 20, bb[3] - 10]], { padding: 40, duration: dur(900) }); },
     zoom(delta: number) { map.easeTo({ zoom: map.getZoom() + delta, duration: dur(300) }); },
     // 테마 전환: 베이스맵 스타일 재빌드 → 데이터 레이어 다시 얹기(setStyle이 소스·레이어를 지운다)
-    setDark(dk: boolean) { isDark = dk; activeSkin = dk ? 'dark' : 'light'; loaded = false; map.once('style.load', addData); map.setStyle(buildStyle(d.manifest, root, ds, { dark: dk })); },
+    setDark(dk: boolean) { isDark = dk; activeSkin = dk ? 'dark' : 'light'; loaded = false; map.once('style.load', addData); map.setTerrain(null); lastEx = 0; map.setStyle(buildStyle(d.manifest, root, ds, { dark: dk })); },
     // 스킨 갈아끼우기(내보내기용). idle까지 기다렸다 resolve.
     setSkin(skin: Skin | null): Promise<void> {
       activeSkin = skin ?? (isDark ? 'dark' : 'light'); // 라벨 테두리가 따라간다 — setStyle보다 **먼저**
       loaded = false; map.once('style.load', addData);
+      map.setTerrain(null); lastEx = 0;   // 지형이 켜진 채 스타일을 갈면 다음 프레임이 없는 셰이더를 찾는다
       map.setStyle(buildStyle(d.manifest, root, ds, skin ? { skin } : { dark: isDark }));
       return new Promise(res => map.once('idle', () => res()));
     },

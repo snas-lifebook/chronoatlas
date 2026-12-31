@@ -97,7 +97,7 @@ html, body, #app { margin: 0; height: 100%; overflow: hidden; }
   background: var(--color-background-surface); border: 1px solid var(--color-border); border-radius: 12px; box-shadow: var(--shadow-med, 0 4px 16px rgba(0,0,0,.08)); }
 .shell-tool { display: flex; align-items: center; justify-content: center; gap: 5px; height: 32px; padding: 0 9px; border: 0; border-radius: 9px; background: transparent; color: var(--color-text-primary); cursor: pointer; font: 600 12px var(--font-family-body); }
 .shell-tool:hover { background: var(--color-background-muted); }
-.shell-tool.is-active { background: var(--color-accent); color: var(--color-on-accent, #fff); }
+.shell-tool.is-active { background: var(--color-background-muted); color: var(--color-text-primary); font-weight: 600; }
 .shell-tool .ico { font-size: 15px; }
 .shell-more, .shell-legend.is-all { position: fixed; inset: auto; margin: 0; padding: 10px; border: 1px solid var(--color-border); border-radius: 12px; color: var(--color-text-primary); background: var(--color-background-surface); box-shadow: var(--shadow-med, 0 4px 16px rgba(0,0,0,.08)); }
 .shell-more { left: 50%; bottom: 160px; transform: translateX(-50%); width: 340px; }
@@ -182,7 +182,9 @@ html[data-micro] .banner-card.is-dock { display: none; }
 
 /* 인스펙터 밀도(DESIGN §3 compact): 이름 20/600 · 메타 13 · 본문 14/1.55 · 라벨 11 대문자 · 행 32 · 섹션 16 */
 .ins { flex: 1 1 auto; min-height: min(45%, 320px); overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
-.ins-body { overflow: auto; flex: 1 1 auto; min-height: 0; display: grid; gap: 8px; align-content: start; }
+.ins-body { overflow: auto; flex: 1 1 auto; min-height: 0; display: grid; gap: 8px; align-content: start;
+  /* 잘린 줄이 반 토막으로 보이지 않게 아래를 흐린다. 끝까지 내리면 여백만 흐려진다. */
+  padding-bottom: 24px; mask-image: linear-gradient(#000 calc(100% - 24px), transparent); }
 .ins h2 { font-size: 20px; font-weight: 600; line-height: 1.25; margin: 0; }
 .ins-head { display: flex; justify-content: space-between; align-items: center; }
 .ins-year { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }

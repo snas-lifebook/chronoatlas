@@ -7,7 +7,7 @@ import type { ResolvedCallout } from '../map/micro';
 import type { BoardData } from '../board';
 import type { Engine } from '../map/engine';
 
-type Tab = '설명' | '콜아웃' | '객체' | '재생';
+type Tab = '설명' | '설명 카드' | '선택' | '재생';
 type Brief = { note?: string; event_ko?: string; look_for?: string } | null;
 
 export function MobileSheet({ scene, brief, callouts, selNode, board, engine, focus, onPick, sel }:
@@ -15,7 +15,7 @@ export function MobileSheet({ scene, brief, callouts, selNode, board, engine, fo
   const [snap, setSnap] = useState<'peek' | 'half' | 'full'>('peek');
   const [tab, setTab] = useState<Tab>('설명');
   const [, setTick] = useState(0);                          // 재생 프레임마다 캡션을 다시 읽는다
-  const tabs: Tab[] = ['설명', '콜아웃', '객체', ...(board ? ['재생' as Tab] : [])];
+  const tabs: Tab[] = ['설명', '설명 카드', '선택', ...(board ? ['재생' as Tab] : [])];
   const b = engine?.battle() ?? null;
   useEffect(() => {
     let offF: (() => unknown) | undefined;
@@ -23,13 +23,13 @@ export function MobileSheet({ scene, brief, callouts, selNode, board, engine, fo
     return () => { off?.(); offF?.(); };
   }, [engine]);
   // 핀을 누르면 콜아웃 탭으로 와서 그 항목이 보이게 한다
-  useEffect(() => { if (!focus) return; setTab('콜아웃'); setSnap(s => (s === 'peek' ? 'half' : s)); setTimeout(() => document.getElementById(`ms-${focus}`)?.scrollIntoView({ block: 'nearest' }), 50); }, [focus]);
+  useEffect(() => { if (!focus) return; setTab('설명 카드'); setSnap(s => (s === 'peek' ? 'half' : s)); setTimeout(() => document.getElementById(`ms-${focus}`)?.scrollIntoView({ block: 'nearest' }), 50); }, [focus]);
   // 객체를 고르면 객체 탭이 열린다. 장면이 스스로 고른 주인공으로는 열지 않는다(첫 화면을 덮었다)
   // 같은 장면에서 sel이 바뀌면 사람이 고른 것. 첫 화면은 장면 없이 온 ?sel= 링크만 연다
   const prev = useRef<{ scene: string | null; sel: string | null } | null>(null);
   useEffect(() => {
     const p = prev.current, id = scene?.id ?? null; prev.current = { scene: id, sel };
-    if (sel && (p ? p.scene === id && p.sel !== sel : !id)) { setTab('객체'); setSnap(s => (s === 'peek' ? 'half' : s)); }
+    if (sel && (p ? p.scene === id && p.sel !== sel : !id)) { setTab('선택'); setSnap(s => (s === 'peek' ? 'half' : s)); }
   }, [sel, scene?.id]);
   const frame = b?.frame() ?? null, ti = b ? Math.floor(b.t()) : 0;
   return (
@@ -49,11 +49,11 @@ export function MobileSheet({ scene, brief, callouts, selNode, board, engine, fo
           {(brief?.event_ko || scene?.note) && <Text size="sm">{brief?.event_ko ?? scene?.note}</Text>}
           {brief?.look_for && <Text size="sm" color="secondary">볼 것 · {brief.look_for}</Text>}
         </>)}
-        {tab === '콜아웃' && (callouts.length ? <ol className="ms-callouts">{[...callouts].sort((a, c) => a.num - c.num).map(c => (
+        {tab === '설명 카드' && (callouts.length ? <ol className="ms-callouts">{[...callouts].sort((a, c) => a.num - c.num).map(c => (
           <li key={c.id} id={`ms-${c.id}`} className={focus === c.id ? 'is-focus' : ''} onClick={() => onPick(c.id)}>
             <span className="num">{c.num}</span><div><strong>{c.title}</strong><p>{c.body}</p>{c.cite && <small>{c.cite}</small>}</div>
-          </li>))}</ol> : <Text size="sm" color="secondary">이 화면에는 콜아웃이 없다. 세부 지도로 들어가면 생긴다.</Text>)}
-        {tab === '객체' && (selNode ?? <Text size="sm" color="secondary">지도의 점이나 부대를 누르면 여기 뜬다.</Text>)}
+          </li>))}</ol> : <Text size="sm" color="secondary">이 화면에는 설명 카드가 없다. 세부 지도로 들어가면 생긴다.</Text>)}
+        {tab === '선택' && (selNode ?? <Text size="sm" color="secondary">지도의 점이나 부대를 누르면 여기 뜬다.</Text>)}
         {tab === '재생' && board && b && (
           <div className="ms-play">
             <div className="bt-controls">

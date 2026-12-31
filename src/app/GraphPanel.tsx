@@ -114,8 +114,8 @@ export function GraphPanel({ graph, sel, year, onSelect, onHover }: { graph: Gra
       <div className="ins-head">
         <button type="button" className="shell-graph-toggle" onClick={() => setOpen(o => !o)} aria-expanded={open}><Text size="sm" color="secondary">{open ? '▾' : '▸'} 관계 그래프 · {count}</Text></button>
         {open && <SegmentedControl label="깊이" value={String(hops)} onChange={v => setHops(Number(v) as 1 | 2)} size="sm">
-          <SegmentedControlItem value="1" label="1홉" />
-          <SegmentedControlItem value="2" label="2홉" />
+          <SegmentedControlItem value="1" label="직접" />
+          <SegmentedControlItem value="2" label="한 다리" />
         </SegmentedControl>}
       </div>
       {open && <canvas ref={ref} className="shell-graph-canvas" aria-label="관계 그래프" />}

@@ -1,4 +1,5 @@
 // 앱 셸 (DESIGN v3 §2, TASKS 1.8): 풀블리드 지도 위에 떠 있는 astryx 카드 5 + 타임라인 띠 + 각주 줄. 상태는 store 하나.
+import { ICON } from './icons';
 import { useEffect, useRef, useSyncExternalStore, useState, useMemo, useCallback, lazy } from 'react';
 import { Card, SegmentedControl, SegmentedControlItem, Switch, Text, Badge, Button, IconButton, Kbd } from '@astryxdesign/core';
 import type { Dataset } from '../schema';
@@ -60,6 +61,8 @@ const isDark = (t: Theme) => t === 'dark' || (t === 'system' && matchMedia('(pre
 
 const MAP_KIND: Record<string, string> = { roma: '도시 지도', alexandria: '도시 지도', athens: '도시 지도', constantinople: '도시 지도', rubicon: '장소 지도', capri: '장소 지도' };
 
+// 연도를 따로 보여 주는 자리에서는 제목 끝의 같은 연도를 뗀다. 범위(BC 48–47)는 남긴다.
+const noYear = (t: string) => t.replace(/ · (BC|AD) \d+$/, '');
 export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store: Store; root: string; ds: string; scenes: Scene[]; boards: BoardData[] }) {
   const s = useSyncExternalStore(store.subscribe, store.get);
   const mapRef = useRef<HTMLDivElement>(null);
@@ -430,7 +433,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
           {brief.people.length > 0 && (
             <div className="yb-row"><span className="yb-k">인물</span>
               <span className="yb-v">{brief.people.map(p => (
-                <button key={p.id} onClick={() => locate(p.id)} title={`그 해에 활성인 관계 ${p.n}건`}>{p.name}<i>{p.n}</i></button>
+                <button key={p.id} onClick={() => locate(p.id)} title={`그 해에 활성인 관계 ${p.n}건`}>{p.name}</button>
               ))}</span></div>
           )}
           {brief.nations.length > 0 && (
@@ -471,7 +474,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
                       title="접기 (H)">{hud === 'full' ? '－' : '×'}</button>
             </div>
           </div>
-          <div className="ph-t">{cur?.title ?? ''}</div>
+          <div className="ph-t">{noYear(cur?.title ?? '')}</div>
           <div className="ph-y">{fmt(s.year)}</div>
           {/* 장면 의미체계(R53): 시대 + 이 장면이 다루는 정본 사건. 사건을 누르면 인스펙터가 열린다(거기서 다른 장면으로 건너간다) */}
           {hud === 'full' && (() => {
@@ -489,7 +492,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
             {brief_.look_for && <div className="ph-look">볼 것 · {brief_.look_for}</div>}
           </>}
           {people.length > 0 && (
-            <div className="ph-row"><span className="ph-rk">말</span>
+            <div className="ph-row"><span className="ph-rk">지도 위</span>
               <span className="ph-rv">{people.map(p => (
                 <button key={p.id} onClick={() => locate(p.id)}>{p.name}</button>
               ))}</span></div>
@@ -565,7 +568,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
       })()}
 
       <header className="shell-title" data-map-cover="top">
-        <Text size="sm" color="secondary">크로노아틀라스 · 온톨로지 지도</Text>
+        <Text size="sm" color="secondary">크로노아틀라스 · 로마사 지도</Text>
         <div className="shell-year">{fmt(s.year)}</div>
         <Text size="sm" color="secondary">{d.manifest.title}</Text>
       </header>
@@ -575,7 +578,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
       {explorerOpen && !narrow && <Card padding={3} elevation="low" className="shell-explorer">
         <div className="shell-explorer-head">
         <div className="shell-tabs" role="tablist" aria-label="탐색">
-          {([['maps', '지도·전투'], ['scenes', '장면'], ['objects', '객체'], ['layers', '레이어'], ...(DEV ? [['qc', '점검']] : [])] as [string, string][]).map(([v, l]) =>
+          {([['maps', '지도·전투'], ['scenes', '장면'], ['objects', '인물·장소'], ['layers', '레이어'], ...(DEV ? [['qc', '점검']] : [])] as [string, string][]).map(([v, l]) =>
             <button key={v} role="tab" aria-selected={tab === v} className={tab === v ? 'is-on' : ''} onClick={() => setTab(v)}>{l}</button>)}
         </div>
         <IconButton label="접기" size="sm" variant="ghost" icon={<span>◂</span>} onClick={() => setExplorerOpen(false)} />
@@ -589,7 +592,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
                   {list.map((sc, i) => (
                     <li key={sc.id} className={sc.id === s.scene ? 'is-sel' : ''} onClick={() => goScene(sc)}>
                       <span className="num">{String(i + 1).padStart(2, '0')}</span>
-                      <span className="name">{sc.title}<small>{fmtKo(sc.year)}{boards.some(b => b.id === sc.board) ? ' · 전투 재생' : ''}</small></span>
+                      <span className="name">{noYear(sc.title)}<small>{fmtKo(sc.year)}{boards.some(b => b.id === sc.board) ? ' · 전투 재생' : ''}</small></span>
                       <span className="arrow">↗</span>
                     </li>
                   ))}
@@ -658,7 +661,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
                   {list.map((sc, i) => (
                     <li key={sc.id} className={sc.id === s.scene ? 'is-sel' : ''} onClick={() => goScene(sc)}>
                       <span className="num">{String(i + 1).padStart(2, '0')}</span>
-                      <span className="name">{sc.title}<small>{fmtKo(sc.year)}</small></span>
+                      <span className="name">{noYear(sc.title)}<small>{fmtKo(sc.year)}</small></span>
                       {marks.some(m => m.id === sc.id) && <button className="bm-del" aria-label="삭제" onClick={e => { e.stopPropagation(); setMarks(bm.remove(sc.id)); }}>지우기</button>}
                       <span className="arrow">↗</span>
                     </li>
@@ -707,16 +710,16 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
 
       {narrow && !s.present && <button type="button" className="shell-present-start" onClick={startPresent}>▷ 발표</button>}
       <nav className="shell-toolbar">
-        <Tool label="전체 보기" onClick={() => engRef.current?.home()}>⌂</Tool>
-        <Tool label={playing ? '정지' : '재생'} active={playing} onClick={() => setPlaying(p => !p)}>{playing ? '❚❚' : '▶'}</Tool>
-        <Tool label={s.view === '2d' ? '입체' : '평면'} onClick={() => store.set({ view: s.view === '2d' ? '3d' : '2d' })}>◈</Tool>
-        <Tool label="검색" onClick={() => setSearching('find')}>⌕</Tool>
-        <Tool label="발표" onClick={startPresent}>▷</Tool>
+        <Tool label="전체 보기" onClick={() => engRef.current?.home()}>{ICON.home}</Tool>
+        <Tool label={playing ? '정지' : '재생'} active={playing} onClick={() => setPlaying(p => !p)}>{playing ? ICON.pause : ICON.play}</Tool>
+        <Tool label={s.view === '2d' ? '입체' : '평면'} onClick={() => store.set({ view: s.view === '2d' ? '3d' : '2d' })}>{ICON.view}</Tool>
+        <Tool label="검색" onClick={() => setSearching('find')}>{ICON.search}</Tool>
+        <Tool label="발표" onClick={startPresent}>{ICON.present}</Tool>
         <button type="button" className="shell-tool" popoverTarget="shell-more">{exporting != null ? `${Math.round(exporting * 100)}%` : '더 보기'} <span aria-hidden="true">⋯</span></button>
       </nav>
       <div id="shell-more" className="shell-more" popover="auto">
         <div className="shell-more-tools">
-        <Tool label="지명" active={on.has('labels')} onClick={() => toggleLayer('labels')}>⌖</Tool>
+        <Tool label="지명" active={on.has('labels')} onClick={() => toggleLayer('labels')}>{ICON.labels}</Tool>
         <Tool label="PNG" onClick={async () => {
           const eng = engRef.current; if (!eng) return;
           try {
@@ -725,7 +728,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
             legend: legend.map(l => ({ color: String(l.swatch.background ?? '#888'), label: l.label })), credit: `크로노아틀라스 · Natural Earth(PD) · Pleiades(CC BY) · Cliopatria/Seshat(CC BY)${skin === 'satellite' ? ' · NASA Blue Marble(PD)' : ''} · 정본 온톨로지` }));
           download(blob, `chronoatlas_${fmt(s.year).replace(' ', '')}${s.sel ? '_' + s.sel.split(':')[1] : ''}.png`);
           } catch (e) { console.error(e); exportFailed(); }
-        }}>⤓</Tool>
+        }}>{ICON.download}</Tool>
         <Tool label="데이터" onClick={async () => {
           try {
           const [{ download }, { timeSlice, pointsCsv }] = await Promise.all([import('../export/png'), import('../export/data')]);
@@ -733,7 +736,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
           download(new Blob([JSON.stringify(timeSlice(d, s.year))], { type: 'application/geo+json' }), `chronoatlas_${ds}_${tag}.geojson`);
           setTimeout(() => download(new Blob([pointsCsv(d, s.year)], { type: 'text/csv;charset=utf-8' }), `chronoatlas_${ds}_${tag}_points.csv`), 300);
           } catch (e) { console.error(e); exportFailed(); }
-        }}>⛁</Tool>
+        }}>{ICON.data}</Tool>
         <Tool label={exporting != null ? `${Math.round(exporting * 100)}%` : 'MP4'} onClick={async () => {
           const eng = engRef.current; if (!eng || exporting != null) return;
           // 현재 장면 구간(없으면 현재 연도 ±20) 을 1년/프레임 12fps로. 끝나면 원래 연도로.
@@ -745,18 +748,18 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
               overlay: y => ({ year: fmt(y), subtitle: captionAt(d.events, y), dark: skin === 'dark', legend: legend.map(l => ({ color: String(l.swatch.background ?? '#888'), label: l.label })), credit: `크로노아틀라스 · Natural Earth(PD) · Pleiades(CC BY) · Cliopatria/Seshat(CC BY)${skin === 'satellite' ? ' · NASA Blue Marble(PD)' : ''} · 정본 온톨로지` }) }));
             download(blob, `chronoatlas_${fmt(from).replace(' ', '')}-${fmt(to).replace(' ', '')}.mp4`);
           } catch (e) { console.error(e); exportFailed(); } finally { store.set({ year: y0 }); setExporting(null); }
-        }}>▣</Tool>
-        <Tool label="전체 화면" onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()}>⛶</Tool>
+        }}>{ICON.video}</Tool>
+        <Tool label="전체 화면" onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()}>{ICON.full}</Tool>
         {/* 자료실로(River 2026-09-18 「크로노아틀라스에서도 로마쇠망사 자료실로 갈 수 있어야」): 객체가 골라져 있으면 그 객체 화면, 아니면 첫 화면. 새 탭 */}
-        <Tool label="소개" onClick={() => open(`${root}about.html`, '_blank', 'noopener')}>?</Tool>
-        <Tool label="자료실" onClick={() => { const n = s.sel ? graph?.nodes.get(s.sel) : null; open(n ? libraryObject(s.sel!, n.name) : LIBRARY, '_blank', 'noopener'); }}>▤</Tool>
+        <Tool label="소개" onClick={() => open(`${root}about.html`, '_blank', 'noopener')}>{ICON.help}</Tool>
+        <Tool label="자료실" onClick={() => { const n = s.sel ? graph?.nodes.get(s.sel) : null; open(n ? libraryObject(s.sel!, n.name) : LIBRARY, '_blank', 'noopener'); }}>{ICON.book}</Tool>
         </div>
         <SegmentedControl label="테마" value={theme} onChange={v => setTheme(v as Theme)} size="sm">
           <SegmentedControlItem value="light" label="밝게" />
           <SegmentedControlItem value="dark" label="어둡게" />
           <SegmentedControlItem value="system" label="시스템" />
         </SegmentedControl>
-        <Text size="sm" color="secondary"><Kbd keys="left" /><Kbd keys="right" /> 연도 <Kbd keys="space" /> 재생 <Kbd keys="v" /> 평면/입체 · 정본 온톨로지 {d.manifest.counts?.entities ?? ''}객체</Text>
+        <Text size="sm" color="secondary"><Kbd keys="left" /><Kbd keys="right" /> 연도 <Kbd keys="space" /> 재생 <Kbd keys="v" /> 평면/입체 · 인물·장소 {d.manifest.counts?.entities ?? ''}개</Text>
       </div>
       {notice && <Notice text={notice} />}
 
