@@ -187,7 +187,7 @@ describe('알레시아 세부 장면', () => {
     const raw = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../data/scenes/rome.json'), 'utf8')) as { id: string; zoom?: number; center?: [number, number] }[];
     const a = raw.find(s => s.id === 'pack-alesia-52')!;
     expect(a.zoom).toBeGreaterThan(11);              // 나머지 여덟은 4.2
-    expect(raw.filter(x => (x as { group?: string }).group === '2회차 발표 · 카이사르 팩')).toHaveLength(8);
+    expect(raw.filter(x => (x as { group?: string }).group === '포인트 06·07·08 · 카이사르')).toHaveLength(8);
     expect(a.center![0]).toBeCloseTo(4.5, 1);        // 몽 옥수아
     expect(a.center![1]).toBeCloseTo(47.53, 1);
   });
@@ -250,7 +250,7 @@ describe('없던 장면 둘 (R49)', () => {
   it('대표님 녹취에서 없던 장면 둘이 있고 그룹 안 연도가 오름차순이다', () => {
     const scenes = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'data', 'scenes', 'rome.json'), 'utf8')) as { id: string; year: number; group?: string }[];
     for (const id of ['plains-empire', 'carrhae-53']) expect(scenes.some(s => s.id === id), id).toBe(true);
-    for (const g of ['포인트 01·02 · 일곱 언덕에서 시칠리아까지', '선례']) {
+    for (const g of ['포인트 01·02 · 일곱 언덕에서 시칠리아까지', '참고 장면']) {
       const ys = scenes.filter(s => s.group === g).map(s => s.year);
       expect(ys).toEqual([...ys].sort((a, b) => a - b));
     }

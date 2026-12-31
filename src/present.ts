@@ -1,7 +1,7 @@
 // 발표 모드 — 같은 group의 장면을 [ ] 로 넘긴다. 연도 화살표와 키를 안 싸운다.
 import type { Scene } from './state';
 
-export const PRESENT_GROUP = '2회차 발표 · 카이사르 팩';
+export const PRESENT_GROUP = '포인트 06·07·08 · 카이사르';
 /** 세부(미시) 지도 장면들이 모여 있는 그룹.
  *
  *  본 발표 여덟 장과 **따로 둔다** — 여덟 장은 지중해 축척의 이야기 흐름이고 세부 지도는
@@ -79,11 +79,15 @@ export function isPresentGroup(group: string): boolean {
   return group === PRESENT_GROUP || group.startsWith('포인트 ');
 }
 
-/** 장면 파일 순서대로의 발표 그룹 이름. 테스트가 그룹마다 연도 단조·설명·스킨을 검사한다. */
+/** 묶음을 책 순서로. 첫 장면, 포인트 번호순, 참고, 그 밖(내 북마크). */
+export const groupOrder = (g: string): number =>
+  g.startsWith('첫 장면') ? 0 : g.startsWith('포인트 ') ? parseInt(g.slice(4), 10) : g === '참고 장면' ? 90 : 100;
+
+/** 책 순서대로의 발표 그룹 이름. 테스트가 그룹마다 연도 단조·설명·스킨을 검사한다. */
 export function presentGroups(scenes: Scene[]): string[] {
   const out: string[] = [];
   for (const s of scenes) { const g = s.group ?? '장면'; if (isPresentGroup(g) && !out.includes(g)) out.push(g); }
-  return out;
+  return out.sort((a, b) => groupOrder(a) - groupOrder(b));
 }
 
 /** 좁은 화면에서 장면 줌을 내린다.

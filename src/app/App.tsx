@@ -21,7 +21,7 @@ import { peopleAtYear, peopleGeoJSON } from '../people';
 import { PACK_EXTRA, PACK_BATTLES, PACK_CAST, PACK_EMBLEMS, PACK_MOVEMENTS, PACK_POLITY_COLORS, clientsAt, hiddenIds, legionsAt, packHatchAt, sceneBrief, loadSceneText, loadLegions, loadPack, packsFor, setHatchOverride } from '../packData';
 import { setPersonTokenColors } from '../tokenColor';
 import type { TetData, ReignData } from '../p20panels';
-import { scenesInGroup, stepScene, presentGroupOf, presentGroups, isPresentGroup, PRESENT_GROUP, DETAIL_GROUP } from '../present';
+import { scenesInGroup, stepScene, presentGroupOf, presentGroups, groupOrder, isPresentGroup, PRESENT_GROUP, DETAIL_GROUP } from '../present';
 import { legPhase, ROUTE_PHASES } from '../routes';
 import { createBookmarks, BOOKMARK_GROUP } from '../bookmarks';
 import { LIBRARY, libraryObject } from '../links';
@@ -268,8 +268,9 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
   // 장면 탭은 프로젝트(발표자)별로 묶는다. group이 없으면 「장면」 한 덩어리(R35).
   const sceneGroups = useMemo(() => {
     const m = new Map<string, Scene[]>();
-    for (const sc of allScenes) (m.get(sc.group ?? '장면') ?? m.set(sc.group ?? '장면', []).get(sc.group ?? '장면')!).push(sc);
-    return [...m];
+    // 세부 지도는 「지도·전투」 탭에 있다. 여기 또 넣지 않는다.
+    for (const sc of allScenes) if (sc.group !== DETAIL_GROUP) (m.get(sc.group ?? '장면') ?? m.set(sc.group ?? '장면', []).get(sc.group ?? '장면')!).push(sc);
+    return [...m].sort((a, b) => groupOrder(a[0]) - groupOrder(b[0]));
   }, [allScenes]);
   const curScene = useMemo(() => allScenes.find(sc => sc.id === s.scene) ?? null, [allScenes, s.scene]);
 
@@ -286,11 +287,11 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
     engRef.current?.map.easeTo({ center: (f.geometry as { coordinates: [number, number] }).coordinates, zoom: 6, duration: 600, padding: { right: 380 } });
   };
 
-  // 객체 목록(1.8 최소판): 도시 rank≤2 + 전투. 2.3 검색에서 people·전체로.
+  // 인물·장소 탭: 이 해의 인물과 큰 도시. 전투는 「지도·전투」 탭 연표에 있다.
   const objects = useMemo(() => [
-    ...d.settlements.features.filter(f => f.properties.rank <= 2).map(f => ({ id: f.properties.id as string, name: f.properties.name_ko as string, sub: f.properties.name_ancient as string | null, kind: '도시' })),
-    ...d.battles.features.map(f => ({ id: f.properties.id as string, name: f.properties.name_ko as string, sub: fmt(f.properties.year), kind: '전투' })),
-  ], [d]);
+    ['이 해의 인물', people.map(p => ({ id: p.id, name: p.name, sub: p.placeName }))],
+    ['도시', d.settlements.features.filter(f => f.properties.rank <= 2).map(f => ({ id: f.properties.id as string, name: f.properties.name_ko as string, sub: f.properties.name_ancient as string | null }))],
+  ] as const, [d, people]);
   const locate = (id: string) => {
     const f = [...d.settlements.features, ...d.battles.features, ...PACK_BATTLES].find(f => f.properties.id === id);
     const person = people.find(p => p.id === id);
@@ -625,15 +626,22 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
           </div>
         )}
         {tab === 'objects' && (
-          <ol className="shell-list">
-            {objects.slice(0, 40).map((o, i) => (
-              <li key={o.id} className={o.id === s.sel ? 'is-sel' : ''} onClick={() => locate(o.id)}>
-                <span className="num">{String(i + 1).padStart(2, '0')}</span>
-                <span className="name">{o.name}<small>{o.sub ?? o.kind}</small></span>
-                <span className="arrow">↗</span>
-              </li>
+          <div className="shell-scenes">
+            {objects.filter(([, list]) => list.length).map(([kind, list]) => (
+              <div key={kind} className="scene-group">
+                <Text size="sm" color="secondary">{kind}</Text>
+                <ol className="shell-list">
+                  {list.slice(0, 40).map((o, i) => (
+                    <li key={o.id} className={o.id === s.sel ? 'is-sel' : ''} onClick={() => locate(o.id)}>
+                      <span className="num">{String(i + 1).padStart(2, '0')}</span>
+                      <span className="name">{o.name}<small>{o.sub}</small></span>
+                      <span className="arrow">↗</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             ))}
-          </ol>
+          </div>
         )}
         {tab === 'layers' && (
           <div className="shell-layers">
@@ -662,6 +670,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
         {DEV && tab === 'qc' && <Safe><Qc base={`${root}datasets/${ds}`} onLocate={locate} /></Safe>}
         {tab === 'scenes' && (
           <div className="shell-scenes">
+            <Text size="sm" color="secondary">책 「로마제국쇠망사」의 30개 포인트 순서입니다.</Text>
             {sceneGroups.map(([group, list]) => (
               <div key={group} className="scene-group">
                 <div className="bm-row"><Text size="sm" color="secondary">{group}</Text>
