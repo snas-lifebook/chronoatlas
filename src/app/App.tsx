@@ -719,7 +719,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
         </div>
       </div>
 
-      {narrow && !s.present && <a href={root} className="shell-home-btn" aria-label="처음 화면으로">{ICON.home}</a>}
+      {!s.present && <a href={root} className={`shell-home-btn${narrow ? ' is-narrow' : ''}`} aria-label="처음 화면으로">{ICON.home}</a>}
       {narrow && !s.present && <button type="button" className="shell-present-start" onClick={startPresent}>▷ 발표</button>}
       <nav className="shell-toolbar">
         <Tool label="전체 보기" onClick={() => engRef.current?.home()}>{ICON.home}</Tool>

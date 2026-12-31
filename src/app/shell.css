@@ -384,8 +384,11 @@ html[data-micro] .shell-year-brief { display: none; }
 /* 휴대폰: 도구 막대가 없어 발표로 들어가는 단추를 따로 둔다 */
 .shell-present-start { position: absolute; top: 12px; right: 12px; z-index: 4; min-height: 44px; padding: 0 14px; font: inherit; cursor: pointer;
   color: var(--color-text-primary); background: var(--color-background-surface); border: 1px solid var(--color-border); border-radius: 999px; }
-.shell-home-btn { position: absolute; top: 12px; left: 12px; z-index: 4; min-width: 44px; min-height: 44px; display: grid; place-items: center; padding: 0; font: inherit; cursor: pointer; text-decoration: none;
+.shell-home-btn { position: absolute; top: 12px; left: 12px; z-index: 4; min-width: 44px; min-height: 44px; display: none; place-items: center; padding: 0; font: inherit; cursor: pointer; text-decoration: none;
   color: var(--color-text-primary); background: var(--color-background-surface); border: 1px solid var(--color-border); border-radius: 999px; }
+/* 제목이 숨는 화면(휴대폰, 전투·도시 지도)에서만 집 단추가 선다 */
+.shell-home-btn.is-narrow, html[data-micro] .shell-home-btn { display: grid; }
+html[data-micro] .shell-left { margin-top: 52px; }
 .shell-home-btn:focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 2px; }
 /* 콜아웃 토글은 **오른쪽 위**로. 아래 가운데는 장면 단추가, 오른쪽 아래는 테마 단추가
    쓰고, 가운데 아래로 두면 카드 위에 겹쳐 찍혔다(실측 1535,639 — 넷째 카드 본문 위).
