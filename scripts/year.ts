@@ -22,3 +22,9 @@ export function parseYear(s: unknown): number | null {
   if (!t.includes('년') && !m[1]) return null;
   return /기원전|BC/.test(m[1] ?? '') ? -Number(m[2]) : Number(m[2]);
 }
+
+/** 설명 속 첫 「기원전 N년」. 「N세기」는 해가 아니므로 걷어내고 읽는다(「기원전 1세기」를 BC 1년으로 읽던 버그). */
+export function bcYear(t: string | undefined): number | null {
+  const m = /기원전\s*(\d+)/.exec((t ?? '').replace(/(기원전\s*)?\d+(\s*[~-]\s*(기원[전후]\s*)?\d+)?\s*세기/g, ''));
+  return m ? -Number(m[1]) : null;
+}

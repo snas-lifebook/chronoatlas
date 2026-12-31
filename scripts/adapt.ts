@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { Entity, Link, idType } from '../schema/ontology.ts';
-import { parseYear } from './year.ts';
+import { parseYear, bcYear } from './year.ts';
 import { BBOX, TERRITORY_BUCKET, TERRITORY_FROM, TERRITORY_TO } from './extent.ts';
 
 const DIRFILE = join(import.meta.dirname, '..', 'data', 'ontology-dir.txt'); // 한 번 적어두면 매번 환경변수를 안 써도 된다(gitignore)
@@ -147,13 +147,12 @@ if (existsSync(routesDir)) for (const file of readdirSync(routesDir).filter(f =>
       valid_from: b.properties.year, valid_to: routeEnd, source: 'book', confidence: b.properties.confidence ?? 'medium', owner: owner?.id ?? null },
       geometry: { type: 'LineString', coordinates: [a.geometry.coordinates, b.geometry.coordinates] } });
   }
-  const bc = (t: string) => { const m = /기원전\s*(\d+)/.exec(t ?? ''); return m ? -Number(m[1]) : null; };
   const routeFrom = stops[0]?.properties.year ?? null;
   for (const f of feats.filter(f => /Polygon/.test(f.geometry.type))) {
     const name: string = (f.properties?.name ?? '').split(' — ').pop();
     admin.push({ type: 'Feature', properties: { id: `admin:${route}:${name}`, layer: 'admin_regions', name_ko: name, name: name, actor, route,
       // 연도 근거가 없으면 열린 구간 + low — 지어내지 않는다(CONSTITUTION). 설명의 '[대략]'도 low.
-      valid_from: bc(f.properties?.description) ?? routeFrom ?? null, valid_to: 1000000, confidence: bc(f.properties?.description) ? (f.properties?.confidence ?? 'medium') : 'low', source: 'book' }, geometry: f.geometry });
+      valid_from: bcYear(f.properties?.description) ?? routeFrom ?? null, valid_to: 1000000, confidence: bcYear(f.properties?.description) ? (f.properties?.confidence ?? 'medium') : 'low', source: 'book' }, geometry: f.geometry });
   }
 }
 writeFileSync(join(OUT, 'layers', 'movements.geojson'), JSON.stringify({ type: 'FeatureCollection', features: movements }));
