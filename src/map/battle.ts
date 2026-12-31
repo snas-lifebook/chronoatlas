@@ -118,7 +118,7 @@ export function createBattle(map: maplibregl.Map, opts: { palette: Record<string
     ensure();
     frame = interpolate(board, t);
     // 내전 말판의 진영은 정본 세력 팔레트에 없다(회색으로 나왔다). 카이사르파는 로마색, 폼페이우스파는 청색으로 구분한다.
-    const palette = { '카이사르파': opts.palette['로마'] ?? '#A4243B', '폼페이우스파': '#2F5D8A', ...opts.palette };
+    const palette = { '카이사르파': opts.palette['로마'] ?? '#A4243B', '폼페이우스파': '#2F5D8A', '안토니우스파': '#2F5D8A', ...opts.palette };
     const g = battleGeoJSON(frame, palette, board.id, map.getZoom());
     opts.hideLabels?.([...new Set(frame.units.map(u => u.label))]);   // 지도 라벨이 부대 이름표와 같으면 부대 쪽만 남긴다
     (map.getSource('battle-units') as maplibregl.GeoJSONSource).setData(g.units as any);

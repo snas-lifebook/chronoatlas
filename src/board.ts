@@ -86,6 +86,7 @@ export interface BoardData {
   id: string; title: string; year: number; event?: string;
   center: LonLat; zoom?: number; bearing?: number;
   teaching: true; source: string; phases: BoardPhase[];
+  dots?: { men?: number; unsized?: Partial<Record<Arm, number>> };
 }
 
 export function clampPhase(board: BoardData, t: number): number {
@@ -135,7 +136,7 @@ export interface BoardArrow { from: LonLat; to: LonLat; via?: LonLat | null; act
 export interface BoardClash { at: LonLat; label?: string }
 export interface BoardQuote { text: string; who: string; cite: string }
 export interface FrameUnit extends BoardUnit { opacity: number }
-export interface Frame { at: number; i: number; frac: number; phase: BoardPhase; next: BoardPhase | null; units: FrameUnit[]; arrows: BoardArrow[]; clashes: BoardClash[]; caption?: string; cite?: string; quote: BoardQuote | null }
+export interface Frame { at: number; i: number; frac: number; phase: BoardPhase; next: BoardPhase | null; dots?: BoardData['dots']; units: FrameUnit[]; arrows: BoardArrow[]; clashes: BoardClash[]; caption?: string; cite?: string; quote: BoardQuote | null }
 
 const opacityOf = (s?: UnitStatus) => s === 'destroyed' ? 0 : s === 'routed' ? 0.45 : 1;
 const lerpAngle = (a: number, b: number, f: number) => { const d = ((b - a + 540) % 360) - 180; return (a + d * f + 360) % 360; };
@@ -171,7 +172,7 @@ export function interpolate(board: BoardData, t: number): Frame {
   if (b && frac > 0) for (const v of b.units) if (!a.units.some(x => x.id === v.id)) units.push({ ...v, opacity: opacityOf(v.status) * frac });
   // 화살표·교전·캡션은 「그 페이즈로 들어가는 기동」이다. 사이를 지나는 동안은 다음 페이즈의 것을 보여 블록과 글이 같이 움직인다.
   const m = b && frac > 0 ? b : a;
-  return { at: m === a ? i : i + 1, i, frac, phase: a, next: b, units, arrows: m.arrows ?? [], clashes: m.clashes ?? [], caption: m.caption, cite: m.cite, quote: a.quote ?? null };
+  return { at: m === a ? i : i + 1, i, frac, phase: a, next: b, dots: board.dots, units, arrows: m.arrows ?? [], clashes: m.clashes ?? [], caption: m.caption, cite: m.cite, quote: a.quote ?? null };
 }
 
 /** 병종별 블록 크기(m). 보병은 넓고 얕게, 기병은 좁고 깊게 (Epic History 전투전술 문법, A_공간지도). */
@@ -205,8 +206,8 @@ function mixShape(a: Shape, b: Shape, f: number): Shape {
   return { front: line(a.front, b.front), back: line(a.back, b.back) };
 }
 /** 병사 점 = 100명. 대형 안의 같은 (가로, 세로) 자리를 지키므로 대형이 휘고 눌리면 점도 따라 모인다. 사상자를 세지 않는다. */
-export function dotsOf(s: Shape, strength = 4000): LonLat[] {
-  const n = Math.min(700, Math.max(16, Math.round(strength / 100))), last = (l: LonLat[]) => l[l.length - 1];
+export function dotsOf(s: Shape, strength = 4000, men = 100): LonLat[] {
+  const n = Math.min(700, Math.max(16, Math.round(strength / men))), last = (l: LonLat[]) => l[l.length - 1];
   const w = distanceKm(s.front[0], last(s.front)), d = (distanceKm(s.front[0], s.back[0]) + distanceKm(last(s.front), last(s.back))) / 2;
   const cols = Math.max(2, Math.round(Math.sqrt((n * w) / (d || w || 1)))), rows = Math.max(1, Math.round(n / cols));
   return Array.from({ length: cols * rows }, (_, k) => { const x = ((k % cols) + 0.5) / cols; return mix(alongPath(s.front, x), alongPath(s.back, x), (Math.floor(k / cols) + 0.5) / rows); });
@@ -257,7 +258,7 @@ export function battleGeoJSON(frame: Frame, palette: Record<string, string>, boa
     const ring = (b: LonLat[]) => [[...front, ...[...b].reverse(), front[0]]];
     units.features.push({ type: 'Feature', id: `${u.id}#body`, properties: { ...base, kind: 'body', dotted }, geometry: { type: 'Polygon', coordinates: ring(back) } });
     units.features.push({ type: 'Feature', id: `${u.id}#front`, properties: { ...base, kind: 'front', dotted }, geometry: { type: 'Polygon', coordinates: ring(front.map((p, k) => mix(p, back[k], dotted ? 0.1 : 0.3))) } });
-    if (dotted) units.features.push({ type: 'Feature', id: `${u.id}#dots`, properties: { ...base, kind: 'dots' }, geometry: { type: 'MultiPoint', coordinates: dotsOf({ front, back }, u.strength) } });
+    if (dotted) units.features.push({ type: 'Feature', id: `${u.id}#dots`, properties: { ...base, kind: 'dots' }, geometry: { type: 'MultiPoint', coordinates: dotsOf({ front, back }, u.strength ?? frame.dots?.unsized?.[u.arm], frame.dots?.men) } });
     units.features.push({ type: 'Feature', id: `${u.id}#label`, properties: { ...base, kind: 'label' }, geometry: { type: 'Point', coordinates: u.at } });
     if (u.strength) units.features.push({ type: 'Feature', id: `${u.id}#flag`, properties: { ...base, kind: 'flag', str: strengthLabel(u.strength) }, geometry: { type: 'Point', coordinates: u.at } });
   }

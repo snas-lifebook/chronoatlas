@@ -6,16 +6,23 @@
   4.4958,
   47.535
  ],
- "zoom": 13.2,
+ "zoom": 12.4,
  "bearing": 0,
  "teaching": true,
  "event": "event:알레시아포위전",
- "source": "『갈리아 전기』 7.79~89를 통설대로 도식화. 유닛 위치는 미시지도 피처(진영 점 · 오피둠 · 구원군 진영 · 몽 레아 · 포위선 정점)에서 파생한 상대 배치이고 측량이 아니다(scripts/build-alesia-board.py). 병력은 카이사르 본인의 수치이고 구원군은 현대 추정 8만~10만으로 갈린다(docs/LEGIONS.md §3). 로마 진영별 병력은 사료에 없어 비웠다. 몽 레아 사면의 진영 D는 발굴에서 끝내 못 찾았다(docs/ALESIA.md). 카이사르 본인의 수치다(『갈리아 전기』 7.71 농성군 8만, 7.76 구원군 보병 약 25만·기병 8천, 7.83 베르카시벨라우누스 정예 6만). 현대 추정은 구원군 8만~10만(docs/LEGIONS.md §3). 로마 진영별 병력과 게르만 기병 수는 BG에 없어 비운다.",
+ "dots": {
+  "men": 500,
+  "unsized": {
+   "infantry": 8000,
+   "cavalry": 4000
+  }
+ },
+ "source": "『갈리아 전기』 7.79~88을 통설대로 도식화. 유닛 위치는 미시지도 피처(진영 점 · 오피둠 · 구원군 진영 · 몽 레아 · 포위선 정점)에서 파생한 상대 배치이고 측량이 아니다(scripts/build-alesia-board.py). 병력은 카이사르 본인의 수치이고 구원군은 현대 추정 8만~10만으로 갈린다(docs/LEGIONS.md §3). 구원군 본대 보병은 25만에서 정예 6만을 뺀 값이다. 병사 점 하나는 500명이며, 로마 진영과 기병처럼 수치가 없는 부대의 점은 규모를 뜻하지 않는다. 몽 레아 사면의 진영 D는 발굴에서 끝내 못 찾았다(docs/ALESIA.md). 교보재이지 사실 주장이 아니다.",
  "phases": [
   {
    "t": 0,
    "title": "구원군 도착",
-   "caption": "구원군이 서쪽 평원 너머 언덕에 진을 친다. 안팎 두 겹 사이에 로마군이 갇힌 꼴이다",
+   "caption": "구원군이 1마일 남짓 밖 언덕에 진을 치고, 이튿날 평원을 기병으로 채운다. 로마군은 안팎 두 겹의 방어선 사이에 선다",
    "cite": "『갈리아 전기』 7.79",
    "units": [
     {
@@ -127,21 +134,67 @@
      ],
      "actor": "갈리아",
      "arm": "infantry",
-     "label": "구원군 보병",
-     "strength": 250000,
+     "label": "구원군 본대 보병",
+     "strength": 190000,
+     "facing": 82
+    },
+    {
+     "id": "gaul-vercassivellaunus",
+     "at": [
+      4.44701,
+      47.53431
+     ],
+     "actor": "갈리아",
+     "arm": "infantry",
+     "label": "베르카시벨라우누스",
+     "strength": 60000,
      "facing": 82
     },
     {
      "id": "gaul-relief-cav",
      "at": [
-      4.4436,
-      47.534
+      4.45157,
+      47.53473
      ],
      "actor": "갈리아",
      "arm": "cavalry",
      "label": "구원군 기병",
      "strength": 8000,
      "facing": 82
+    },
+    {
+     "id": "rom-cav",
+     "at": [
+      4.4825,
+      47.53184
+     ],
+     "actor": "로마",
+     "arm": "cavalry",
+     "label": "로마군 기병 (게르만 기병 포함)",
+     "facing": 275
+    },
+    {
+     "id": "rom-labienus",
+     "at": [
+      4.498,
+      47.5265
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "라비에누스의 대대",
+     "facing": 0
+    },
+    {
+     "id": "rom-cmd",
+     "at": [
+      4.50773,
+      47.5267
+     ],
+     "actor": "로마",
+     "arm": "command",
+     "label": "카이사르",
+     "facing": 0,
+     "entity": "person:카이사르"
     }
    ],
    "arrows": [],
@@ -149,8 +202,622 @@
   },
   {
    "t": 1,
+   "title": "평원의 기병전",
+   "caption": "정오부터 해 질 녘까지 기병이 맞붙는다. 마침내 한쪽에서 게르만 기병이 밀집해 돌격하자 갈리아 기병이 달아나고 궁수들이 베인다",
+   "cite": "『갈리아 전기』 7.80",
+   "units": [
+    {
+     "id": "rom-camp-A",
+     "at": [
+      4.509,
+      47.5245
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 A 진영 (플라비니 산)",
+     "facing": 339
+    },
+    {
+     "id": "rom-camp-B",
+     "at": [
+      4.498,
+      47.5265
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 B 진영 (플라비니 산)",
+     "facing": 8
+    },
+    {
+     "id": "rom-camp-C",
+     "at": [
+      4.5145,
+      47.5585
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 C 진영 (뷔시 산)",
+     "facing": 206
+    },
+    {
+     "id": "rom-camp-D",
+     "at": [
+      4.4795,
+      47.5497
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "북쪽 진영 (몽 레아 사면, 결전지)",
+     "facing": 127
+    },
+    {
+     "id": "rom-camp-G",
+     "at": [
+      4.501,
+      47.5555
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 G 진영 (그레지니 마을 아래)",
+     "facing": 181
+    },
+    {
+     "id": "rom-camp-H",
+     "at": [
+      4.464,
+      47.542
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 H 진영 (레 롬 역 아래)",
+     "facing": 96
+    },
+    {
+     "id": "rom-camp-I",
+     "at": [
+      4.468,
+      47.535
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 I 진영 (롬 평원)",
+     "facing": 79
+    },
+    {
+     "id": "rom-camp-K",
+     "at": [
+      4.478,
+      47.53
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 K 진영 (롬 평원)",
+     "facing": 59
+    },
+    {
+     "id": "gaul-oppidum",
+     "at": [
+      4.5005,
+      47.5392
+     ],
+     "actor": "갈리아",
+     "arm": "infantry",
+     "label": "베르킹게토릭스 · 농성군",
+     "strength": 80000,
+     "facing": 243,
+     "entity": "person:베르킹게토릭스"
+    },
+    {
+     "id": "gaul-relief-inf",
+     "at": [
+      4.4436,
+      47.534
+     ],
+     "actor": "갈리아",
+     "arm": "infantry",
+     "label": "구원군 본대 보병",
+     "strength": 190000,
+     "facing": 82
+    },
+    {
+     "id": "gaul-vercassivellaunus",
+     "at": [
+      4.44701,
+      47.53431
+     ],
+     "actor": "갈리아",
+     "arm": "infantry",
+     "label": "베르카시벨라우누스",
+     "strength": 60000,
+     "facing": 82
+    },
+    {
+     "id": "gaul-relief-cav",
+     "at": [
+      4.45673,
+      47.53327
+     ],
+     "actor": "갈리아",
+     "arm": "cavalry",
+     "label": "구원군 기병",
+     "strength": 8000,
+     "facing": 82
+    },
+    {
+     "id": "rom-cav",
+     "at": [
+      4.4611,
+      47.53303
+     ],
+     "actor": "로마",
+     "arm": "cavalry",
+     "label": "로마군 기병 (게르만 기병 포함)",
+     "facing": 275
+    },
+    {
+     "id": "rom-labienus",
+     "at": [
+      4.498,
+      47.5265
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "라비에누스의 대대",
+     "facing": 0
+    },
+    {
+     "id": "rom-cmd",
+     "at": [
+      4.50773,
+      47.5267
+     ],
+     "actor": "로마",
+     "arm": "command",
+     "label": "카이사르",
+     "facing": 0,
+     "entity": "person:카이사르"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      4.4825,
+      47.53184
+     ],
+     "to": [
+      4.4611,
+      47.53303
+     ],
+     "actor": "로마",
+     "kind": "advance"
+    }
+   ],
+   "clashes": [
+    {
+     "at": [
+      4.459,
+      47.53315
+     ],
+     "label": "기병전"
+    }
+   ]
+  },
+  {
+   "t": 2,
+   "title": "한밤의 공격",
+   "caption": "하루 뒤 한밤중에 구원군이 울타리 묶음과 사다리를 들고 평원의 방어선을 친다. 농성군도 나서지만, 날이 밝자 양쪽 다 물러난다",
+   "cite": "『갈리아 전기』 7.81~82",
+   "units": [
+    {
+     "id": "rom-camp-A",
+     "at": [
+      4.509,
+      47.5245
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 A 진영 (플라비니 산)",
+     "facing": 339
+    },
+    {
+     "id": "rom-camp-B",
+     "at": [
+      4.498,
+      47.5265
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 B 진영 (플라비니 산)",
+     "facing": 8
+    },
+    {
+     "id": "rom-camp-C",
+     "at": [
+      4.5145,
+      47.5585
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 C 진영 (뷔시 산)",
+     "facing": 206
+    },
+    {
+     "id": "rom-camp-D",
+     "at": [
+      4.4795,
+      47.5497
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "북쪽 진영 (몽 레아 사면, 결전지)",
+     "facing": 127
+    },
+    {
+     "id": "rom-camp-G",
+     "at": [
+      4.501,
+      47.5555
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 G 진영 (그레지니 마을 아래)",
+     "facing": 181
+    },
+    {
+     "id": "rom-camp-H",
+     "at": [
+      4.464,
+      47.542
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 H 진영 (레 롬 역 아래)",
+     "facing": 96
+    },
+    {
+     "id": "rom-camp-I",
+     "at": [
+      4.468,
+      47.535
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 I 진영 (롬 평원)",
+     "facing": 79
+    },
+    {
+     "id": "rom-camp-K",
+     "at": [
+      4.478,
+      47.53
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 K 진영 (롬 평원)",
+     "facing": 59
+    },
+    {
+     "id": "gaul-oppidum",
+     "at": [
+      4.47483,
+      47.53028
+     ],
+     "actor": "갈리아",
+     "arm": "infantry",
+     "label": "베르킹게토릭스 · 농성군",
+     "strength": 80000,
+     "facing": 243,
+     "entity": "person:베르킹게토릭스"
+    },
+    {
+     "id": "gaul-relief-inf",
+     "at": [
+      4.44274,
+      47.53315
+     ],
+     "actor": "갈리아",
+     "arm": "infantry",
+     "label": "구원군 본대 보병",
+     "strength": 190000,
+     "facing": 81
+    },
+    {
+     "id": "gaul-vercassivellaunus",
+     "at": [
+      4.44701,
+      47.53431
+     ],
+     "actor": "갈리아",
+     "arm": "infantry",
+     "label": "베르카시벨라우누스",
+     "strength": 60000,
+     "facing": 82
+    },
+    {
+     "id": "gaul-relief-cav",
+     "at": [
+      4.45498,
+      47.53504
+     ],
+     "actor": "갈리아",
+     "arm": "cavalry",
+     "label": "구원군 기병",
+     "strength": 8000,
+     "facing": 82
+    },
+    {
+     "id": "rom-cav",
+     "at": [
+      4.4825,
+      47.53184
+     ],
+     "actor": "로마",
+     "arm": "cavalry",
+     "label": "로마군 기병 (게르만 기병 포함)",
+     "facing": 275
+    },
+    {
+     "id": "rom-labienus",
+     "at": [
+      4.498,
+      47.5265
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "라비에누스의 대대",
+     "facing": 0
+    },
+    {
+     "id": "rom-cmd",
+     "at": [
+      4.50773,
+      47.5267
+     ],
+     "actor": "로마",
+     "arm": "command",
+     "label": "카이사르",
+     "facing": 0,
+     "entity": "person:카이사르"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      4.4436,
+      47.534
+     ],
+     "to": [
+      4.44274,
+      47.53315
+     ],
+     "actor": "갈리아",
+     "kind": "advance"
+    },
+    {
+     "from": [
+      4.5005,
+      47.5392
+     ],
+     "to": [
+      4.47483,
+      47.53028
+     ],
+     "actor": "갈리아",
+     "kind": "advance"
+    }
+   ],
+   "clashes": [
+    {
+     "at": [
+      4.44274,
+      47.53315
+     ],
+     "label": "평원"
+    }
+   ]
+  },
+  {
+   "t": 3,
+   "title": "산 뒤에 숨는다",
+   "caption": "베르카시벨라우누스가 가려 뽑은 6만을 이끌고 초저녁에 나가, 새벽녘 북쪽 산 뒤에 숨어 병사들을 쉬게 한다",
+   "cite": "『갈리아 전기』 7.83",
+   "units": [
+    {
+     "id": "rom-camp-A",
+     "at": [
+      4.509,
+      47.5245
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 A 진영 (플라비니 산)",
+     "facing": 339
+    },
+    {
+     "id": "rom-camp-B",
+     "at": [
+      4.498,
+      47.5265
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 B 진영 (플라비니 산)",
+     "facing": 8
+    },
+    {
+     "id": "rom-camp-C",
+     "at": [
+      4.5145,
+      47.5585
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 C 진영 (뷔시 산)",
+     "facing": 206
+    },
+    {
+     "id": "rom-camp-D",
+     "at": [
+      4.4795,
+      47.5497
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "북쪽 진영 (몽 레아 사면, 결전지)",
+     "facing": 127
+    },
+    {
+     "id": "rom-camp-G",
+     "at": [
+      4.501,
+      47.5555
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 G 진영 (그레지니 마을 아래)",
+     "facing": 181
+    },
+    {
+     "id": "rom-camp-H",
+     "at": [
+      4.464,
+      47.542
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 H 진영 (레 롬 역 아래)",
+     "facing": 96
+    },
+    {
+     "id": "rom-camp-I",
+     "at": [
+      4.468,
+      47.535
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 I 진영 (롬 평원)",
+     "facing": 79
+    },
+    {
+     "id": "rom-camp-K",
+     "at": [
+      4.478,
+      47.53
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 K 진영 (롬 평원)",
+     "facing": 59
+    },
+    {
+     "id": "gaul-oppidum",
+     "at": [
+      4.5005,
+      47.5392
+     ],
+     "actor": "갈리아",
+     "arm": "infantry",
+     "label": "베르킹게토릭스 · 농성군",
+     "strength": 80000,
+     "facing": 243,
+     "entity": "person:베르킹게토릭스"
+    },
+    {
+     "id": "gaul-relief-inf",
+     "at": [
+      4.44588,
+      47.53421
+     ],
+     "actor": "갈리아",
+     "arm": "infantry",
+     "label": "구원군 본대 보병",
+     "strength": 190000,
+     "facing": 82
+    },
+    {
+     "id": "gaul-vercassivellaunus",
+     "at": [
+      4.4685,
+      47.56654
+     ],
+     "actor": "갈리아",
+     "arm": "infantry",
+     "label": "베르카시벨라우누스",
+     "strength": 60000,
+     "facing": 156
+    },
+    {
+     "id": "gaul-relief-cav",
+     "at": [
+      4.45498,
+      47.53504
+     ],
+     "actor": "갈리아",
+     "arm": "cavalry",
+     "label": "구원군 기병",
+     "strength": 8000,
+     "facing": 82
+    },
+    {
+     "id": "rom-cav",
+     "at": [
+      4.4825,
+      47.53184
+     ],
+     "actor": "로마",
+     "arm": "cavalry",
+     "label": "로마군 기병 (게르만 기병 포함)",
+     "facing": 275
+    },
+    {
+     "id": "rom-labienus",
+     "at": [
+      4.498,
+      47.5265
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "라비에누스의 대대",
+     "facing": 0
+    },
+    {
+     "id": "rom-cmd",
+     "at": [
+      4.50773,
+      47.5267
+     ],
+     "actor": "로마",
+     "arm": "command",
+     "label": "카이사르",
+     "facing": 0,
+     "entity": "person:카이사르"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      4.4436,
+      47.534
+     ],
+     "to": [
+      4.4685,
+      47.56654
+     ],
+     "actor": "갈리아",
+     "kind": "flank",
+     "via": [
+      4.4436,
+      47.56654
+     ]
+    }
+   ],
+   "clashes": []
+  },
+  {
+   "t": 4,
    "title": "정오의 총공격",
-   "caption": "구원군은 평원의 바깥선을, 베르카시벨라우누스는 북쪽 진영을, 베르킹게토릭스는 안쪽 선을 한꺼번에 친다",
+   "caption": "정오가 가까워지자 베르카시벨라우누스가 북쪽 진영을 치고, 기병은 평원으로 다가가며, 베르킹게토릭스도 성에서 나와 사방에서 맞붙는다",
    "cite": "『갈리아 전기』 7.83~85",
    "units": [
     {
@@ -251,32 +918,20 @@
      "arm": "infantry",
      "label": "베르킹게토릭스 · 농성군",
      "strength": 80000,
-     "facing": 0,
+     "facing": 243,
      "entity": "person:베르킹게토릭스"
     },
     {
      "id": "gaul-relief-inf",
      "at": [
-      4.44274,
-      47.53315
+      4.45214,
+      47.53478
      ],
      "actor": "갈리아",
      "arm": "infantry",
-     "label": "구원군 보병",
-     "strength": 250000,
-     "facing": 81
-    },
-    {
-     "id": "gaul-relief-cav",
-     "at": [
-      4.44274,
-      47.53315
-     ],
-     "actor": "갈리아",
-     "arm": "cavalry",
-     "label": "구원군 기병",
-     "strength": 8000,
-     "facing": 81
+     "label": "구원군 본대 보병",
+     "strength": 190000,
+     "facing": 82
     },
     {
      "id": "gaul-vercassivellaunus",
@@ -286,28 +941,62 @@
      ],
      "actor": "갈리아",
      "arm": "infantry",
-     "label": "베르카시벨라우누스 · 정예 6만",
+     "label": "베르카시벨라우누스",
      "strength": 60000,
      "facing": 156
+    },
+    {
+     "id": "gaul-relief-cav",
+     "at": [
+      4.45673,
+      47.53327
+     ],
+     "actor": "갈리아",
+     "arm": "cavalry",
+     "label": "구원군 기병",
+     "strength": 8000,
+     "facing": 82
+    },
+    {
+     "id": "rom-cav",
+     "at": [
+      4.4825,
+      47.53184
+     ],
+     "actor": "로마",
+     "arm": "cavalry",
+     "label": "로마군 기병 (게르만 기병 포함)",
+     "facing": 275
+    },
+    {
+     "id": "rom-labienus",
+     "at": [
+      4.498,
+      47.5265
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "라비에누스의 대대",
+     "facing": 0
+    },
+    {
+     "id": "rom-cmd",
+     "at": [
+      4.50773,
+      47.5267
+     ],
+     "actor": "로마",
+     "arm": "command",
+     "label": "카이사르",
+     "facing": 0,
+     "entity": "person:카이사르"
     }
    ],
    "arrows": [
     {
      "from": [
-      4.4436,
-      47.534
-     ],
-     "to": [
-      4.44274,
-      47.53315
-     ],
-     "actor": "갈리아",
-     "kind": "advance"
-    },
-    {
-     "from": [
-      4.479,
-      47.552
+      4.4685,
+      47.56654
      ],
      "to": [
       4.474,
@@ -332,13 +1021,6 @@
    "clashes": [
     {
      "at": [
-      4.44274,
-      47.53315
-     ],
-     "label": "평원"
-    },
-    {
-     "at": [
       4.474,
       47.55812
      ],
@@ -354,15 +1036,231 @@
    ]
   },
   {
-   "t": 2,
-   "title": "기병의 우회",
-   "caption": "카이사르가 기병을 바깥으로 돌려 북쪽 공격군의 등을 친다. 구원군이 무너지고 이튿날 베르킹게토릭스가 항복한다",
-   "cite": "『갈리아 전기』 7.87~89",
-   "quote": {
-    "text": "카이사르는 붉은 외투로 자신이 오는 것을 알렸다",
-    "who": "『갈리아 전기』의 서술",
-    "cite": "『갈리아 전기』 7.88"
-   },
+   "t": 5,
+   "title": "증원",
+   "caption": "카이사르는 라비에누스에게 여섯 대대를 주어 북쪽으로 보낸다. 농성군은 평지를 포기하고 가파른 곳을 친다. 브루투스와 파비우스의 대대가 막는다",
+   "cite": "『갈리아 전기』 7.86~87",
+   "units": [
+    {
+     "id": "rom-camp-A",
+     "at": [
+      4.509,
+      47.5245
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 A 진영 (플라비니 산)",
+     "facing": 339
+    },
+    {
+     "id": "rom-camp-B",
+     "at": [
+      4.498,
+      47.5265
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 B 진영 (플라비니 산)",
+     "facing": 8
+    },
+    {
+     "id": "rom-camp-C",
+     "at": [
+      4.5145,
+      47.5585
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 C 진영 (뷔시 산)",
+     "facing": 206
+    },
+    {
+     "id": "rom-camp-D",
+     "at": [
+      4.4795,
+      47.5497
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "북쪽 진영 (몽 레아 사면, 결전지)",
+     "facing": 127
+    },
+    {
+     "id": "rom-camp-G",
+     "at": [
+      4.501,
+      47.5555
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 G 진영 (그레지니 마을 아래)",
+     "facing": 181
+    },
+    {
+     "id": "rom-camp-H",
+     "at": [
+      4.464,
+      47.542
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 H 진영 (레 롬 역 아래)",
+     "facing": 96
+    },
+    {
+     "id": "rom-camp-I",
+     "at": [
+      4.468,
+      47.535
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 I 진영 (롬 평원)",
+     "facing": 79
+    },
+    {
+     "id": "rom-camp-K",
+     "at": [
+      4.478,
+      47.53
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "로마군 K 진영 (롬 평원)",
+     "facing": 59
+    },
+    {
+     "id": "gaul-oppidum",
+     "at": [
+      4.50879,
+      47.52255
+     ],
+     "actor": "갈리아",
+     "arm": "infantry",
+     "label": "베르킹게토릭스 · 농성군",
+     "strength": 80000,
+     "facing": 161,
+     "entity": "person:베르킹게토릭스"
+    },
+    {
+     "id": "gaul-relief-inf",
+     "at": [
+      4.45214,
+      47.53478
+     ],
+     "actor": "갈리아",
+     "arm": "infantry",
+     "label": "구원군 본대 보병",
+     "strength": 190000,
+     "facing": 82
+    },
+    {
+     "id": "gaul-vercassivellaunus",
+     "at": [
+      4.474,
+      47.55812
+     ],
+     "actor": "갈리아",
+     "arm": "infantry",
+     "label": "베르카시벨라우누스",
+     "strength": 60000,
+     "facing": 156
+    },
+    {
+     "id": "gaul-relief-cav",
+     "at": [
+      4.45673,
+      47.53327
+     ],
+     "actor": "갈리아",
+     "arm": "cavalry",
+     "label": "구원군 기병",
+     "strength": 8000,
+     "facing": 82
+    },
+    {
+     "id": "rom-cav",
+     "at": [
+      4.4825,
+      47.53184
+     ],
+     "actor": "로마",
+     "arm": "cavalry",
+     "label": "로마군 기병 (게르만 기병 포함)",
+     "facing": 275
+    },
+    {
+     "id": "rom-labienus",
+     "at": [
+      4.47813,
+      47.55181
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "라비에누스의 대대",
+     "facing": 336
+    },
+    {
+     "id": "rom-cmd",
+     "at": [
+      4.50887,
+      47.52333
+     ],
+     "actor": "로마",
+     "arm": "command",
+     "label": "카이사르",
+     "facing": 0,
+     "entity": "person:카이사르"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      4.498,
+      47.5265
+     ],
+     "to": [
+      4.47813,
+      47.55181
+     ],
+     "actor": "로마",
+     "kind": "advance"
+    },
+    {
+     "from": [
+      4.46383,
+      47.52646
+     ],
+     "to": [
+      4.50879,
+      47.52255
+     ],
+     "actor": "갈리아",
+     "kind": "advance"
+    }
+   ],
+   "clashes": [
+    {
+     "at": [
+      4.474,
+      47.55812
+     ],
+     "label": "북쪽 진영"
+    },
+    {
+     "at": [
+      4.50879,
+      47.52255
+     ],
+     "label": "가파른 곳"
+    }
+   ]
+  },
+  {
+   "t": 6,
+   "title": "뒤를 친다",
+   "caption": "카이사르가 직접 북쪽으로 온다. 일부 기병이 바깥 방어선을 돌아 적의 뒤에 나타나자 갈리아군은 등을 돌리고, 베르카시벨라우누스는 사로잡힌다",
+   "cite": "『갈리아 전기』 7.87~88",
    "units": [
     {
      "id": "rom-camp-A",
@@ -462,33 +1360,20 @@
      "arm": "infantry",
      "label": "베르킹게토릭스 · 성으로 물러난다",
      "strength": 80000,
-     "facing": 243,
+     "facing": 161,
      "entity": "person:베르킹게토릭스",
      "status": "routed"
     },
     {
      "id": "gaul-relief-inf",
      "at": [
-      4.44274,
-      47.53315
-     ],
-     "actor": "갈리아",
-     "arm": "infantry",
-     "label": "구원군 보병",
-     "strength": 250000,
-     "facing": 82,
-     "status": "routed"
-    },
-    {
-     "id": "gaul-relief-cav",
-     "at": [
       4.4436,
       47.534
      ],
      "actor": "갈리아",
-     "arm": "cavalry",
-     "label": "구원군 기병, 흩어진다",
-     "strength": 8000,
+     "arm": "infantry",
+     "label": "구원군 본대 보병",
+     "strength": 190000,
      "facing": 82,
      "status": "routed"
     },
@@ -500,50 +1385,91 @@
      ],
      "actor": "갈리아",
      "arm": "infantry",
-     "label": "베르카시벨라우누스 · 정예 6만",
+     "label": "베르카시벨라우누스",
      "strength": 60000,
      "facing": 156,
      "status": "routed"
     },
     {
-     "id": "rom-cav-german",
+     "id": "gaul-relief-cav",
      "at": [
-      4.4685,
-      47.56654
+      4.4436,
+      47.534
+     ],
+     "actor": "갈리아",
+     "arm": "cavalry",
+     "label": "구원군 기병",
+     "strength": 8000,
+     "facing": 82,
+     "status": "routed"
+    },
+    {
+     "id": "rom-cav",
+     "at": [
+      4.47165,
+      47.56218
      ],
      "actor": "로마",
      "arm": "cavalry",
-     "label": "게르만 기병(카이사르)",
-     "facing": 327
+     "label": "바깥으로 돈 기병",
+     "facing": 275
+    },
+    {
+     "id": "rom-labienus",
+     "at": [
+      4.47813,
+      47.55181
+     ],
+     "actor": "로마",
+     "arm": "infantry",
+     "label": "라비에누스의 대대",
+     "facing": 336
+    },
+    {
+     "id": "rom-cmd",
+     "at": [
+      4.47895,
+      47.55054
+     ],
+     "actor": "로마",
+     "arm": "command",
+     "label": "카이사르",
+     "facing": 0,
+     "entity": "person:카이사르"
     }
    ],
    "arrows": [
     {
      "from": [
-      4.509,
-      47.5245
+      4.4825,
+      47.53184
      ],
      "to": [
       4.4685,
       47.56654
      ],
-     "via": [
-      4.4685,
-      47.5245
-     ],
      "actor": "로마",
-     "kind": "flank"
+     "kind": "flank",
+     "via": [
+      4.4475,
+      47.56654
+     ]
     }
    ],
    "clashes": [
     {
      "at": [
-      4.4685,
-      47.56654
+      4.474,
+      47.55812
      ],
      "label": "북쪽 공격군의 등"
     }
-   ]
+   ],
+   "quote": {
+    "text": "카이사르는 눈에 띄는 외투 색으로 자신이 오는 것을 알렸다",
+    "who": "『갈리아 전기』의 서술(의역)",
+    "cite": "『갈리아 전기』 7.88"
+   }
   }
  ]
 }
