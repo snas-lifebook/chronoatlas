@@ -498,6 +498,8 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
       : microTint && activeSkin !== 'dark'
         ? { 'hillshade-exaggeration': 0.55, 'hillshade-shadow-color': '#6B4F2C', 'hillshade-highlight-color': '#FFF3D4' }
         : { 'hillshade-exaggeration': 0.45, 'hillshade-shadow-color': activeSkin === 'dark' ? '#0B0F14' : '#5C6157', 'hillshade-highlight-color': activeSkin === 'dark' ? '#3A424C' : '#FFFFFF' } }, before);
+    // 바깥 덮개는 음영 바로 위에. 아니면 bbox 밖으로 삐져나온 DEM 타일의 음영이 덮개 위에 비친다.
+    for (const l of ['frame', 'frame-edge']) if (map.getLayer(l)) map.moveLayer(l, before);
   }
   /** 지형 소스를 바꾼다. 미시지도 진입은 인셋, 이탈은 대륙. 음영 층도 그 소스로 다시 얹는다. */
   function useTerrain(src: string, before?: string) {
