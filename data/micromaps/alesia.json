@@ -2022,7 +2022,7 @@
    "type": "Feature",
    "properties": {
     "id": "alesia:inner:cippi",
-    "name_ko": "킵피 (사슴뿔 통나무 5줄) — 안쪽 선",
+    "name_ko": "킵피 (사슴뿔 통나무 5줄): 안쪽 선",
     "name_la": "cippi",
     "kind": "trap",
     "line": "alesia:inner",
@@ -2244,7 +2244,7 @@
    "type": "Feature",
    "properties": {
     "id": "alesia:inner:lilia",
-    "name_ko": "릴리아 (깊이 3피트 함정 구덩이 8줄) — 안쪽 선",
+    "name_ko": "릴리아 (깊이 3피트 함정 구덩이 8줄): 안쪽 선",
     "name_la": "lilia",
     "kind": "trap",
     "line": "alesia:inner",
@@ -2466,7 +2466,7 @@
    "type": "Feature",
    "properties": {
     "id": "alesia:inner:stimuli",
-    "name_ko": "스티물루스 (쇠갈고리 말뚝) — 안쪽 선",
+    "name_ko": "스티물루스 (쇠갈고리 말뚝): 안쪽 선",
     "name_la": "stimuli",
     "kind": "trap",
     "line": "alesia:inner",
@@ -2687,7 +2687,7 @@
    "type": "Feature",
    "properties": {
     "id": "alesia:inner:fossa20",
-    "name_ko": "수직호 (폭 20피트) — 안쪽 선",
+    "name_ko": "수직호 (폭 20피트): 안쪽 선",
     "name_la": "fossa XX pedum derectis lateribus",
     "kind": "ditch",
     "line": "alesia:inner",
@@ -2909,7 +2909,7 @@
    "type": "Feature",
    "properties": {
     "id": "alesia:outer:cippi",
-    "name_ko": "킵피 (사슴뿔 통나무 5줄) — 바깥 선",
+    "name_ko": "킵피 (사슴뿔 통나무 5줄): 바깥 선",
     "name_la": "cippi",
     "kind": "trap",
     "line": "alesia:outer",
@@ -3139,7 +3139,7 @@
    "type": "Feature",
    "properties": {
     "id": "alesia:outer:lilia",
-    "name_ko": "릴리아 (깊이 3피트 함정 구덩이 8줄) — 바깥 선",
+    "name_ko": "릴리아 (깊이 3피트 함정 구덩이 8줄): 바깥 선",
     "name_la": "lilia",
     "kind": "trap",
     "line": "alesia:outer",
@@ -3369,7 +3369,7 @@
    "type": "Feature",
    "properties": {
     "id": "alesia:outer:stimuli",
-    "name_ko": "스티물루스 (쇠갈고리 말뚝) — 바깥 선",
+    "name_ko": "스티물루스 (쇠갈고리 말뚝): 바깥 선",
     "name_la": "stimuli",
     "kind": "trap",
     "line": "alesia:outer",
@@ -3598,7 +3598,7 @@
    "type": "Feature",
    "properties": {
     "id": "alesia:outer:fossa20",
-    "name_ko": "수직호 (폭 20피트) — 바깥 선",
+    "name_ko": "수직호 (폭 20피트): 바깥 선",
     "name_la": "fossa XX pedum derectis lateribus",
     "kind": "ditch",
     "line": "alesia:outer",
@@ -3834,7 +3834,7 @@
    },
    "side": "right",
    "num": 1,
-   "title": "망루 — 80로마피트마다 하나",
+   "title": "망루: 80로마피트마다 하나",
    "body": "카이사르는 포위선 전체에 망루를 80로마피트(약 24m)마다 세웠다고 적었다. 다만 망루 자체 높이는 사료에 없다. 함께 세운 보루의 높이가 12피트, 약 3.6m였다.",
    "cite": "카이사르, 『갈리아 전기』 7.72",
    "links": [
@@ -3853,7 +3853,7 @@
    },
    "side": "left",
    "num": 2,
-   "title": "참호 세 줄 — 수직호와 물 댄 해자",
+   "title": "참호 세 줄: 수직호와 물 댄 해자",
    "body": "적과 가장 가까운 곳에 폭 20피트(약 5.9m) 수직호 하나를 파고, 400피트(약 118m) 물러난 자리에 폭·깊이 15피트(약 4.4m) 참호 두 줄을 더 팠다. 안쪽 한 줄에는 강물을 끌어 댔다.",
    "cite": "카이사르, 『갈리아 전기』 7.72",
    "links": [
@@ -3876,7 +3876,7 @@
    },
    "side": "right",
    "num": 3,
-   "title": "세 겹 함정 — 킵피·릴리아·스티물루스",
+   "title": "세 겹 함정: 킵피·릴리아·스티물루스",
    "body": "성벽 쪽에 함정을 심었다. 킵피는 사슴뿔처럼 다듬은 통나무 5줄, 릴리아는 깊이 3피트(약 0.9m) 구덩이에 말뚝을 박고 흙으로 위장한 8줄, 스티물루스는 쇠갈고리 말뚝을 땅에 묻은 것이다. 이름은 병사들이 붙였다.",
    "cite": "카이사르, 『갈리아 전기』 7.73",
    "links": [
@@ -3899,7 +3899,7 @@
    },
    "side": "left",
    "num": 4,
-   "title": "안쪽 벽 — 11마일, 농성군을 가둔 고리",
+   "title": "안쪽 벽: 11마일, 농성군을 가둔 고리",
    "body": "베르킹게토릭스의 8만 병력을 가두려고 두른 첫 번째 고리다. 둘레 11로마마일, 약 16.3km. 보루(castella) 23개를 세워 지켰다.",
    "cite": "카이사르, 『갈리아 전기』 7.69",
    "links": [
@@ -3918,7 +3918,7 @@
    },
    "side": "right",
    "num": 5,
-   "title": "바깥 벽 — 14마일, 구원군을 막은 고리",
+   "title": "바깥 벽: 14마일, 구원군을 막은 고리",
    "body": "구원군이 온다는 소식에 안쪽과 같은 규격으로 바깥에 하나 더 쌓았다. 둘레 14로마마일, 약 20.7km. 두 벽 사이 로마군은 30일치 식량과 마초를 비축했다.",
    "cite": "카이사르, 『갈리아 전기』 7.74",
    "links": [
@@ -3937,7 +3937,7 @@
    },
    "side": "right",
    "num": 6,
-   "title": "몽 옥수아 — 언덕과 두 강이 만든 요새",
+   "title": "몽 옥수아: 언덕과 두 강이 만든 요새",
    "body": "언덕 꼭대기의 성읍을 오즈·오즈랭 두 강이 좌우로 감쌌다. 앞에는 3로마마일(약 4.4km) 평지, 사방은 비슷한 높이의 구릉이다. 이 지형 덕에 두 겹 포위선이 가능했다.",
    "cite": "카이사르, 『갈리아 전기』 7.69",
    "links": [
@@ -3956,7 +3956,7 @@
    },
    "side": "right",
    "num": 7,
-   "title": "카이사르의 군단 — 10개, 정원대로는 아니다",
+   "title": "카이사르의 군단: 10개, 정원대로는 아니다",
    "body": "라비에누스의 4개와 자신의 6개, 합쳐 10개 군단으로 포위했다. 군단 정원은 약 5천 명이지만 원정 중 실제 병력은 3천~3천5백 명이 보통이었다. 파르살루스에서는 군단당 2,750명까지 줄었다.",
    "cite": "카이사르, 『갈리아 전기』 7.34, 7.65; 『내전기』 3.89; Goldsworthy, The Roman Army at War (1996)",
    "links": [
@@ -3994,7 +3994,7 @@
    },
    "side": "left",
    "num": 9,
-   "title": "몽 레아 — 알리즈생트렌 비정의 약점",
+   "title": "몽 레아: 알리즈생트렌 비정의 약점",
    "body": "카이사르는 '북쪽 산'을 포위선에 못 넣었다고 적었다. 몽 레아로 비정하나 실제로는 몽 옥수아의 북서쪽이다. 1741년 지리학자 당빌은 지도를 돌려 정북에 맞췄고, 하르망은 뷔시 산을 대안으로 제시했다.",
    "cite": "카이사르, 『갈리아 전기』 7.83; 지도 회전은 J.-B. d'Anville 1741년판; 대안 비정은 Jacques Harmand",
    "links": [
