@@ -26,7 +26,7 @@ import {
 export { BATTLE_LAYERS };
 
 const PHASE_MS = 5000, OPEN_MS = 2500, QUOTE_MS = 1500;
-const LABEL_MIN_MS = 250, PULSE_MIN_MS = 250, DATA_MIN_MS = 33;
+const LABEL_MIN_MS = 250, PULSE_MIN_MS = 250, DATA_MIN_MS = 66;
 const INK = '#2B2419', PAPER = '#F3ECDD', BRONZE = '#B8860B', ELEPHANT_GRAY = '#6E6356', ELEPHANT_DARK = '#4A4137', IVORY = '#F5ECD8', WRECK_WOOD = '#4B3A2A';
 const EMPTY = { type: 'FeatureCollection', features: [] } as const;
 const SPECIAL_ARMS: Arm[] = ['elephant', 'command', 'fleet'];
