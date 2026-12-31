@@ -128,5 +128,25 @@
   ],
   "minZoom": 11,
   "span": 0.06
+ },
+ {
+  "id": "trasimene",
+  "title": "트라시메노 호수 · BC 217",
+  "at": [
+   12.085,
+   43.19
+  ],
+  "minZoom": 10,
+  "span": 0.3
+ },
+ {
+  "id": "carrhae",
+  "title": "카르하이 · BC 53",
+  "at": [
+   39.031,
+   36.865
+  ],
+  "minZoom": 10,
+  "span": 0.3
  }
 ]

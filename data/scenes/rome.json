@@ -75,6 +75,42 @@
   ]
  },
  {
+  "id": "trasimene-board",
+  "title": "트라시메노: 안개 속의 매복",
+  "year": -217,
+  "center": [
+   12.075,
+   43.197
+  ],
+  "zoom": 12.8,
+  "pitch": 0,
+  "bearing": 0,
+  "board": "trasimene-217",
+  "phase": 0,
+  "group": "세부 지도",
+  "skin": "campaign",
+  "note": "교보재. 폴리비오스 3.83~84 재구성. 측량값이 아니다.",
+  "micro": "trasimene"
+ },
+ {
+  "id": "carrhae-board",
+  "title": "카르하이: 화살에 갇힌 방진",
+  "year": -53,
+  "center": [
+   39.05,
+   36.712
+  ],
+  "zoom": 12.4,
+  "pitch": 0,
+  "bearing": 0,
+  "board": "carrhae-53",
+  "phase": 0,
+  "group": "세부 지도",
+  "skin": "campaign",
+  "note": "교보재. 플루타르코스 『크라수스』 재구성. 전장 위치는 모른다.",
+  "micro": "carrhae"
+ },
+ {
   "id": "pack-intro-med",
   "title": "지중해 판도 · BC 60",
   "year": -60,
@@ -352,8 +388,11 @@
   "title": "필리피 · BC 42",
   "year": -42,
   "micro": "philippi",
-  "center": [24.308, 41.022],
-  "zoom": 12.4,
+  "center": [
+   24.2925,
+   41.0215
+  ],
+  "zoom": 13.3,
   "pitch": 0,
   "bearing": 0,
   "view": "2d",
@@ -367,7 +406,9 @@
    "labels"
   ],
   "group": "세부 지도",
-  "note": "비아 에그나티아를 가로지른 두 진영. 첫 전투에서 카시우스가, 스무 날 뒤 브루투스가 진다."
+  "note": "비아 에그나티아를 가로지른 두 진영. 첫 전투에서 카시우스가, 스무 날 뒤 브루투스가 진다.",
+  "board": "philippi-42",
+  "phase": 0
  },
  {
   "id": "actium-31",
@@ -404,7 +445,10 @@
   "title": "카프리 · AD 27~37",
   "year": 27,
   "micro": "capri",
-  "center": [14.2405, 40.5525],
+  "center": [
+   14.2405,
+   40.5525
+  ],
   "zoom": 13.4,
   "pitch": 0,
   "bearing": 0,

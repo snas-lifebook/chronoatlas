@@ -1012,7 +1012,7 @@ export function createBattle(
     frame = interpolate(board, effT);
     const zoom = map.getZoom();
     const zoomBucket = Math.round(zoom * 2);
-    const palette = { '카이사르파': opts.palette['로마'] ?? '#A4243B', '폼페이우스파': '#2F5D8A', '안토니우스파': '#2F5D8A', ...opts.palette };
+    const palette = { '카이사르파': opts.palette['로마'] ?? '#A4243B', '폼페이우스파': '#2F5D8A', '안토니우스파': '#2F5D8A', '삼두파': opts.palette['로마'] ?? '#A4243B', '공화파': '#2F5D8A', '파르티아': '#7A5C2E', ...opts.palette };
     const g = battleGeoJSON(frame, palette, board.id, zoom);
 
     // 1) 정적/저변동 소스: 화살표·교전 표식·궤적/펄스는 페이즈 경계(및 줌) 바뀔 때만 setData
