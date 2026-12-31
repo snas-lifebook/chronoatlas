@@ -109,9 +109,8 @@ export function Inspector({ d, store, sel, year, base, root, onHoverNeighbor, on
   if (sel.startsWith('admin:')) {
     const a = d.admin_regions.features.find(f => f.properties.id === sel)?.properties;
     const name = a?.name_ko ?? sel.split(':').pop()!;
-    // shortcut: 기간은 숨긴다. adapt.ts bc()가 「기원전 1세기」를 BC 1년으로 읽는다. 고치면 when을 되살린다.
     return (
-      <Shell kind="속주·지역" glyph="▦" name={name} onClose={close}>
+      <Shell kind="속주·지역" glyph="▦" name={name} onClose={close} when={a ? span(a.valid_from, a.valid_to) : null}>
         <dl className="ins-kv"><div><dt>출처</dt><dd>정본 영역 도형 · 신뢰도 {a?.confidence ?? '미상'}</dd></div></dl>
       </Shell>
     );

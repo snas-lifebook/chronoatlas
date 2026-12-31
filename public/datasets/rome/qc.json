@@ -212,7 +212,15 @@
   "place:투리이",
   "place:지브롤터해협",
   "place:알바롱가",
-  "person:가이우스두일리우스"
+  "person:가이우스두일리우스",
+  "group:로마공화정",
+  "group:파르티아제국",
+  "group:아르메니아왕국",
+  "group:프톨레마이오스왕국",
+  "group:카파도키아왕국",
+  "group:트라키아왕국",
+  "group:누미디아왕국",
+  "group:셀레우코스제국"
  ],
  "undated": [
   "event:검투시합",
