@@ -244,7 +244,12 @@ classDiagram
     +number bearing?
     +literal(true) teaching
     +string source
+    +BoardDots dots?
     +Phase[] phases
+  }
+  class BoardDots {
+    +number men?
+    +Record~string,number~ unsized?
   }
   class Phase {
     +number t
@@ -302,6 +307,7 @@ classDiagram
   Callout "1" o-- "many" CalloutLinks : links
   Callout "1" *-- "0..1" CalloutImage : image
   Basemap "1" *-- "1" BasemapCorners : corners
+  Board "1" *-- "0..1" BoardDots : dots
   Board "1" o-- "many" Phase : phases
   Phase "1" o-- "many" Unit : units
   Phase "1" *-- "0..1" Quote : quote

@@ -72,6 +72,8 @@ export const Board = z.object({
   bearing: z.number().optional(),
   teaching: z.literal(true),                     // 교보재다. 빼면 파싱이 실패한다
   source: z.string().min(10),                    // 무엇을 근거로 그렸나. 빈 문자열 금지
+  // 병사 점의 눈금. men = 점 하나의 인원(기본 100), unsized = 병력이 없는 부대를 그릴 때만 쓰는 크기(수치 아님, 화면에 적지 않는다)
+  dots: z.object({ men: z.number().positive().optional(), unsized: z.record(z.string(), z.number().positive()).optional() }).optional(),
   phases: z.array(Phase).min(1),
 });
 

@@ -33,6 +33,13 @@ export function MobileSheet({ scene, brief, callouts, selNode, board, engine, fo
   }, [sel, scene?.id]);
   const frame = b?.frame() ?? null, ti = b ? Math.floor(b.t()) : 0;
   return (
+    <>
+    {/* 시트를 접어 둔 동안에도 자막은 지도 위에 보인다 */}
+    {board && b && snap === 'peek' && frame?.caption && (
+      <div className="bt-caption" data-map-cover aria-live="polite">
+        <div className="bt-caption-head"><b>{frame.at + 1} / {board.phases.length} · {board.phases[frame.at].title}</b><span>{frame.cite}</span></div>
+        <p>{frame.caption}</p>
+      </div>)}
     <section className={`mobile-sheet is-${snap}`} aria-label="읽기 시트">
       <button className="ms-grip" aria-label="시트 크기" onClick={() => setSnap(s => (s === 'peek' ? 'half' : s === 'half' ? 'full' : 'peek'))} />
       <div className="ms-tabs" role="tablist">{tabs.map(t => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'is-on' : ''} onClick={() => { setTab(t); if (snap === 'peek') setSnap('half'); }}>{t}</button>)}</div>
@@ -55,10 +62,14 @@ export function MobileSheet({ scene, brief, callouts, selNode, board, engine, fo
               <Button label="다음" size="sm" variant="ghost" onClick={() => b.seek(Math.min(board.phases.length - 1, Math.floor(b.t()) + 1))} />
               <span className="bt-count">{Math.min(ti, board.phases.length - 1) + 1} / {board.phases.length}</span>
             </div>
+            <input type="range" className="bd-slider" min={0} max={board.phases.length - 1} step={0.01} value={b.t()} aria-label="페이즈"
+              onChange={e => b.seek(Number(e.currentTarget.value))} />
+            <Text size="sm" weight="semibold">{board.phases[Math.min(frame?.at ?? ti, board.phases.length - 1)].title}</Text>
             <Text size="sm">{frame?.caption ?? board.phases[Math.min(ti, board.phases.length - 1)].title}</Text>
             {frame?.cite && <Text size="sm" color="secondary">{frame.cite}</Text>}
           </div>)}
       </div>
     </section>
+    </>
   );
 }
