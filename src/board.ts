@@ -74,6 +74,18 @@ export function snap(at: LonLat, ctx: { settlements: Feat[]; territory: Feat[]; 
 export const ARM_KO = { infantry: '중보병', cavalry: '기병', light: '경보병', elephant: '전투코끼리', command: '지휘', fleet: '함대' } as const;
 export type Arm = keyof typeof ARM_KO;
 export const FALLBACK_COLOR = '#8A8F98'; // 팔레트 밖·기타중립. 지어낸 색이 아니다.
+export const BATTLE_LAYERS = [
+  'battle-trail',
+  'battle-arrow', 'battle-arrow-line', 'battle-arrow-dash',
+  'battle-body', 'battle-body-line', 'battle-body-dash',
+  'battle-front', 'battle-dots', 'battle-emblem',
+  'battle-fleet-wake', 'battle-fleet-ship', 'battle-fleet-detail', 'battle-fleet-wreck',
+  'battle-elephant', 'battle-elephant-howdah',
+  'battle-command-disc', 'battle-command',
+  'battle-destroyed',
+  'battle-clash-pulse', 'battle-clash',
+  'battle-label',
+] as const;
 
 export interface BoardUnit {
   id: string; at: LonLat; actor: string; arm: Arm; label: string;
@@ -245,22 +257,22 @@ export function arrowPolygon(line: LonLat[], zoom = 12, tailPx = 3, bodyPx = 9, 
   return [...ring, ring[0]];
 }
 type FC = { type: 'FeatureCollection'; features: { type: 'Feature'; id?: string; properties: Record<string, unknown>; geometry: { type: string; coordinates: unknown } }[] };
-/** 군기 깃발에 적는 병력. 1000 미만은 그대로, 이상은 천 단위(소수 한 자리). */
-export const strengthLabel = (n: number) => n < 1000 ? String(n) : `${+(n / 1000).toFixed(1)}천`;
+/** 군기 깃발에 적는 병력. 1000 미만은 그대로, 1000~9999는 천 단위, 10000 이상은 만 단위(소수 한 자리). */
+export const strengthLabel = (n: number) => n >= 10000 ? `${+(n / 10000).toFixed(1)}만` : n >= 1000 ? `${+(n / 1000).toFixed(1)}천` : String(n);
 /** 프레임 → 소스 셋. units: 몸통·앞띠(면)+이름표(점) · arrows: 선+화살촉(점) · marks: 교전(점). */
 export function battleGeoJSON(frame: Frame, palette: Record<string, string>, boardId: string, zoom = 12, minPx = 28): { units: FC; arrows: FC; marks: FC } {
   const color = (actor: string) => palette[actor] ?? FALLBACK_COLOR;
   const units: FC = { type: 'FeatureCollection', features: [] };
   for (const u of frame.units) {
     if (u.opacity <= 0.01) continue;
-    const base = { id: u.id, board: boardId, actor: u.actor, color: color(u.actor), label: u.label, arm: u.arm, pattern: `bt-${u.arm}`, armKo: ARM_KO[u.arm], strength: u.strength ?? null, entity: u.entity ?? null, opacity: +u.opacity.toFixed(3), status: u.status ?? 'active' };
+    const base = { id: u.id, board: boardId, actor: u.actor, color: color(u.actor), label: u.label, arm: u.arm, pattern: `bt-${u.arm}`, armKo: ARM_KO[u.arm], strength: u.strength ?? null, facing: u.facing ?? 0, entity: u.entity ?? null, opacity: +u.opacity.toFixed(3), status: u.status ?? 'active' };
     const s = shapeOf(u, zoom, minPx), n = Math.max(s.front.length, s.back.length), front = resample(s.front, n), back = resample(s.back, n), dotted = DOTTED.includes(u.arm);
     const ring = (b: LonLat[]) => [[...front, ...[...b].reverse(), front[0]]];
     units.features.push({ type: 'Feature', id: `${u.id}#body`, properties: { ...base, kind: 'body', dotted }, geometry: { type: 'Polygon', coordinates: ring(back) } });
     units.features.push({ type: 'Feature', id: `${u.id}#front`, properties: { ...base, kind: 'front', dotted }, geometry: { type: 'Polygon', coordinates: ring(front.map((p, k) => mix(p, back[k], dotted ? 0.1 : 0.3))) } });
     if (dotted) units.features.push({ type: 'Feature', id: `${u.id}#dots`, properties: { ...base, kind: 'dots' }, geometry: { type: 'MultiPoint', coordinates: dotsOf({ front, back }, u.strength ?? frame.dots?.unsized?.[u.arm], frame.dots?.men) } });
     units.features.push({ type: 'Feature', id: `${u.id}#label`, properties: { ...base, kind: 'label' }, geometry: { type: 'Point', coordinates: u.at } });
-    if (u.strength) units.features.push({ type: 'Feature', id: `${u.id}#flag`, properties: { ...base, kind: 'flag', str: strengthLabel(u.strength) }, geometry: { type: 'Point', coordinates: u.at } });
+    if (u.strength) units.features.push({ type: 'Feature', id: `${u.id}#flag`, properties: { ...base, kind: 'flag', str: u.arm === 'fleet' ? `${strengthLabel(u.strength)}척` : strengthLabel(u.strength) }, geometry: { type: 'Point', coordinates: u.at } });
   }
   const arrows: FC = { type: 'FeatureCollection', features: [] };
   for (const [k, a] of frame.arrows.entries()) {
