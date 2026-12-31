@@ -34,7 +34,7 @@
   "maxzoom": 12,
   "opacity": 0.55
  },
- "board": null,
+ "board": "philippi-42",
  "features": [
   {
    "type": "Feature",

@@ -1,0 +1,82 @@
+{
+ "id": "carrhae",
+ "title": "카르하이 · BC 53",
+ "year": -53,
+ "teaching": true,
+ "source": "말판 carrhae-53의 바탕이다. 점은 하란 유적이고 회전이 벌어진 자리가 아니다. 사료는 전장의 정확한 위치를 짚어 주지 않는다(플루타르코스 『크라수스』 23).",
+ "home": {
+  "at": [
+   39.031,
+   36.865
+  ],
+  "minZoom": 10,
+  "span": 0.3
+ },
+ "view": {
+  "center": [
+   39.05,
+   36.712
+  ],
+  "zoom": 12.4,
+  "pitch": 0,
+  "bearing": 0
+ },
+ "demCoast": false,
+ "hide": [
+  "movements",
+  "people"
+ ],
+ "basemap": null,
+ "dem": {
+  "dir": "terrain-carrhae",
+  "minzoom": 8,
+  "maxzoom": 12
+ },
+ "landcover": {
+  "dir": "landcover-carrhae",
+  "minzoom": 8,
+  "maxzoom": 12,
+  "opacity": 0.55
+ },
+ "board": "carrhae-53",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "carrhae:city",
+    "name_ko": "카르하이 (하란)",
+    "kind": "oppidum",
+    "grade": "근사",
+    "source": "플루타르코스 『크라수스』 27~29"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       39.027,
+       36.862
+      ],
+      [
+       39.035,
+       36.862
+      ],
+      [
+       39.035,
+       36.868
+      ],
+      [
+       39.027,
+       36.868
+      ],
+      [
+       39.027,
+       36.862
+      ]
+     ]
+    ]
+   }
+  }
+ ],
+ "callouts": []
+}
