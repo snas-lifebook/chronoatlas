@@ -171,7 +171,7 @@ export function unstack(people: PersonAt[], radiusDeg = 0.32): PersonAt[] {
     // 시작해서 기원전 48년 알렉산드리아에서 프톨레마이오스가 클레오파트라와 같은 방향,
     // 화면 17px 거리에 포개졌다(말 지름 74px). 주역이 M명이면 반 칸(π/M)을 돌려 끼운다.
     const rOut = radiusDeg * (lead.length ? 1.5 : 1);
-    const skew = lead.length > 1 ? Math.PI / lead.length : lead.length === 1 ? Math.PI / 2 : 0;
+    const skew = lead.length > 1 ? Math.PI / lead.length : 0;   // 주역이 하나면 조역은 동쪽부터. 북쪽에 두면 주역의 깃발에 얼굴이 가린다(플로티나·트라야누스)
     for (let i = 0; i < rest.length; i++) out.push(move(rest[i], skew + (2 * Math.PI * i) / rest.length, rOut));
   }
   return out.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
