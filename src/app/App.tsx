@@ -3,7 +3,7 @@ import { ICON } from './icons';
 import { useEffect, useRef, useSyncExternalStore, useState, useMemo, useCallback, lazy } from 'react';
 import { Card, SegmentedControl, SegmentedControlItem, Switch, Text, Badge, Button, IconButton, Kbd } from '@astryxdesign/core';
 import type { Dataset } from '../schema';
-import { type Store, type Scene, type HudMode, applyScene, bookmarkOf } from '../state';
+import { type Store, type Scene, type HudMode, applyScene, bookmarkOf, DEFAULTS } from '../state';
 import { scenePrefs, setScenePref } from '../scenePrefs';
 import { createEngine, allLayers, GROUP_COLOR, type Engine } from '../map/engine';
 import { SKINS, chromeTone, type Skin } from '../map/style';
@@ -48,7 +48,7 @@ const fmtKo = (y: number) => (y < 0 ? `기원전 ${-y}년` : `서기 ${y}년`);
 // 레이어 카탈로그(P6): manifest.layers + 베이스맵 토글 + 데이터 없는 P1 레이어(흐리게).
 const CATALOG: { id: string; label: string; p1?: boolean }[] = [
   { id: 'territory', label: '영토' }, { id: 'admin_regions', label: '속주' }, { id: 'settlements', label: '도시' },
-  { id: 'battles', label: '전투' }, { id: 'movements', label: '이동 경로' },
+  { id: 'battles', label: '전투' }, { id: 'movements', label: '이동 경로 (장면·발표)' },
   { id: 'relief', label: '지형 음영' }, { id: 'bathy', label: '수심' }, { id: 'rivers', label: '강·호수' }, { id: 'labels', label: '지명' },
   { id: 'wind', label: '바람', p1: true }, { id: 'current', label: '해류', p1: true }, { id: 'climate', label: '기후', p1: true }, { id: 'landmarks', label: '지형지물' }, { id: 'graph', label: '관계 그래프' },
   { id: 'people', label: '인물 위치' },
@@ -190,7 +190,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
   // 재생: 5년/350ms. 끝에 닿으면 멈춘다.
   useEffect(() => {
     if (!playing) return;
-    const t = setInterval(() => { const y = store.get().year + 5; if (y >= d.manifest.time.to) { store.set({ year: d.manifest.time.to }); setPlaying(false); } else store.set({ year: y }); }, 350);
+    const t = setInterval(() => { const y = store.get().year + 5; if (y >= d.manifest.time.to) { setYear(d.manifest.time.to); setPlaying(false); } else setYear(y); }, 350);
     return () => clearInterval(t);
   }, [playing]);
 
@@ -200,14 +200,14 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).tagName === 'INPUT') return;
       const st = store.get(), step = e.shiftKey ? 10 : 1;
-      if (e.key === 'ArrowLeft') store.set({ year: Math.max(d.manifest.time.from, st.year - step) });
-      else if (e.key === 'ArrowRight') store.set({ year: Math.min(d.manifest.time.to, st.year + step) });
+      if (e.key === 'ArrowLeft') setYear(Math.max(d.manifest.time.from, st.year - step));
+      else if (e.key === 'ArrowRight') setYear(Math.min(d.manifest.time.to, st.year + step));
       else if (e.key === ' ') { e.preventDefault(); setPlaying(p => !p); }
       else if (e.key === 'Escape') { if (!document.querySelector(':popover-open')) store.set({ sel: null }); }
       else if (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); setSearching('find'); }
       else if (e.key === 'v' || e.key === 'V') store.set({ view: st.view === '2d' ? '3d' : '2d' }); // '3'은 레이어 3(도시)와 충돌해 V로
       else if (e.key === 'l' || e.key === 'L') store.set({ lines: !st.lines });   // 선 토글(2026-09-18)
-      else if (e.key === 'f' || e.key === 'F') { if (st.present) store.set({ present: false, slide: false }); else startPresentRef.current(); }
+      else if (e.key === 'f' || e.key === 'F') { if (st.present) exitPresent(); else startPresentRef.current(); }
       // H 설명창 접기(전체 → 간략 → 숨김 → 전체) · M 좌우 옮기기. 발표 중에 손이 가는 키다.
       else if (e.key === 'h' || e.key === 'H') setHud(x => (x === 'full' ? 'slim' : x === 'slim' ? 'off' : 'full'));
       else if (e.key === 'm' || e.key === 'M') setHudSide(x => (x === 'left' ? 'right' : 'left'));
@@ -240,8 +240,17 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
   const lastPresentRef = useRef(PRESENT_GROUP);
   useEffect(() => { const g = presentGroupOf(allScenes, s.scene); if (isPresentGroup(g)) lastPresentRef.current = g; }, [s.scene, allScenes]);
   // 발표 시작: 보던 장면이 발표·세부 장면이면 그 자리에서, 아니면 마지막 발표 그룹의 첫 장부터(HUD 제목과 지도가 어긋나지 않게).
+  // 사람이 연도를 장면 구간 밖으로 옮기면 메인 지도다. 발표 중에는 장면을 지킨다
+  const setYear = (year: number) => {
+    const st = store.get(), sc = allRef.current.find(x => x.id === st.scene);
+    store.set(sc && !st.present && (year < sc.year || year > (sc.to ?? sc.year)) ? { year, scene: null } : { year });
+  };
+  // 발표가 바꾼 지도 모양(레이어·평면·스킨)은 끝낼 때 되돌린다. 발표 주소로 바로 온 사람은 기본값으로
+  const beforeRef = useRef({ layers: DEFAULTS.layers, view: DEFAULTS.view, skin: DEFAULTS.skin });
+  const exitPresent = () => store.set({ present: false, slide: false, scene: null, ...beforeRef.current });
   const startPresent = () => {
-    const g = curScene?.group;
+    const st = store.get(), g = curScene?.group;
+    beforeRef.current = { layers: st.layers, view: st.view, skin: st.skin };
     if (!g || !(isPresentGroup(g) || g === DETAIL_GROUP || g === BOOKMARK_GROUP)) { const first = scenesInGroup(allScenes, lastPresentRef.current)[0]; if (first) goScene(first); }
     store.set({ present: true });
   };
@@ -428,7 +437,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
       <div ref={mapRef} className="shell-map" />
       {/* 미시 지도 콜아웃. 줌으로 켜진다 — 「로마로 들어가면 보여지겠지」(River). C로 토글. */}
       <Safe><Callouts map={engRef.current?.map ?? null} engine={engRef.current} root={root} ds={ds} narrow={narrow} year={s.year} onResolved={setMicroCallouts} onPin={setFocusCallout} /></Safe>
-      {narrow && <Safe><MobileSheet sel={s.sel} scene={curScene} brief={sceneBrief(s.scene)} callouts={microCallouts} board={liveBoard?.board ?? null} engine={engRef.current} focus={focusCallout}
+      {narrow && <Safe><MobileSheet years={[d.manifest.time.from, d.manifest.time.to]} year={s.year} yearLabel={fmtKo(s.year)} onYear={setYear} sel={s.sel} scene={curScene} brief={sceneBrief(s.scene)} callouts={microCallouts} board={liveBoard?.board ?? null} engine={engRef.current} focus={focusCallout}
         onPick={id => { const c = microCallouts.find(x => x.id === id); if (c) engRef.current?.map.easeTo({ center: c.at, duration: 400 }); }}
         selNode={s.sel ? <Safe><Inspector d={d} store={store} sel={s.sel} year={s.year} base={`${root}datasets/${ds}`} root={root} dark={isDark(theme)} boards={boards} scenesOf={scenesOf} onScene={goScene} onHoverNeighbor={() => {}} onLocate={locate} /></Safe> : null} /></Safe>}
 
@@ -572,7 +581,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
                 {inDetail ? '↩ 발표' : `세부 ${otherList.length} ▸`}
               </button>
             )}
-            <button className="sn-jump" onClick={() => store.set({ present: false, slide: false })} title="발표 끝내기 (F)">끝내기</button>
+            <button className="sn-jump" onClick={exitPresent} title="발표 끝내기 (F)">끝내기</button>
           </nav>
         );
       })()}
@@ -729,9 +738,10 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
       </div>
 
       {!s.present && <a href={root} className={`shell-home-btn${narrow ? ' is-narrow' : ''}`} aria-label="처음 화면으로">{ICON.home}</a>}
+      {narrow && !s.present && <span className="shell-year-chip">{fmtKo(s.year)}</span>}
       {narrow && !s.present && <button type="button" className="shell-present-start" onClick={startPresent}>▷ 발표</button>}
       <nav className="shell-toolbar">
-        <Tool label="전체 보기" onClick={() => engRef.current?.home()}>{ICON.home}</Tool>
+        <Tool label="전체 보기" onClick={() => { store.set({ scene: null }); engRef.current?.home(); }}>{ICON.home}</Tool>
         <Tool label={playing ? '정지' : '재생'} active={playing} onClick={() => setPlaying(p => !p)}>{playing ? ICON.pause : ICON.play}</Tool>
         <Tool label={s.view === '2d' ? '입체' : '평면'} onClick={() => store.set({ view: s.view === '2d' ? '3d' : '2d' })}>{ICON.view}</Tool>
         <Tool label="검색" onClick={() => setSearching('find')}>{ICON.search}</Tool>
@@ -789,13 +799,13 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
         <div className="shell-eras" aria-hidden>
           {(d.manifest.eras ?? []).map(e => {
             const l = Math.max(0, (e.from - d.manifest.time.from) / span) * 100, r = Math.min(1, (e.to - d.manifest.time.from) / span) * 100;
-            return <span key={e.id} className={`era${e.sub ? ' sub' : ''}${s.year >= e.from && s.year < e.to ? ' is-now' : ''}`} style={{ left: `${l}%`, width: `${r - l}%` }} onClick={() => store.set({ year: e.from })}>{e.label}</span>;
+            return <span key={e.id} className={`era${e.sub ? ' sub' : ''}${s.year >= e.from && s.year < e.to ? ' is-now' : ''}`} style={{ left: `${l}%`, width: `${r - l}%` }} onClick={() => setYear(e.from)}>{e.label}</span>;
           })}
         </div>
         <div className="shell-ticks">
-          {d.events.map(e => <i key={e.year + e.label} style={{ left: `${((e.year - d.manifest.time.from) / span) * 100}%` }} title={`${fmtKo(e.year)} ${e.label}`} onClick={() => store.set({ year: e.year })} />)}
+          {d.events.map(e => <i key={e.year + e.label} style={{ left: `${((e.year - d.manifest.time.from) / span) * 100}%` }} title={`${fmtKo(e.year)} ${e.label}`} onClick={() => setYear(e.year)} />)}
         </div>
-        <input type="range" className="shell-slider" min={d.manifest.time.from} max={d.manifest.time.to} value={s.year} onChange={e => store.set({ year: Number(e.currentTarget.value) })} aria-label="연도" />
+        <input type="range" className="shell-slider" min={d.manifest.time.from} max={d.manifest.time.to} value={s.year} onChange={e => setYear(Number(e.currentTarget.value))} aria-label="연도" />
         <div className="shell-tl-meta">
           <Text size="sm" color="secondary">{[fmtKo(s.year), captionAt(d.events, s.year)].filter(Boolean).join(' · ')}</Text>
           <div className="shell-legend">{legend.map(l => <span key={l.label}><i style={l.swatch} />{l.label}</span>)}</div>

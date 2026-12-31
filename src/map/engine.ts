@@ -288,7 +288,7 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
   const bootCenter = s0.center ?? d.manifest.center;
   // 주소의 z는 이미 본 화면 그대로다. 넓은 화면에서 또 깎으면 새로고침마다 줌이 흘러내린다
   const bootZoom = container.clientWidth >= 700 && new URLSearchParams(location.search).has('z') ? honorZoom(bootCenter, s0.zoom!, bb, container.clientWidth, container.clientHeight, s0.view === '2d' ? 0 : (s0.bearing ?? 0)) : camZoom(bootCenter, s0.zoom ?? d.manifest.zoom, s0.view === '2d' ? 0 : (s0.bearing ?? 0));
-  const map = new maplibregl.Map({ container, style, center: bootCenter, zoom: bootZoom, minZoom: 3, maxZoom: s0.board ? BOARD_MAX_ZOOM : MAP_MAX_ZOOM,
+  const map = new maplibregl.Map({ container, style, center: bootCenter, zoom: bootZoom, minZoom: container.clientWidth <= 620 ? 3.6 : 3, maxZoom: s0.board ? BOARD_MAX_ZOOM : MAP_MAX_ZOOM,
     pitch: s0.view === '2d' ? 0 : (s0.pitch ?? 50), bearing: s0.view === '2d' ? 0 : (s0.bearing ?? 0),
     maxBounds: bb ? [[bb[0], bb[1]], [bb[2], bb[3]]] : undefined, // 베이스맵 밖이 안 보이게 — P13
     attributionControl: false, canvasContextAttributes: { preserveDrawingBuffer: true } }); // 내보내기(3.1)가 캔버스를 읽는다
@@ -628,7 +628,7 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
     const set = (ids: string[], vis: boolean) => { for (const l of ids) if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', vis ? 'visible' : 'none'); };
     const st = store.get(); const lit = new Set(st.layers ?? d.manifest.layers ?? []);
     if (on) hiddenGroups = groups;
-    for (const g of groups) set(LAYER_GROUPS[g] ?? [], !on && lit.has(g));
+    for (const g of groups) set(LAYER_GROUPS[g] ?? [], !on && lit.has(g) && (g !== 'movements' || !!st.scene || st.present));
     // 인물 초상 토큰은 커스텀 층(token3d)이라 그룹 목록에 없다. 전투 미시지도(hide에 people)에서는 블록을 가리므로 같이 치운다
     if (groups.includes('people')) { tokensHidden = on; syncPeopleTokens(on || !lit.has('people') ? EMPTY_FC : peopleFc); }
     set(['territory-label', 'territory-outline', 'territory-glow', 'region-name', 'peoples-label', 'peoples-line', 'client-hatch', 'client-edge'], !on && lit.has('territory'));
@@ -1412,7 +1412,9 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
       if (map.getLayer('pack-battle-label')) map.setFilter('pack-battle-label', dateWindow(s.year) as any);
     }
     const on = new Set(s.layers ?? allLayers(d));
-    const key = [...on].join(',');
+    // 순번·화살표로 된 이동 경로는 장면·발표 안에서만 선다(River 2026-12-31 「메인 지도에도 떠서 안 맞는다」)
+    const story = !!s.scene || s.present;
+    const key = `${[...on].join(',')}|${story}`;
     peopleLayerOn = on.has('people');
     if (s.lines !== linesOn) syncLines(s.lines);
     if (key !== lastLayers || s.board !== lastBoard) {
@@ -1422,7 +1424,7 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
         // 미시지도 층은 micro.enter/leave가 켜고 끈다. 장면의 layers 목록에 'micro'가 없어 여기서 전부 none이 됐고(2026-09-17 레지스트리부터),
         // 말판 장면처럼 이 블록이 미시지도 진입 뒤에 한 번 더 돌면 포위선·언덕·콜아웃 앵커 면이 사라졌다(2026-09-21 look-micro로 발견, 라이브도 같았다).
         if (group === 'micro') continue;
-        const vis = group === 'board' ? !!s.board : group === 'labels' ? on.has('labels') : on.has(group);
+        const vis = group === 'board' ? !!s.board : group === 'labels' ? on.has('labels') : on.has(group) && (group !== 'movements' || story);
         for (const id of ids) if (map.getLayer(id)) {
           // 정착지 라벨은 settlements와 labels 둘 다 켜져야 보인다
           const v = id.startsWith('label-settle') || id === 'story-place-label' ? on.has('settlements') && on.has('labels') : vis;
