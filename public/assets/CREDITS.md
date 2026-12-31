@@ -64,3 +64,4 @@ AWS Terrain Tiles(라이선스 혼합)는 2026-09-17에 걷어냈다. 굽는 절
 
 `public/datasets/rome/callouts/*.jpg`. 전부 위키미디어 커먼즈의 퍼블릭 도메인·CC0·CC BY이고, 파일마다 작자·라이선스·원본 주소는 `data/overlays/pack-callout-thumbs.json`에 있다. 카드의 사진을 누르면 커먼즈 파일 페이지로 간다. CC BY-SA 등 카피레프트 사진은 굽지 않고 링크로만 둔다.
 - 2026-10-15: 포인트 12·13·14 인물 초상 60장(관계분석 components 원본 PNG, Google Flow 생성)을 256px WebP로 줄여 추가. 출처·생성 방식은 다른 초상과 같다.
+- 2026-12-31: 초상이 없던 인물 14명(데모스테네스·마누엘 2세·마리우스·메메트 2세·아그리콜라·유스티니아니·인게누스·콘스탄티누스 11세·포카스·헤라클리우스·헤르시아·플로티나·필리푸스·가이우스 두일리우스)을 Google Flow(Nano Banana)로 서술만으로 생성했다(참조 이미지 없음, 3:4 생성 후 상단 1:1 크롭, 기존 절차와 같음). 마호메트는 얼굴을 그리지 않고 아랍어 이름을 Noto Nastaliq Urdu(SIL OFL)로 쓴 표식이다. 연결은 `scripts/adapt.ts`의 `LOCAL_PORTRAITS`(볼트 레지스트리에는 아직 없음).
