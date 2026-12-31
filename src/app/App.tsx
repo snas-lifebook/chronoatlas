@@ -63,7 +63,7 @@ const isDark = (t: Theme) => t === 'dark' || (t === 'system' && matchMedia('(pre
 const MAP_KIND: Record<string, string> = { roma: '도시 지도', alexandria: '도시 지도', athens: '도시 지도', constantinople: '도시 지도', rubicon: '장소 지도', capri: '장소 지도' };
 
 // 연도를 따로 보여 주는 자리에서는 제목 끝의 같은 연도를 뗀다. 범위(BC 48–47)는 남긴다.
-const noYear = (t: string) => t.replace(/ · (BC|AD) \d+$/, '');
+const noYear = (t: string) => t.replace(/ · (BC|AD) \d+([~–]\d+)?$/, '');
 export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store: Store; root: string; ds: string; scenes: Scene[]; boards: BoardData[] }) {
   const s = useSyncExternalStore(store.subscribe, store.get);
   const mapRef = useRef<HTMLDivElement>(null);
@@ -772,7 +772,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
         }}>{ICON.video}</Tool>
         <Tool label="전체 화면" onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()}>{ICON.full}</Tool>
         {/* 자료실로(River 2026-09-18 「크로노아틀라스에서도 로마쇠망사 자료실로 갈 수 있어야」): 객체가 골라져 있으면 그 객체 화면, 아니면 첫 화면. 새 탭 */}
-        <Tool label="소개" onClick={() => open(`${root}about.html`, '_blank', 'noopener')}>{ICON.help}</Tool>
+        <Tool label="소개" onClick={() => open(`${root}about.html`, '_blank', 'noopener')}>{ICON.info}</Tool>
         <Tool label="사용법" onClick={() => { document.getElementById('shell-more')?.hidePopover?.(); setTour(true); }}>{ICON.help}</Tool>
         <Tool label="자료실" onClick={() => { const n = s.sel ? graph?.nodes.get(s.sel) : null; open(n ? libraryObject(s.sel!, n.name) : LIBRARY, '_blank', 'noopener'); }}>{ICON.book}</Tool>
         </div>
