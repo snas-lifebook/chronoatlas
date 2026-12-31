@@ -165,7 +165,8 @@ if (!existsSync(join(OUT, 'layers', 'territory.geojson'))) writeFileSync(join(OU
 // ---- 베이스맵 레이어는 scripts/fetch-external.ts가 만든다(NE 10m·relief). 여기선 있는지 확인만 — manifest.basemap.
 const BASEMAP = ['land', 'coast', 'rivers', 'lakes', 'glaciers', 'bathy', 'marine_labels', 'region_labels', 'landmarks'];
 const basemap = BASEMAP.filter(l => existsSync(join(OUT, 'layers', `${l}.geojson`)));
-const relief = existsSync(join(OUT, 'rasters', 'relief.jpg'));
+// DEM 타일이 있으면 음영은 그쪽이 맡는다. relief.jpg(1.5 MB, GPU 72 MB)를 받았다가 곧바로 걷어내지 않는다.
+const relief = existsSync(join(OUT, 'rasters', 'relief.jpg')) && !existsSync(join(OUT, 'terrain', 'meta.json'));
 if (basemap.length < BASEMAP.length) console.warn('basemap 누락:', BASEMAP.filter(l => !basemap.includes(l)).join(', '), '→ node --experimental-strip-types scripts/fetch-external.ts');
 
 // ---- entities/*.json

@@ -467,9 +467,11 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
   // 산이 화면에서 비슷한 높이로 보이도록 줌이 낮을수록 크게(z3 12배 → z9 1.4배). setTerrain은 표현식을 못 받아서 zoom 이벤트로 갱신.
   let lastEx = 0;
   let terrainSrc = 'dem';   // 지금 지형을 주는 소스. 미시지도 진입 때 인셋(dem-<id>)으로, 이탈 때 대륙(dem)으로 (OVERHAUL §3.7)
+  const TERRAIN_MIN_ZOOM = 7;
   let noTerrain = false;   // 평면으로 보는 실측 해안 지도: 지형을 끈다. 언덕이 인물 초상을 가렸다.
   const syncTerrain = () => {
-    if (noTerrain) { if (map.getTerrain()) map.setTerrain(null); lastEx = 0; return; }
+    // 대륙 축척에서는 3D 지형을 끈다. 끌기·확대 한 번에 지형 좌표 계산이 수 초였고, 음영만으로 산맥은 읽힌다.
+    if (noTerrain || map.getZoom() < TERRAIN_MIN_ZOOM) { if (map.getTerrain()) map.setTerrain(null); lastEx = 0; return; }
     if (!map.getSource(terrainSrc)) return;
     const base = terrainMeta?.exaggeration ?? 1.4;
     const ex = Math.round(base * Math.min(11, Math.max(1, 2 ** ((9 - map.getZoom()) * 0.62))) * 10) / 10;
@@ -486,9 +488,10 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
     before = ['micro-basemap', 'micro-fill', 'battle-arrow'].find(id => map.getLayer(id)) ?? before;
     if (!map.getSource(src)) map.addSource(src, map.getStyle().sources[dem]);
     // 고도색(color-relief)은 음영 밑. 모든 스킨에서 옅게(0.15) — 「확대하면 빈 화면」의 대륙 쪽 처방(OVERHAUL §3.6b ①)
+    // 고도색은 z7부터: MapLibre가 color-relief의 DEM 텍스처를 타일마다 매 프레임 다시 올려, 대륙 끌기가 수 초씩 멎었다.
     // 위성 스킨은 이미지가 이미 색을 가지므로 고도색을 안 얹고, 음영도 옅게(0.3, 먹색 그림자)만 남긴다(OVERHAUL-III III-1).
     if (map.getLayer('elev-tint')) map.removeLayer('elev-tint');
-    if (!isImagery(activeSkin)) map.addLayer({ id: 'elev-tint', type: 'color-relief', source: src, paint: { 'color-relief-color': ['interpolate', ['linear'], ['elevation'], ...ELEV_RAMP.flat()], 'color-relief-opacity': 0.15 } } as any, before);
+    if (!isImagery(activeSkin)) map.addLayer({ id: 'elev-tint', type: 'color-relief', minzoom: 7, source: src, paint: { 'color-relief-color': ['interpolate', ['linear'], ['elevation'], ...ELEV_RAMP.flat()], 'color-relief-opacity': 0.15 } } as any, before);
     if (map.getLayer('hillshade')) map.removeLayer('hillshade');
     map.addLayer({ id: 'hillshade', type: 'hillshade', source: src, paint: isImagery(activeSkin)
       ? { 'hillshade-exaggeration': 0.3, 'hillshade-shadow-color': '#000000', 'hillshade-highlight-color': '#FFFFFF' }
