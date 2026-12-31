@@ -1,4 +1,5 @@
 // 앱 셸 (DESIGN v3 §2, TASKS 1.8): 풀블리드 지도 위에 떠 있는 astryx 카드 5 + 타임라인 띠 + 각주 줄. 상태는 store 하나.
+import { territorySel } from '../object';
 import { ICON } from './icons';
 import { useEffect, useRef, useSyncExternalStore, useState, useMemo, useCallback, lazy } from 'react';
 import { Card, SegmentedControl, SegmentedControlItem, Switch, Text, Badge, Button, IconButton, Kbd } from '@astryxdesign/core';
@@ -311,7 +312,8 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
   const span = d.manifest.time.to - d.manifest.time.from;
   // 범례(2.4, P7): 지금 연도·켜진 레이어에 있는 것만. 없으면 항목도 없다.
   const legend = useMemo(() => {
-    const items: { swatch: React.CSSProperties; label: string }[] = [];
+    // sel이 있으면 눌러서 그 객체를 연다. extra(13번째 나라부터)는 「더 보기」에만 나오고 한 줄 범례·내보내기에서는 「그 외 n개」로 접힌다.
+    const items: { swatch: React.CSSProperties; label: string; sel?: string; extra?: boolean; rest?: boolean }[] = [];
     if (on.has('territory')) {
       // **폴리티 단위로** 센다. 예전엔 actor 단위라 「기타중립」 한 줄이 파르티아·아르메니아·
       // 트라키아·나바테아·유대를 통째로 대표했다 — 지도에서 색이 갈렸으니 범례도 갈려야 한다.
@@ -339,8 +341,8 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
         byName.set(n, PACK_POLITY_COLORS[n] ?? (p.actor === '기타중립' ? p.color : undefined) ?? actor?.color ?? '#8A8F98');
       }
       const LEGEND_MAX = 12; let i = 0;
-      for (const [n, c] of byName) { if (i++ < LEGEND_MAX) items.push({ swatch: { background: c, opacity: 0.7 }, label: n }); }
-      if (byName.size > LEGEND_MAX) items.push({ swatch: { background: 'transparent', border: '1px dashed var(--color-border)' }, label: `그 외 ${byName.size - LEGEND_MAX}개` });
+      for (const [n, c] of byName) items.push({ swatch: { background: c, opacity: 0.7 }, label: n, sel: territorySel({ name: n }), extra: i++ >= LEGEND_MAX });
+      if (byName.size > LEGEND_MAX) items.push({ swatch: { background: 'transparent', border: '1px dashed var(--color-border)' }, label: `그 외 ${byName.size - LEGEND_MAX}개`, rest: true });
     }
     // 속국·동맹 사선. 지금 해에 실제로 칠해진 것이 있을 때만 — 없는 범례는 안 띄운다.
     if (on.has('territory')) {
@@ -376,6 +378,9 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
     if (s.board) items.push({ swatch: { background: 'transparent', border: '1.5px solid var(--color-text-secondary)', borderRadius: 2 }, label: '말판 · 교보재' });
     return items;
   }, [d, s.year, s.sel, s.layers, s.board, graph, dataTick, drawTick, micro]);
+  const legendRow = (l: (typeof legend)[number]) => l.sel
+    ? <button type="button" key={l.label} onClick={() => { document.getElementById('shell-legend-all')?.hidePopover(); store.set({ sel: l.sel! }); }}><i style={l.swatch} />{l.label}</button>
+    : <span key={l.label}><i style={l.swatch} />{l.label}</span>;
   // dataset.micro는 Callouts가 effect로 쓴다 — 같은 tick에 읽으면 한 프레임 늦으므로 관찰한다.
   useEffect(() => {
     const el = document.documentElement;
@@ -457,7 +462,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
           )}
           {brief.nations.length > 0 && (
             <div className="yb-row"><span className="yb-k">국가</span>
-              <span className="yb-v">{brief.nations.map(n => <em key={n.name}>{n.name}</em>)}
+              <span className="yb-v">{brief.nations.map(n => <button key={n.name} onClick={() => locate(territorySel(n))}>{n.name}</button>)}
                 {brief.nationsMore > 0 && <em className="more">그 외 {brief.nationsMore}</em>}</span></div>
           )}
           {brief.happenings.length > 0 && (
@@ -756,7 +761,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
           try {
           const { renderPng, download } = await import('../export/png');
           const blob = await withSkin(() => renderPng(eng.map.getCanvas(), { year: fmt(s.year), subtitle: captionAt(d.events, s.year), dark: skin === 'dark',
-            legend: legend.map(l => ({ color: String(l.swatch.background ?? '#888'), label: l.label })), credit: `크로노아틀라스 · Natural Earth(PD) · Pleiades(CC BY) · Cliopatria/Seshat(CC BY)${skin === 'satellite' ? ' · NASA Blue Marble(PD)' : ''} · 정본 온톨로지` }));
+            legend: legend.filter(l => !l.extra).map(l => ({ color: String(l.swatch.background ?? '#888'), label: l.label })), credit: `크로노아틀라스 · Natural Earth(PD) · Pleiades(CC BY) · Cliopatria/Seshat(CC BY)${skin === 'satellite' ? ' · NASA Blue Marble(PD)' : ''} · 정본 온톨로지` }));
           download(blob, `chronoatlas_${fmt(s.year).replace(' ', '')}${s.sel ? '_' + s.sel.split(':')[1] : ''}.png`);
           } catch (e) { console.error(e); exportFailed(); }
         }}>{ICON.download}</Tool>
@@ -776,7 +781,7 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
           try {
             const [{ renderMp4 }, { download }] = await Promise.all([import('../export/mp4'), import('../export/png')]);
             const blob = await withSkin(() => renderMp4({ from, to, mapCanvas: eng.map.getCanvas(), setYear: y => store.set({ year: y }), onProgress: setExporting,
-              overlay: y => ({ year: fmt(y), subtitle: captionAt(d.events, y), dark: skin === 'dark', legend: legend.map(l => ({ color: String(l.swatch.background ?? '#888'), label: l.label })), credit: `크로노아틀라스 · Natural Earth(PD) · Pleiades(CC BY) · Cliopatria/Seshat(CC BY)${skin === 'satellite' ? ' · NASA Blue Marble(PD)' : ''} · 정본 온톨로지` }) }));
+              overlay: y => ({ year: fmt(y), subtitle: captionAt(d.events, y), dark: skin === 'dark', legend: legend.filter(l => !l.extra).map(l => ({ color: String(l.swatch.background ?? '#888'), label: l.label })), credit: `크로노아틀라스 · Natural Earth(PD) · Pleiades(CC BY) · Cliopatria/Seshat(CC BY)${skin === 'satellite' ? ' · NASA Blue Marble(PD)' : ''} · 정본 온톨로지` }) }));
             download(blob, `chronoatlas_${fmt(from).replace(' ', '')}-${fmt(to).replace(' ', '')}.mp4`);
           } catch (e) { console.error(e); exportFailed(); } finally { store.set({ year: y0 }); setExporting(null); }
         }}>{ICON.video}</Tool>
@@ -808,9 +813,9 @@ export function App({ d, store, root, ds, scenes, boards }: { d: Dataset; store:
         <input type="range" className="shell-slider" min={d.manifest.time.from} max={d.manifest.time.to} value={s.year} onChange={e => setYear(Number(e.currentTarget.value))} aria-label="연도" />
         <div className="shell-tl-meta">
           <Text size="sm" color="secondary">{[fmtKo(s.year), captionAt(d.events, s.year)].filter(Boolean).join(' · ')}</Text>
-          <div className="shell-legend">{legend.map(l => <span key={l.label}><i style={l.swatch} />{l.label}</span>)}</div>
+          <div className="shell-legend">{legend.filter(l => !l.extra).map(legendRow)}</div>
           {legend.length > 0 && <button type="button" className="shell-legend-btn" popoverTarget="shell-legend-all">범례 더 보기</button>}
-          <div id="shell-legend-all" className="shell-legend is-all" popover="auto">{legend.map(l => <span key={l.label}><i style={l.swatch} />{l.label}</span>)}</div>
+          <div id="shell-legend-all" className="shell-legend is-all" popover="auto">{legend.filter(l => !l.rest).map(legendRow)}</div>
         </div>
       </footer>
 

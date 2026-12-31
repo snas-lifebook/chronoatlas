@@ -1,5 +1,5 @@
 // 인스펙터 (DESIGN v3 §3, TASKS 2.2): compact 스케일, 의미군별 접이식 관계, 빈 값은 행 자체가 사라진다. 자료실 객체 페이지와 같은 순서.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Card, Text, Heading, Badge, Button, IconButton, Collapsible } from '@astryxdesign/core';
 import type { Dataset } from '../schema';
 import type { Store, Scene } from '../state';
@@ -12,9 +12,9 @@ import { peopleAtYear, companionsOf } from '../people';
 import { ARM_KO, phaseOf, type BoardData } from '../board';
 import { renderCard } from '../export/card';
 import { Profile } from './Profile';
+import { KIND_KO, PLACE_KO, NO_DESC, territoryAt, polityEntity } from '../object';
 import { download } from '../export/png';
 
-const KIND: Record<string, string> = { person: '인물', place: '장소', event: '사건', group: '집단', institution: '제도', faction: '파벌', office: '관직', work: '저작', period: '시대', landmark: '지형지물', city: '도시', battle: '전투' };
 const SRC_LABEL: Record<string, string> = { point: '포인트', gibbon: '기번', wikidata: 'Wikidata', dprr: 'DPRR', manual: '수기' };
 // 원시 키 노출 금지(P15): 알려진 속성만 한글 라벨로. 나머지는 안 보인다.
 const ATTR_LABEL: Record<string, string> = { role: '역할', region: '지역', type: '유형', reign: '재위', period: '시대', origin: '출신', relation: '관계', title: '직함', location: '위치', status: '지위',
@@ -26,6 +26,26 @@ const attrVal = (k: string, v: unknown) => k === 'role' ? String(v).split(',').m
 const GROUP_ORDER = ['hostile', 'ally', 'rule', 'lineage', 'member', 'act', 'locate', 'make', 'other'];
 export const fmtYear = (y: number) => (y < 0 ? `BC ${-y}` : `AD ${y}`);
 const pad = (n: number) => String(n).padStart(2, '0');
+
+// 정본 객체가 아닌 것(나라·속주·원정로·지형지물)의 공통 카드. 정본 객체 카드와 같은 순서: 종류 · 이름 · 기간 · 설명 · 항목.
+function Shell({ kind, glyph, color, name, when, desc, onClose, actions, children }:
+  { kind: string; glyph: string; color?: string; name: string; when?: string | null; desc?: string | null; onClose: () => void; actions?: React.ReactNode; children?: React.ReactNode }) {
+  return (
+    <Card padding={4} elevation="low" className="shell-inspector ins">
+      <div className="ins-head"><Text size="sm" color="secondary">{kind}</Text><IconButton label="닫기" size="sm" variant="ghost" icon={<span>✕</span>} onClick={onClose} /></div>
+      <div className="ins-identity">
+        <div className="ins-portrait" style={{ '--ring': color ?? 'var(--color-border-emphasized)' } as React.CSSProperties} aria-hidden><span className="glyph">{glyph}</span></div>
+        <div><Heading level={2}>{name}</Heading>{when && <div className="ins-year">{when}</div>}</div>
+      </div>
+      <div className="ins-body">
+        <Text size="sm" className="ins-desc" color={desc ? undefined : 'secondary'}>{desc || NO_DESC}</Text>
+        {children}
+      </div>
+      {actions && <div className="shell-actions">{actions}</div>}
+    </Card>
+  );
+}
+const span = (a?: number | null, b?: number | null) => a == null ? null : b == null || b >= 100000 ? `${fmtYear(a)}부터` : `${fmtYear(a)} – ${fmtYear(b)}`;
 
 // 초상 블록(DESIGN §3): 룬델 1:1 초상 + 세력 링. 없으면 절차적(세력 링 + 타입 글리프/이니셜) — 관계분석 노드 조립 규칙과 같다.
 const TYPE_GLYPH: Record<string, string> = { person: '', place: '◉', event: '✕', group: '⚑', institution: '▣', faction: '⚑', office: '▤', work: '▥', period: '▬' };
@@ -44,8 +64,9 @@ export function Inspector({ d, store, sel, year, base, root, onHoverNeighbor, on
     // 장면 의미체계(R53, OVERHAUL-IV): 이 객체를 다루는 장면(사건 → 장면, 인물 → 그 인물이 주인공인 장면). App이 allScenes로 댄다
     scenesOf?: (id: string) => Scene[]; onScene?: (sc: Scene) => void }) {
   const [graph, setGraph] = useState<Graph | null>(null);
-  useEffect(() => { if (!/^(landmark|territory):/.test(sel)) loadGraph(base).then(setGraph).catch(() => setGraph(null)); }, [base]);
+  useEffect(() => { loadGraph(base).then(setGraph).catch(() => setGraph(null)); }, [base]);
   const close = () => store.set({ sel: null });
+  const lastPolity = useRef<Record<string, any>>({}); // 영토는 100년 묶음으로 갈려서, 묶음에 없는 해에도 이름·기간·색이 남게 기억한다
   if (sel.startsWith('unit:')) {                     // 말판 부대 카드(R54). 블록을 누르면 battle.ts가 unit:<말판>:<부대>를 고른다
     const [, boardId, unitId] = sel.split(':');
     const b = boards.find(x => x.id === boardId); const phase = b ? phaseOf(b, store.get().phase) : null;
@@ -64,68 +85,78 @@ export function Inspector({ d, store, sel, year, base, root, onHoverNeighbor, on
     );
   }
 
-  // 영토(Cliopatria) — 정본 객체가 아니다. 이름·기간·세력·Wikidata
+  // 나라(Cliopatria). 정본 객체와 이어진 나라는 그 설명을 보여 주고 건너갈 수 있다(data/overlays/polity-entity.json)
   if (sel.startsWith('territory:')) {
-    const t = d.territory.features.find(f => f.properties.id === sel)?.properties;
+    const hit = territoryAt(d.territory.features as any, sel, year);
+    if (hit) lastPolity.current[sel] = hit.p;
+    const t = hit?.p ?? lastPolity.current[sel]; const name = t?.name ?? sel.split(':')[1];
     const actor = d.actors.find(a => a.id === t?.actor);
+    const eid = polityEntity(name); const entity = eid ? graph?.nodes.get(eid) : undefined;
     return (
-      <Card padding={4} elevation="low" className="shell-inspector ins">
-        <div className="ins-head"><Text size="sm" color="secondary">영토 · Cliopatria(Seshat)</Text><IconButton label="닫기" size="sm" variant="ghost" icon={<span>✕</span>} onClick={close} /></div>
-        <Heading level={2}>{t?.name ?? sel.split(':')[1]}</Heading>
-        {t && <div className="ins-body">
-          <div className="ins-badges">{actor && <Badge label={actor.label} variant={'blue' as any} />}<Badge label={`신뢰도 ${t.confidence ?? 'medium'}`} />{t.fixes?.length ? <Badge label="손보정 적용" /> : null}</div>
-          <dl className="ins-kv"><div><dt>기간</dt><dd>{fmtYear(t.valid_from)} – {fmtYear(t.valid_to - 1)}</dd></div><div><dt>면적</dt><dd>{Math.round(t.area / 1000).toLocaleString()}천 km²</dd></div></dl>
-          <Text size="sm" color="secondary">경계는 한 견해다(Seshat). 정본 세력색은 팔레트 매핑, 회색은 팔레트 밖.</Text>
-          {t.fixes?.length ? <Text size="sm" color="secondary">이 면은 원본의 빈틈을 Natural Earth 육지(공공)로 메웠다({t.fixes.join(', ')}). </Text> : null}
-        </div>}
-        <div className="shell-actions">{t?.wikidata && <Button label="Wikidata ↗" size="sm" variant="secondary" onClick={() => open(`https://www.wikidata.org/wiki/${t.wikidata}`, '_blank')} />}</div>
-      </Card>
+      <Shell kind="나라" glyph={name.slice(0, 1)} color={t?.color ?? actor?.color} name={name} onClose={close} desc={entity?.desc}
+        when={t ? span(t.span_from ?? t.valid_from, t.span_to ?? t.valid_to - 1) : null}
+        actions={<>{entity && <Button label="인물·관계 보기" size="sm" variant="secondary" onClick={() => store.set({ sel: entity.id })} />}{t?.wikidata && <Button label="Wikidata ↗" size="sm" variant="ghost" onClick={() => open(`https://www.wikidata.org/wiki/${t.wikidata}`, '_blank')} />}</>}>
+        <dl className="ins-kv">
+          {hit?.live ? <div><dt>{fmtYear(year)} 면적</dt><dd>{Math.round(t!.area / 1000).toLocaleString()}천 km²</dd></div> : <div><dt>{fmtYear(year)}</dt><dd>이 해의 영토 자료가 없다</dd></div>}
+          {actor && actor.id !== '기타중립' && <div><dt>세력</dt><dd>{actor.label}</dd></div>}
+          {t && <div><dt>출처</dt><dd>Cliopatria(Seshat){t.confidence ? ` · 신뢰도 ${t.confidence}` : ''}{t.fixes?.length ? ` · 손보정(${t.fixes.join(', ')})` : ''}</dd></div>}
+        </dl>
+        <Text size="sm" color="secondary">경계는 한 견해다.</Text>
+      </Shell>
     );
   }
-  // 원정로(movements) — 정본 객체가 아니라 경로 세그먼트다. 경로 전체를 이어 고도 단면을 그린다.
+  // 속주·지역 면(정본 _routes의 Polygon)
+  if (sel.startsWith('admin:')) {
+    const a = d.admin_regions.features.find(f => f.properties.id === sel)?.properties;
+    const name = a?.name_ko ?? sel.split(':').pop()!;
+    // shortcut: 기간은 숨긴다. adapt.ts bc()가 「기원전 1세기」를 BC 1년으로 읽는다. 고치면 when을 되살린다.
+    return (
+      <Shell kind="속주·지역" glyph="▦" name={name} onClose={close}>
+        <dl className="ins-kv"><div><dt>출처</dt><dd>정본 영역 도형 · 신뢰도 {a?.confidence ?? '미상'}</dd></div></dl>
+      </Shell>
+    );
+  }
+  // 주변 민족 면(교보재). 정본에 같은 이름의 장소·집단이 있을 때만 그 설명을 잇는다.
+  if (sel.startsWith('people-area:')) {
+    const name = sel.slice('people-area:'.length);
+    const entity = graph?.nodes.get(`place:${name.replace(/\s+/g, '')}`) ?? graph?.nodes.get(`group:${name.replace(/\s+/g, '')}`);
+    return (
+      <Shell kind="민족·지역" glyph={name.slice(0, 1)} name={name} onClose={close} desc={entity?.desc}
+        actions={entity ? <Button label="인물·관계 보기" size="sm" variant="secondary" onClick={() => store.set({ sel: entity.id })} /> : undefined}>
+        <dl className="ins-kv"><div><dt>출처</dt><dd>교보재 · 대략의 범위</dd></div></dl>
+      </Shell>
+    );
+  }
+  // 원정로(movements). 경로 전체를 이어 고도 단면을 그린다.
   const mv = d.movements.features.find(f => f.properties.id === sel)?.properties;
   if (mv) {
     const geom = routeGeometry(d.movements.features, mv.route);
     const actor = d.actors.find(a => a.id === mv.actor);
     return (
-      <Card padding={4} elevation="low" className="shell-inspector ins">
-        <div className="ins-head"><Text size="sm" color="secondary">원정로 · {mv.route}</Text><IconButton label="닫기" size="sm" variant="ghost" icon={<span>✕</span>} onClick={close} /></div>
-        <Heading level={2}>{mv.name_ko ?? mv.route}</Heading>
-        <div className="ins-body">
-          <div className="ins-badges">{actor && <Badge label={actor.label} variant={'blue' as any} />}<Badge label={`신뢰도 ${mv.confidence ?? '미상'}`} /></div>
-          <dl className="ins-kv">
-            {mv.label && <div><dt>구간</dt><dd>{mv.label}</dd></div>}
-            <div><dt>기간</dt><dd>{fmtYear(mv.from_year ?? mv.valid_from)} – {fmtYear(mv.to_year ?? mv.valid_from)}</dd></div>
-            {mv.owner && <div><dt>주체</dt><dd>{mv.owner.split(':')[1]}</dd></div>}
-          </dl>
-          <Profile base={base} routeId={mv.route} path={geom.path} />
-        </div>
-        <div className="shell-actions">
-          {mv.owner && <Button label="주체 보기" size="sm" variant="secondary" onClick={() => store.set({ sel: mv.owner })} />}
-        </div>
-      </Card>
+      <Shell kind="원정로" glyph="➔" color={actor?.color} name={mv.name_ko ?? mv.route} onClose={close} when={span(mv.from_year ?? mv.valid_from, mv.to_year ?? mv.valid_from)}
+        actions={mv.owner ? <Button label="주체 보기" size="sm" variant="secondary" onClick={() => store.set({ sel: mv.owner })} /> : undefined}>
+        <dl className="ins-kv">
+          {mv.label && <div><dt>구간</dt><dd>{mv.label}</dd></div>}
+          {mv.owner && <div><dt>주체</dt><dd>{mv.owner.split(':')[1]}</dd></div>}
+          <div><dt>출처</dt><dd>정본 경로 · 신뢰도 {mv.confidence ?? '미상'}</dd></div>
+        </dl>
+        <Profile base={base} routeId={mv.route} path={geom.path} />
+      </Shell>
     );
   }
-
-  // 지형지물(NE 폴리곤 = 이름, Pleiades 점 = pid) — 정본 객체가 아니다
+  // 지형지물(NE 폴리곤 = 이름, Pleiades 점 = pid)
   if (sel.startsWith('landmark:')) {
     const key = sel.slice('landmark:'.length);
     const lm = d.landmarks?.features.find(f => String(f.properties.pid) === key)?.properties;
     return (
-      <Card padding={4} elevation="low" className="shell-inspector ins">
-        <Text size="sm" color="secondary">지형지물 · {lm ? `${lm.kind_ko} · ${lm.src === 'ne' ? 'Natural Earth 10m' : 'Pleiades'}` : 'Natural Earth'}</Text>
-        <Heading level={2}>{lm?.name ?? key}</Heading>
-        {lm && <div className="ins-body">
-          {lm.desc && <Text size="sm" className="ins-desc">{lm.desc}</Text>}
-          {lm.elev != null && <dl className="ins-kv"><div><dt>고도</dt><dd>{lm.elev.toLocaleString()} m</dd></div></dl>}
-          <Text size="sm" color="secondary">좌표 {lm.precision === 'rough' ? '대략(rough) — 범위의 중심점' : '정밀(precise)'} · {lm.kind}</Text>
-        </div>}
-        <Text size="sm" color="secondary">아직 한글 이름과 설명이 없는 곳이다.</Text>
-        <div className="shell-actions">
-          {lm?.uri && <Button label={lm.src === 'ne' ? 'Wikidata ↗' : 'Pleiades ↗'} size="sm" variant="secondary" onClick={() => open(lm.uri, '_blank')} />}
-          <IconButton label="닫기" size="sm" variant="ghost" icon={<span>✕</span>} onClick={close} />
-        </div>
-      </Card>
+      <Shell kind={`지형지물${lm?.kind_ko ? ` · ${lm.kind_ko}` : ''}`} glyph="▲" name={lm?.name ?? key} onClose={close} desc={lm?.desc}
+        actions={lm?.uri ? <Button label={lm.src === 'ne' ? 'Wikidata ↗' : 'Pleiades ↗'} size="sm" variant="secondary" onClick={() => open(lm.uri, '_blank')} /> : undefined}>
+        <dl className="ins-kv">
+          {lm?.elev != null && <div><dt>고도</dt><dd>{lm.elev.toLocaleString()} m</dd></div>}
+          {lm && <div><dt>좌표</dt><dd>{lm.precision === 'rough' ? '대략(범위의 중심점)' : '정밀'}</dd></div>}
+          <div><dt>출처</dt><dd>{lm && lm.src !== 'ne' ? 'Pleiades' : 'Natural Earth'}</dd></div>
+        </dl>
+      </Shell>
     );
   }
 
@@ -152,7 +183,7 @@ export function Inspector({ d, store, sel, year, base, root, onHoverNeighbor, on
   return (
     <Card padding={4} elevation="low" className="shell-inspector ins">
       <div className="ins-head">
-        <Text size="sm" color="secondary">{KIND[type] ?? type}{ancient ? ` · ${ancient}` : ''}</Text>
+        <Text size="sm" color="secondary">{PLACE_KO[feat?.properties.kind as string] ?? KIND_KO[type] ?? type}{ancient ? ` · ${ancient}` : ''}</Text>
         <IconButton label="닫기" size="sm" variant="ghost" icon={<span>✕</span>} onClick={close} />
       </div>
       <div className="ins-identity">
@@ -206,7 +237,7 @@ export function Inspector({ d, store, sel, year, base, root, onHoverNeighbor, on
           <dl className="ins-kv">{stateRows.map(([k, v]) => <div key={k}><dt>{ATTR_LABEL[k]}</dt><dd>{attrVal(k, v)}</dd></div>)}</dl>
         </section>
       )}
-      {node?.desc && <Text size="sm" className="ins-desc">{node.desc}</Text>}
+      {node && <Text size="sm" className="ins-desc" color={node.desc ? undefined : 'secondary'}>{node.desc || NO_DESC}</Text>}
       {feat?.properties.name_modern && <Text size="sm" color="secondary">오늘의 {feat.properties.name_modern}</Text>}
 
       {graph && (groups.length > 0 ? (

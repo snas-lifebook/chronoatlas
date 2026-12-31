@@ -1,4 +1,5 @@
 // 지도 엔진 (TASKS 1.3·1.8): MapLibre + 데이터 레이어 + 토큰. store만 구독한다 — React 크롬과는 store로만 이야기한다.
+import { territorySel } from '../object';
 import * as maplibregl from 'maplibre-gl';
 import { type Dataset, dateWindow, MARCH_MAX_YEARS, OPEN_PAST, routeGeometry } from '../schema';
 import { buildStyle, honorZoom, DEPTHS, MAP, type Skin, ELEV_RAMP, isImagery } from './style';
@@ -1253,16 +1254,24 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
   }
   map.on('load', addData);
   // 클릭 → 선택(store). 패널은 React가 store를 보고 그린다.
-  for (const layerId of ['territory-fill', 'admin-line', 'settle-major', 'settle-minor', 'story-place', 'battle', 'pack-battle', 'movement', 'people-dot', 'landmark-region_labels', 'landmark-marine_labels', 'landmark-pleiades']) {
+  for (const layerId of ['peoples-fill', 'territory-fill', 'admin-line', 'settle-major', 'settle-minor', 'story-place', 'battle', 'pack-battle', 'movement', 'people-dot', 'landmark-region_labels', 'landmark-pleiades']) {
     map.on('click', layerId, e => {
       const f = e.features?.[0]; if (!f) return;
       if (layerId.startsWith('landmark-')) { // 점 객체가 위에 있으면 그쪽이 이긴다
-        if (map.queryRenderedFeatures(e.point, { layers: ['settle-major', 'settle-minor', 'story-place', 'battle', 'pack-battle', 'people-dot'].filter(l => map.getLayer(l)) }).length) return;
+        // 지역 면(region_labels)은 대륙까지 덮는다. 나라·민족 면이 있으면 그쪽이 이긴다(예전엔 나라를 누르면 「EUROPE」가 열렸다). 대륙은 누를 대상이 아니다.
+        const under = layerId === 'landmark-region_labels' ? ['territory-fill', 'peoples-fill'] : [];
+        if (f.properties.featurecla === 'Continent') return;
+        if (map.queryRenderedFeatures(e.point, { layers: [...under, 'settle-major', 'settle-minor', 'story-place', 'battle', 'pack-battle', 'people-dot'].filter(l => map.getLayer(l)) }).length) return;
         // 정본 place 아님 — NE·Pleiades 지형지물(제안 대상). Pleiades는 id, NE는 이름.
         // marine_labels(바다 마스크)는 properties가 통째로 비어 있다 — 'landmark:undefined'를 만들지 않는다.
         const key = f.properties.pid ?? f.properties.name;
         if (key != null) store.set({ sel: `landmark:${key}` });
         return; }
+      if (layerId === 'peoples-fill') {   // 나라 면이 겹치면 뒤에 등록된 territory-fill이 덮어쓴다. 점 객체가 있으면 양보
+        if (!map.queryRenderedFeatures(e.point, { layers: ['settle-major', 'settle-minor', 'story-place', 'battle', 'pack-battle', 'people-dot'].filter(l => map.getLayer(l)) }).length)
+          store.set({ sel: `people-area:${String(f.properties.name_ko ?? f.properties.name).replace(/\s*\(.*\)$/, '')}` });
+        return;
+      }
       if (layerId === 'territory-fill' && map.queryRenderedFeatures(e.point, { layers: ['settle-major', 'settle-minor', 'story-place', 'battle', 'pack-battle', 'people-dot', 'landmark-pleiades'].filter(l => map.getLayer(l)) }).length) return;
       if (layerId === 'people-dot') {
         const sel = f.properties?.id;
@@ -1270,7 +1279,7 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
         return;
       }
       // 한 사건이 두 곳에서 벌어지면 두 번째 점의 id는 '<사건>#2'다(adapt). 선택은 언제나 사건 id로 한다.
-      const sel = f.properties?.entity ?? f.properties?.id;
+      const sel = layerId === 'territory-fill' ? territorySel(f.properties) : f.properties?.entity ?? f.properties?.id;
       if (sel) store.set({ sel });
     });
     map.on('mouseenter', layerId, () => (map.getCanvas().style.cursor = 'pointer'));
@@ -1279,7 +1288,7 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
   map.on('click', e => { if (!map.queryRenderedFeatures(e.point, { layers: Object.values(LAYER_GROUPS).flat().filter(l => map.getLayer(l)) }).length) store.set({ sel: null }); });
 
   // hover feature-state + 툴팁(120ms 지연, 이름·연도 한 줄). 소스별 id는 promoteId 'id'.
-  const SRC_OF: Record<string, string> = { 'territory-fill': 'territory', 'settle-major': 'settlements', 'settle-minor': 'settlements', 'story-place': 'settlements', battle: 'battles', 'pack-battle': 'pack-battles', 'people-dot': 'people', 'landmark-region_labels': 'region_labels', 'landmark-marine_labels': 'marine_labels', 'landmark-pleiades': 'landmarks' };
+  const SRC_OF: Record<string, string> = { 'territory-fill': 'territory', 'settle-major': 'settlements', 'settle-minor': 'settlements', 'story-place': 'settlements', battle: 'battles', 'pack-battle': 'pack-battles', 'people-dot': 'people', 'landmark-region_labels': 'region_labels', 'landmark-pleiades': 'landmarks' };
   let hovered: { source: string; id: string | number } | null = null;
   const tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, className: 'ca-tip', maxWidth: '240px' });
   let tipTimer: number | null = null;
