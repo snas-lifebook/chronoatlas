@@ -46,6 +46,8 @@ export const Unit = z.object({
   entity: z.string().optional(),                 // 정본 엔티티 id. 있으면 클릭으로 인스펙터
   status: z.enum(STATUS).default('active'),      // v2. routed = 패주(반투명) · destroyed = 궤멸(사라짐)
   path: z.array(LonLat).min(2).nullable().optional(), // v2. 다음 페이즈까지 가는 길. 사료가 우회를 말할 때만
+  // 휘거나 눌리는 대형. 앞줄·뒷줄을 같은 방향 순서로 찍는다. 없으면 at·facing·병종의 사각형. 모양은 도식이다
+  shape: z.object({ front: z.array(LonLat).min(2), back: z.array(LonLat).min(2) }).optional(),
 });
 
 export const Phase = z.object({

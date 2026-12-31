@@ -20,11 +20,15 @@ export function BattleBar({ engine, store, board }: { engine: Engine; store: Sto
     return () => { off(); offs.forEach(f => f()); };
   }, [engine, board.id]);
   const b = engine.battle(); if (!b) return null;
-  const n = board.phases.length, i = Math.min(n - 1, Math.floor(t)), end = t >= n - 1;
+  const n = board.phases.length, i = Math.min(n - 1, frame?.at ?? Math.floor(t)), end = t >= n - 1;
   const go = (v: number) => { b.seek(v); if (Number.isInteger(v) && store.get().phase !== v) store.set({ phase: v }); };
   return (
     <>
       {quote && <div className="bt-quote" role="status"><p>{quote.text}</p><footer>{quote.who} · {quote.cite}</footer></div>}
+      <div className="bt-caption" data-map-cover aria-live="polite">
+        <div className="bt-caption-head"><b>{i + 1} / {n} · {board.phases[i].title}</b><span>{frame?.cite}</span></div>
+        <p>{frame?.caption ?? board.phases[i].note ?? board.title}</p>
+      </div>
       <Card padding={3} elevation="low" className="shell-board">
         <div className="bd-title">{board.title}</div>
         <div className="bt-controls">
@@ -35,10 +39,6 @@ export function BattleBar({ engine, store, board }: { engine: Engine; store: Sto
         </div>
         <input type="range" className="bd-slider" min={0} max={n - 1} step={0.01} value={t} aria-label="페이즈"
           onChange={e => go(Number(e.currentTarget.value))} />
-        <div className="bd-ticks">{board.phases.map(p => <span key={p.t}>{p.title}</span>)}</div>
-        <div className="bd-phase">{frame?.caption ?? board.phases[i].title}</div>
-        {frame?.cite && <div className="bd-cite">{frame.cite}</div>}
-        {!frame?.caption && board.phases[i].note && <div className="bd-note">{board.phases[i].note}</div>}
         <div className="bd-source">{board.source}</div>
       </Card>
     </>
