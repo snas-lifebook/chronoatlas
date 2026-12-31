@@ -7,8 +7,8 @@
 import type * as maplibregl from 'maplibre-gl';
 import { interpolate, battleGeoJSON, type BoardData, type BoardPhase, type BoardQuote, type Frame, type LonLat } from '../board';
 
-export const BATTLE_LAYERS = ['battle-arrow', 'battle-arrow-line', 'battle-body', 'battle-body-pattern', 'battle-body-line', 'battle-front', 'battle-clash', 'battle-flag', 'battle-label'] as const;
-const PHASE_MS = 1500, QUOTE_MS = 1500, INK = '#2B2419', PAPER = '#F3ECDD';
+export const BATTLE_LAYERS = ['battle-arrow', 'battle-arrow-line', 'battle-body', 'battle-body-pattern', 'battle-body-line', 'battle-front', 'battle-dots', 'battle-clash', 'battle-flag', 'battle-label'] as const;
+const PHASE_MS = 5000, OPEN_MS = 2500, QUOTE_MS = 1500, INK = '#2B2419', PAPER = '#F3ECDD';
 const EMPTY = { type: 'FeatureCollection', features: [] } as const;
 
 /** 지도를 덮는 것들. 새 패널은 data-map-cover 속성만 달면 된다. */
@@ -32,7 +32,7 @@ export function coverPadding(w: number, h: number, boxes: Box[], gap = 40): Box 
 }
 /** 전 페이즈의 싸우는 부대를 감싸는 범위. 페이즈를 넘겨도 카메라가 안 흔들린다. 패주·전멸·화살표 끝까지 담으면 전열이 작아져 뭉친다. */
 export function boardBounds(board: BoardData): [LonLat, LonLat] {
-  const pts = board.phases.flatMap(p => p.units.filter(u => u.status !== 'routed' && u.status !== 'destroyed').map(u => u.at));
+  const pts = board.phases.flatMap(p => p.units.filter(u => u.status !== 'routed' && u.status !== 'destroyed').flatMap(u => u.shape ? [...u.shape.front, ...u.shape.back] : [u.at]));
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
   return [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]];
 }
@@ -88,10 +88,12 @@ export function createBattle(map: maplibregl.Map, opts: { palette: Record<string
     // 화살표는 테이퍼 면(board.arrowPolygon)이다. 면 + 잉크 외곽선 둘. 머리는 면 안에 들어 있어 따로 심볼이 없다.
     map.addLayer({ id: 'battle-arrow', type: 'fill', source: 'battle-arrows', filter: ['==', ['get', 'kind'], 'arrow'], paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.62 } }, before);
     map.addLayer({ id: 'battle-arrow-line', type: 'line', source: 'battle-arrows', filter: ['==', ['get', 'kind'], 'arrow'], layout: { 'line-join': 'round' }, paint: { 'line-color': INK, 'line-width': 1.1, 'line-opacity': 0.7 } }, before);
-    map.addLayer({ id: 'battle-body', type: 'fill', source: 'battle-units', filter: ['==', ['get', 'kind'], 'body'], paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['*', 0.85, ['get', 'opacity']] } }, before);
-    map.addLayer({ id: 'battle-body-pattern', type: 'fill', source: 'battle-units', filter: ['==', ['get', 'kind'], 'body'], paint: { 'fill-pattern': ['get', 'pattern'], 'fill-opacity': ['get', 'opacity'] } }, before);
+    map.addLayer({ id: 'battle-body', type: 'fill', source: 'battle-units', filter: ['==', ['get', 'kind'], 'body'], paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['*', ['case', ['==', ['get', 'dotted'], true], 0.22, 0.85], ['get', 'opacity']] } }, before);
+    map.addLayer({ id: 'battle-body-pattern', type: 'fill', source: 'battle-units', filter: ['all', ['==', ['get', 'kind'], 'body'], ['!=', ['get', 'dotted'], true]], paint: { 'fill-pattern': ['get', 'pattern'], 'fill-opacity': ['get', 'opacity'] } }, before);
     map.addLayer({ id: 'battle-body-line', type: 'line', source: 'battle-units', filter: ['==', ['get', 'kind'], 'body'], paint: { 'line-color': INK, 'line-width': 1.2, 'line-opacity': ['get', 'opacity'] } }, before);
     map.addLayer({ id: 'battle-front', type: 'fill', source: 'battle-units', filter: ['==', ['get', 'kind'], 'front'], paint: { 'fill-color': INK, 'fill-opacity': ['*', 0.55, ['get', 'opacity']] } }, before);
+    map.addLayer({ id: 'battle-dots', type: 'circle', source: 'battle-units', filter: ['==', ['get', 'kind'], 'dots'], paint: { 'circle-color': ['get', 'color'], 'circle-opacity': ['get', 'opacity'],
+      'circle-radius': ['interpolate', ['exponential', 2], ['zoom'], 11, 0.7, 13, 1.5, 15, 4.5], 'circle-stroke-color': INK, 'circle-stroke-width': 0.4, 'circle-stroke-opacity': ['get', 'opacity'], 'circle-pitch-alignment': 'map' } }, before);
     // text-optional: 글자가 부대 이름표와 겹치면 글자만 빠지고 교차 검은 남는다(없으면 심볼째 사라져 알레시아 셋 중 하나만 보였다)
     map.addLayer({ id: 'battle-clash', type: 'symbol', source: 'battle-marks', layout: { 'icon-image': 'battle-clash', 'icon-size': 0.8, 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'text-optional': true, 'text-field': ['get', 'label'], 'text-font': ['KlokanTech Noto Sans CJK Regular'], 'text-size': 11, 'text-offset': [0, 1.4], 'text-anchor': 'top' },
       paint: { 'text-color': INK, 'text-halo-color': PAPER, 'text-halo-width': 1.4 } }, before);
@@ -143,7 +145,7 @@ export function createBattle(map: maplibregl.Map, opts: { palette: Record<string
   const ctl = {
     setBoard(b: BoardData | null, phase = 0) { ctl.pause(); board = b; t = b ? Math.min(Math.max(phase, 0), b.phases.length - 1) : 0; render(); },
     seek(x: number) { if (!board) return; ctl.pause(); t = Math.min(Math.max(x, 0), board.phases.length - 1); render(); },
-    play() { if (!board || isPlaying) return; if (t >= board.phases.length - 1) t = 0; isPlaying = true; last = performance.now(); holdUntil = 0; raf = requestAnimationFrame(step); frameFns.forEach(fn => frame && fn(t, frame)); },
+    play() { if (!board || isPlaying) return; if (t >= board.phases.length - 1) t = 0; isPlaying = true; last = performance.now(); holdUntil = t === 0 ? last + OPEN_MS : 0; raf = requestAnimationFrame(step); frameFns.forEach(fn => frame && fn(t, frame)); },
     pause() { const was = isPlaying; isPlaying = false; cancelAnimationFrame(raf); if (was && frame) frameFns.forEach(fn => fn(t, frame!)); },
     playing: () => isPlaying, t: () => t, frame: () => frame, board: () => board,
     /** 지금 덮여 있지 않은 화면에 말판 전체가 들어오는 카메라. */

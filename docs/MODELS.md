@@ -268,6 +268,11 @@ classDiagram
     +string entity?
     +enum(active|routed|destroyed) status?
     +[number,number][] path?
+    +UnitShape shape?
+  }
+  class UnitShape {
+    +[number,number][] front
+    +[number,number][] back
   }
   class Quote {
     +string text
@@ -302,6 +307,7 @@ classDiagram
   Phase "1" *-- "0..1" Quote : quote
   Phase "1" o-- "many" Arrow : arrows
   Phase "1" o-- "many" Clash : clashes
+  Unit "1" *-- "0..1" UnitShape : shape
 ```
 <!-- /generated -->
 
