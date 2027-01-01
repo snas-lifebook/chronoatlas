@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildStyle, MAP, chromeTone, type Skin } from '../src/map/style';
+import { buildStyle, MAP, chromeTone, around, type Skin } from '../src/map/style';
 
 const manifest: any = { basemap: ['land', 'coast', 'rivers', 'lakes', 'glaciers', 'bathy', 'marine_labels', 'region_labels'], relief: true, bbox: [-15, 20, 65, 60] };
 
@@ -81,5 +81,11 @@ describe('지도 위 맨글씨 크롬 색 (chromeTone)', () => {
       const t = chromeTone(skin as Skin);
       expect(ratio(t['--map-ink'], t['--map-halo']), skin).toBeGreaterThanOrEqual(4.5);
     }
+  });
+});
+
+describe('around', () => {
+  it('가까운 바퀴부터, 앵커 반대쪽으로 민다', () => {
+    expect(around(['top', 'right'], [1, 2])).toEqual(['top', [0, 1], 'right', [-1, 0], 'top', [0, 2], 'right', [-2, 0]]);
   });
 });

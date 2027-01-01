@@ -60,6 +60,16 @@ const FONT = { regular: ['KlokanTech Noto Sans CJK Regular'], bold: ['KlokanTech
 
 export interface BasemapManifest { basemap?: string[]; relief?: boolean; bbox?: [number, number, number, number] }
 
+type Anchor = 'top' | 'bottom' | 'left' | 'right' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+/** `text-variable-anchor-offset` 값. 가까운 자리가 말에 막히면 한 바퀴씩 바깥에서 찾는다. radii는 em. */
+export function around(anchors: readonly Anchor[], radii: readonly number[]) {
+  return radii.flatMap(r => anchors.flatMap(a => {
+    const d = a.includes('-') ? r * Math.SQRT1_2 : r;
+    return [a, [a.endsWith('left') ? d : a.endsWith('right') ? -d : 0, a.startsWith('top') ? d : a.startsWith('bottom') ? -d : 0] as [number, number]];
+  }));
+}
+export const PLACE_ANCHORS: readonly Anchor[] = ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'];
+
 export function buildStyle(m: BasemapManifest, root: string, ds: string, opt: { dark?: boolean; skin?: Skin } = {}): StyleSpecification {
   const c = MAP[opt.skin ?? (opt.dark ? 'dark' : 'light')];
   const base = `${root}datasets/${ds}`;
@@ -139,8 +149,7 @@ export function buildStyle(m: BasemapManifest, root: string, ds: string, opt: { 
   // LOD 5단(OVERHAUL-III III-3, R34): rank는 adapt.ts가 포인트 수·차수·종류로 매긴다. 층마다 minzoom 3 · 4.5 · 6 · 7.5 · 9.
   for (const [rank, minzoom, size, font] of [[1, 3, 13, FONT.bold], [2, 4.5, 12, FONT.regular], [3, 6, 11, FONT.regular], [4, 7.5, 11, FONT.regular], [5, 9, 10.5, FONT.regular]] as const) {
     layers.push(sym(`label-settle-${rank}`, 'settlements',
-      { 'text-field': ['get', 'name_ko'], 'text-font': [...font], 'text-size': size, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'],
-        'text-radial-offset': 0.7, 'text-justify': 'auto' },
+      { 'text-field': ['get', 'name_ko'], 'text-font': [...font], 'text-size': size, 'text-variable-anchor-offset': around(PLACE_ANCHORS, [0.7, 2.2, 3.4]), 'text-justify': 'auto' },
       { 'text-color': c.label, 'text-halo-color': c.halo, 'text-halo-width': 2.2 },   // 가독성: 후광 1.4 → 2.2
       // `kind: region`(다키아·트라키아…)은 engine의 region-name 층이 가져갔다. 여기 남기면
       // 같은 점을 두 층이 찍고, 시대가 안 맞는 이름(독일·소아시아·팔레스티나)까지 새어 나온다. 바다는 아래 label-sea가 다른 문법으로 쓴다.

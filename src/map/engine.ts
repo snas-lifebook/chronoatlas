@@ -2,7 +2,7 @@
 import { territorySel } from '../object';
 import * as maplibregl from 'maplibre-gl';
 import { type Dataset, dateWindow, MARCH_MAX_YEARS, OPEN_PAST, routeGeometry } from '../schema';
-import { buildStyle, honorZoom, DEPTHS, MAP, type Skin, ELEV_RAMP, isImagery } from './style';
+import { buildStyle, honorZoom, DEPTHS, MAP, type Skin, ELEV_RAMP, isImagery, around, PLACE_ANCHORS } from './style';
 import { rememberPitch3d, roundCam, type Store, type Scene, type State } from '../state';
 import type { Neighbor } from '../graph/data';
 import { ARM_KO, BATTLE_LAYERS, FALLBACK_COLOR, type BoardData } from '../board';
@@ -799,8 +799,21 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
     }
   }
 
+  /** 발자국은 얼굴 지름(말의 0.7)을 따라 줌마다 다시 잰다. 고정 크기면 확대·발표 화면에서 지명이 얼굴에 얹혔다. 기울이면 초상이 솟는 만큼 위로 늘린다. */
+  function sizePad() {
+    if (!map.getLayer('people-pad') || !tokenMod) return;
+    const z = map.getZoom(), tall = map.getPitch() > 20;
+    const px = tokenMod.tokenMeters(z) / (40075016.7 * Math.cos((41.9 * Math.PI) / 180) / (512 * 2 ** z));   // 배율 1인 말의 화면 지름
+    if (tall && !map.hasImage('token-pad-tall')) { const c = document.createElement('canvas'); c.width = 72; c.height = 120; map.addImage('token-pad-tall', c.getContext('2d')!.getImageData(0, 0, 72, 120), { pixelRatio: 2 }); }
+    map.setLayoutProperty('people-pad', 'icon-image', tall ? 'token-pad-tall' : 'token-pad');
+    map.setLayoutProperty('people-pad', 'icon-offset', [0, tall ? -18 : 0]);
+    map.setLayoutProperty('people-pad', 'icon-size', ['*', 0.7 * px / 36, ['coalesce', ['get', 'scale'], 1]]);
+  }
+  map.on('pitchend', sizePad);
+  map.on('zoomend', sizePad);
   function orderLabels() {
-    for (const id of ['people-label', 'people-pad', 'people-standard', 'story-place-label', 'label-sea', 'label-settle-5', 'label-settle-4', 'label-settle-3', 'label-settle-2', 'label-settle-1']) if (map.getLayer(id)) map.moveLayer(id);
+    // 맨 위가 먼저 자리를 잡는다: 말 발자국 > 도시 이름 > 인물 이름. 도시 이름은 자리가 24개라 말 옆으로 비킨다. 말은 이름표 전부의 밑에 그린다.
+    for (const id of ['people-label', 'people-standard', 'story-place-label', 'label-sea', 'label-settle-5', 'label-settle-4', 'label-settle-3', 'label-settle-2', 'label-settle-1', 'people-pad']) if (map.getLayer(id)) map.moveLayer(id);
     for (const t of peopleTokens.values()) if (map.getLayer(t.layer.id) && map.getLayer('people-label')) map.moveLayer(t.layer.id, 'people-label');
   }
   /** 도로(roads)·바닷길(routes)은 처음 켜질 때 소스를 붙인다. 안 켜는 장면에서는 1.9MB를 받지 않는다. setStyle 뒤에는 소스가 지워지므로 apply가 다시 부른다. */
@@ -1056,8 +1069,8 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
       layout: { 'text-field': ['get', 'name_ko'], 'text-font': ['KlokanTech Noto Sans CJK Bold'],
         'text-size': ['interpolate', ['linear'], ['zoom'], 3, 12, 6, 15] as any,
         // 고정 anchor면 그 자리가 막혔을 때 이름표가 그냥 사라진다. 네 방향을 주면 옆으로
-        // 미끄러져 산다. variable-anchor는 text-offset을 무시하므로 radial-offset을 쓴다.
-        'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 1.05,
+        // 미끄러져 산다. 말에 막히면 바깥 바퀴에서 찾는다(style.around).
+        'text-variable-anchor-offset': around(PLACE_ANCHORS, [1.05, 2.4, 3.6]),
         'text-optional': true, 'text-allow-overlap': false },
       paint: { 'text-color': '#3A2F22', 'text-halo-color': halo(), 'text-halo-width': 1.8 } }, before);
     // ── 알레시아 세부(BG 7.68~7.74). 포위선 두 겹이 이 장면의 전부다 —
@@ -1114,14 +1127,13 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
       map.addImage('token-pad', pc.getContext('2d')!.getImageData(0, 0, 72, 72), { pixelRatio: 2 });
     }
     map.addLayer({ id: 'people-pad', type: 'symbol', source: 'people',
-      layout: { 'icon-image': 'token-pad', 'icon-size': ['*', 0.95, ['coalesce', ['get', 'scale'], 1]],
+      layout: { 'icon-image': 'token-pad',
         'icon-allow-overlap': true, 'icon-ignore-placement': false } as any,
       paint: { 'icon-opacity': 0 } }, before);
-    // 가까운 여덟 자리가 다 이웃 말에 막히면 한 바퀴 바깥에서 찾는다. 안 그러면 발표 화면에서 주인공 이름이 빠졌다.
-    const NAME_ANCHORS = [2.2, 3.8].flatMap(r => (['top', 'right', 'left', 'top-right', 'top-left', 'bottom-right', 'bottom-left', 'bottom'] as const).flatMap(a => {
-      const d = a.includes('-') ? r * Math.SQRT1_2 : r;
-      return [a, [a.endsWith('left') ? d : a.endsWith('right') ? -d : 0, a.startsWith('top') ? d : a.startsWith('bottom') ? -d : 0] as [number, number]];
-    }));
+    sizePad();
+    // 가까운 여덟 자리가 다 막히면 바깥에서 찾는다. 바깥에는 「바로 아래」가 없다. 아랫말 밑에 붙어 남의 이름으로 읽혔다.
+    const SIDES = ['right', 'left', 'top-right', 'top-left', 'bottom-right', 'bottom-left', 'bottom'] as const;
+    const NAME_ANCHORS = [...around(['top', ...SIDES], [2.2]), ...around(SIDES, [3.8, 5.4])];
     map.addLayer({ id: 'people-label', type: 'symbol', source: 'people',
       layout: { 'text-field': ['case', ['has', 'force'], ['format', ['get', 'name'], {}, '\n', {}, ['get', 'force'], { 'font-scale': 0.75 }], ['get', 'name']], 'text-font': ['KlokanTech Noto Sans CJK Bold'],
         // 이름도 말과 같은 배율(people.TOKEN_SCALE)을 탄다. offset은 em 단위라 같이 줄어든다.
@@ -1250,7 +1262,7 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
 
     // Three.js 장기말은 인물 레이어가 켤 때. 경로가 있으면 그 선을 따라 걷는다.
     rebuildTokenRoutes(allMoves);
-    import('../token3d').then(mod => { tokenMod = mod; syncPeopleTokens(peopleFc); }).catch(() => { tokenMod = null; });
+    import('../token3d').then(mod => { tokenMod = mod; syncPeopleTokens(peopleFc); sizePad(); }).catch(() => { tokenMod = null; });
     loaded = true; lastYear = null; lastLayers = ''; lastSel = undefined; lastBoard = undefined; lastPhase = undefined; selectedFs = [];
     syncDetailMaps(store.get().scene);   // 스킨 전환 뒤에도 활성 미시지도를 다시 얹는다
     battle?.refresh();                   // 말판도 같은 이유로
