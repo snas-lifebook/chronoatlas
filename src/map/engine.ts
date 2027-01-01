@@ -800,9 +800,8 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
   }
 
   function orderLabels() {
-    for (const id of ['people-label', 'people-standard', 'story-place-label', 'label-sea', 'label-settle-5', 'label-settle-4', 'label-settle-3', 'label-settle-2', 'label-settle-1']) if (map.getLayer(id)) map.moveLayer(id);
+    for (const id of ['people-label', 'people-pad', 'people-standard', 'story-place-label', 'label-sea', 'label-settle-5', 'label-settle-4', 'label-settle-3', 'label-settle-2', 'label-settle-1']) if (map.getLayer(id)) map.moveLayer(id);
     for (const t of peopleTokens.values()) if (map.getLayer(t.layer.id) && map.getLayer('people-label')) map.moveLayer(t.layer.id, 'people-label');
-    if (map.getLayer('people-pad')) map.moveLayer('people-pad');   // 발자국이 맨 위여야 인물 이름도 남의 얼굴을 비켜 간다(조역 말이 커진 뒤 폰에서 이름이 얼굴을 덮었다)
   }
   /** 도로(roads)·바닷길(routes)은 처음 켜질 때 소스를 붙인다. 안 켜는 장면에서는 1.9MB를 받지 않는다. setStyle 뒤에는 소스가 지워지므로 apply가 다시 부른다. */
   function ensureLines(on: Set<string>) {
