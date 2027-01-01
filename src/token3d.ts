@@ -16,13 +16,15 @@ const M_PER_PX_Z0 = 40075016.686 / 512; // Web Mercator, 512px 타일
 // 막으면 되고, 크기 유지는 상한이 한다. 120m이면 z15에서도 ~67px다.
 const MIN_M = 120, MAX_M = 145000;
 
-/** `scale`은 주역 1, 조역 0.62다(people.COMPANION_SCALE). **상·하한을 물린 뒤에 곱한다** —
- *  먼저 곱하면 상한 145km에 조역도 같이 걸려서 주역과 같은 크기가 되어 버린다.
- *  지중해 줌(z4.2)이 정확히 그 상한에 걸리는 자리라, 순서를 바꾸면 차등이 통째로 사라진다. */
-export function tokenMeters(zoom: number, scale = 1): number {
+const REF_COS = Math.cos((41.9 * Math.PI) / 180);   // 로마 위도. 여기서의 화면 크기가 기준이다
+
+/** `scale`은 모두 같은 people.TOKEN_SCALE(슬라이드 1.5배)이다. **상·하한을 물린 뒤에 곱한다** —
+ *  먼저 곱하면 상한에 걸리는 지중해 줌(z4.2)에서 배율이 사라진다. */
+export function tokenMeters(zoom: number, scale = 1, lat = 41.9): number {
   const m = (M_PER_PX_Z0 / Math.pow(2, zoom)) * SCREEN_PX;
   // 도시·전장 축척(미시지도)에서는 말이 건물·언덕을 덮는다. 절반 남짓으로 줄인다.
-  return Math.max(MIN_M, Math.min(MAX_M, m)) * scale * (zoom >= 11.5 ? 0.7 : 1);
+  // 메르카토르는 북쪽일수록 같은 미터를 크게 그린다. cos(위도)로 되돌려 갈리아와 이집트의 말이 같게 보인다.
+  return Math.max(MIN_M, Math.min(MAX_M, m)) * scale * (zoom >= 11.5 ? 0.7 : 1) * (Math.cos((lat * Math.PI) / 180) / REF_COS);
 }
 
 function easeOutCubic(t: number) {
@@ -190,7 +192,7 @@ export function createToken(color: string, name = '', portrait?: string | null, 
       if (!pos || !renderer || !map) return;
       { const z = map.getZoom(); (group.userData.cluster as THREE.Group).visible = z >= 6 && z < 10; }   // 지중해 줌에서 무리는 얼룩이고, 도시 줌(로마 시내)에서는 도판을 덮는다
       const mc = maplibregl.MercatorCoordinate.fromLngLat(pos, 0);
-      const s = mc.meterInMercatorCoordinateUnits() * tokenMeters(map.getZoom(), scale);
+      const s = mc.meterInMercatorCoordinateUnits() * tokenMeters(map.getZoom(), scale, pos[1]);
       const model = new THREE.Matrix4()
         .makeTranslation(mc.x, mc.y, mc.z)
         .scale(new THREE.Vector3(s, -s, s));
@@ -225,6 +227,12 @@ export function createToken(color: string, name = '', portrait?: string | null, 
       map?.triggerRepaint();
     },
     legions: () => legions,
+    /** 슬라이드(1.5배)에 들어가고 나올 때 이미 만든 말도 같이 바뀐다. */
+    setScale(k: number) {
+      if (k === scale) return;
+      scale = k;
+      map?.triggerRepaint();
+    },
     /** 말 색을 바꾼다(장면이 사람 색을 켜거나 끌 때). 몸·받침·깃발, 초상 없는 얼굴 판이 같이 바뀐다. */
     setColor(c: string) {
       const u = group.userData;

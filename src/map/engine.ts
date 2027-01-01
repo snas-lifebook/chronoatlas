@@ -442,7 +442,6 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
         let t = peopleTokens.get(p.id);
         if (!t) {
           // 초상을 말 윗면에 얹는다 — 말이 누구인지 색만으로는 안 갈린다(로마 안에서 편이 갈린다)
-          // scale은 주역 1 · 조역 0.62(people.COMPANION_SCALE). 사람마다 고정이라 생성 때 한 번.
           // 군기에 세력 문장(있는 세력만, pack-emblems). 없으면 세력색 깃발(OVERHAUL-II §3.5)
           t = tokenMod.createToken(p.color || '#6B6F76', p.name, p.asset ? `${root}${p.asset}` : null, p.scale ?? 1, { emblem: p.faction && PACK_EMBLEMS.has(p.faction) ? `${root}assets/emblems/${p.faction}.png` : null });
           const path = tokenRoutes.get(p.id);
@@ -452,6 +451,7 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
           peopleTokens.set(p.id, t);
         }
         if (colorOf.get(p.id) !== p.color) { colorOf.set(p.id, p.color); t.setColor(p.color || '#6B6F76'); }   // 장면이 사람 색을 켜고 끄면 말도 다시 칠한다
+        t.setScale(p.scale ?? 1);
         t.setPosition(f.geometry.coordinates as [number, number]);
         t.setLegions(p.legions ?? 0);   // 군단 무리·명패(pack-legions 사료 수치. 0이면 없다)
       }
@@ -802,6 +802,7 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
   function orderLabels() {
     for (const id of ['people-label', 'people-standard', 'story-place-label', 'label-sea', 'label-settle-5', 'label-settle-4', 'label-settle-3', 'label-settle-2', 'label-settle-1']) if (map.getLayer(id)) map.moveLayer(id);
     for (const t of peopleTokens.values()) if (map.getLayer(t.layer.id) && map.getLayer('people-label')) map.moveLayer(t.layer.id, 'people-label');
+    if (map.getLayer('people-pad')) map.moveLayer('people-pad');   // 발자국이 맨 위여야 인물 이름도 남의 얼굴을 비켜 간다(조역 말이 커진 뒤 폰에서 이름이 얼굴을 덮었다)
   }
   /** 도로(roads)·바닷길(routes)은 처음 켜질 때 소스를 붙인다. 안 켜는 장면에서는 1.9MB를 받지 않는다. setStyle 뒤에는 소스가 지워지므로 apply가 다시 부른다. */
   function ensureLines(on: Set<string>) {
@@ -1114,13 +1115,17 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
       map.addImage('token-pad', pc.getContext('2d')!.getImageData(0, 0, 72, 72), { pixelRatio: 2 });
     }
     map.addLayer({ id: 'people-pad', type: 'symbol', source: 'people',
-      layout: { 'icon-image': 'token-pad', 'icon-size': ['*', 1.15, ['coalesce', ['get', 'scale'], 1]],
+      layout: { 'icon-image': 'token-pad', 'icon-size': ['*', 0.95, ['coalesce', ['get', 'scale'], 1]],
         'icon-allow-overlap': true, 'icon-ignore-placement': false } as any,
       paint: { 'icon-opacity': 0 } }, before);
+    // 가까운 여덟 자리가 다 이웃 말에 막히면 한 바퀴 바깥에서 찾는다. 안 그러면 발표 화면에서 주인공 이름이 빠졌다.
+    const NAME_ANCHORS = [2.2, 3.8].flatMap(r => (['top', 'right', 'left', 'top-right', 'top-left', 'bottom-right', 'bottom-left', 'bottom'] as const).flatMap(a => {
+      const d = a.includes('-') ? r * Math.SQRT1_2 : r;
+      return [a, [a.endsWith('left') ? d : a.endsWith('right') ? -d : 0, a.startsWith('top') ? d : a.startsWith('bottom') ? -d : 0] as [number, number]];
+    }));
     map.addLayer({ id: 'people-label', type: 'symbol', source: 'people',
       layout: { 'text-field': ['case', ['has', 'force'], ['format', ['get', 'name'], {}, '\n', {}, ['get', 'force'], { 'font-scale': 0.75 }], ['get', 'name']], 'text-font': ['KlokanTech Noto Sans CJK Bold'],
-        // 조역은 이름도 작다(scale 0.62). 말만 줄이고 이름을 그대로 두면 작은 말 옆에
-        // 큰 이름이 붙어 오히려 조역이 더 눈에 띈다. offset은 em 단위라 같이 줄어든다.
+        // 이름도 말과 같은 배율(people.TOKEN_SCALE)을 탄다. offset은 em 단위라 같이 줄어든다.
         //
         // **배율을 interpolate 밖에서 곱하면 안 된다.** `['*', k, ['interpolate', …['zoom']…]]`은
         // MapLibre가 「zoom 표현식은 최상위 step/interpolate의 입력으로만」이라며 거부하고,
@@ -1142,7 +1147,7 @@ export function createEngine(container: HTMLElement, d: Dataset, store: Store, r
         // 대가: 네 방향이 다 막히면 이름이 빠진다(R45g 「무조건 뜬다」와 맞바꿈). qa-sweep이 빠진 이름을 센다.
         // 병력 줄은 같은 이름표의 둘째 줄로 합쳤다. 따로 두면 이름이 어디로 갔는지 모른다. ring 자리(people.labelSide)는 이제 안 쓴다.
         // 여덟 방향. 넷이면 로마에 셋이 둘러선 장면(BC 60)에서 이웃 말의 발자국(people-pad)에 다 막혀 이름이 셋 다 빠졌다(실측). 아래 → 옆 → 대각 → 위(깃발이 서 있어 마지막)
-        'text-variable-anchor': ['top', 'right', 'left', 'top-right', 'top-left', 'bottom-right', 'bottom-left', 'bottom'], 'text-radial-offset': 2.2, 'text-justify': 'auto',
+        'text-variable-anchor-offset': NAME_ANCHORS, 'text-justify': 'auto',
         'text-allow-overlap': false, 'text-ignore-placement': false, 'text-optional': false,
         'text-pitch-alignment': 'viewport' },
       paint: { 'text-color': ['get', 'color'], 'text-halo-color': halo(), 'text-halo-width': 2.2 } }, before);   // 순서는 addData 끝에서 다시 세운다(도시 > 인물)

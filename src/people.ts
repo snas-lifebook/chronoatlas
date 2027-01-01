@@ -119,13 +119,9 @@ export function spreadDeg(zoom: number): number {
   return (m * 1.15) / 111320;
 }
 
-/** 조역 말의 크기 배율. 주역이 1이다.
- *
- *  0.62는 눈대중이 아니다 — 주역 받침이 지중해 줌에서 ~46 CSS px이고, 0.62면 조역이
- *  ~29px다. 두 말을 나란히 놓았을 때 **누가 주인공인지 한눈에 갈리는 최소 차이**가
- *  대략 1.6배이고(더 좁히면 그냥 「크기가 들쭉날쭉한 말들」로 읽힌다), 더 벌리면
- *  조역 얼굴이 뭉개진다. 1/1.6 ≈ 0.62. */
-export const COMPANION_SCALE = 0.62;
+/** 말·이름표의 크기 배율. **누구나 같다**(River 2027-01-01 「큰 건 너무 크고 작은 건 너무 작고」).
+ *  전에는 주역 1 · 조역 0.62였다. 그 가운데 값이다. */
+export const TOKEN_SCALE = 0.8;
 
 /** 같은 칸에 여럿일 때 자리를 나눈다.
  *
@@ -369,7 +365,7 @@ export function peopleGeoJSON(people: PersonAt[], palette: Record<string, string
         legions: legionOf?.(p.id)?.legions ?? null,
         force: forceLabel(legionOf?.(p.id) ?? null),
         principal: !!p.principal, sk: -p.at[0],
-        scale: (p.principal ? 1 : COMPANION_SCALE) * scaleK,
+        scale: TOKEN_SCALE * scaleK,
       },
       geometry: { type: 'Point' as const, coordinates: p.at },
     })),

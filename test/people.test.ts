@@ -201,11 +201,13 @@ describe('주역과 조역 (River: "부하라던지 동료가 있다면 크기�
     expect(brutus.at).not.toEqual(forum);
   });
 
-  it('말·이름표 배율이 주역 1 · 조역 0.62로 나간다', () => {
+  it('말·이름표 배율은 누구나 같다. 슬라이드에서는 같이 커진다', () => {
     const fc = peopleGeoJSON(peopleAtYear(-44, { graph, movements, teaching: cast }), {});
     const s = (id: string) => fc.features.find(f => f.id === id)!.properties.scale;
-    expect(s('person:카이사르')).toBe(1);
-    expect(s('person:브루투스')).toBeCloseTo(0.62, 6);
+    expect(s('person:카이사르')).toBe(0.8);
+    expect(s('person:브루투스')).toBe(0.8);
+    const slide = peopleGeoJSON(peopleAtYear(-44, { graph, movements, teaching: cast }), {}, undefined, 1.5);
+    expect(new Set(slide.features.map(f => f.properties.scale))).toEqual(new Set([0.8 * 1.5]));
   });
 
   it('주역이 둘이면 서로 벌린다 — 기원전 60년 로마에 셋이 선다', () => {

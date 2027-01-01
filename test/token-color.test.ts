@@ -30,4 +30,8 @@ describe('장기말 화면 크기', () => {
       expect(px(z), `z${z}`).toBeLessThan(110);
     }
   });
+  it('위도가 달라도 화면 크기가 같다', () => {
+    const px = (lat: number) => tokenMeters(5, 1, lat) / Math.cos((lat * Math.PI) / 180);
+    expect(px(51)).toBeCloseTo(px(30), 3);
+  });
 });
